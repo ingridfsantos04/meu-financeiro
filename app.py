@@ -2286,6 +2286,7 @@ section[data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"], [da
 .st-key-topbar {
   position: sticky; top: 0; z-index: 990;
   margin: 0 -2.2rem 1.4rem !important;
+  width: calc(100% + 4.4rem) !important; max-width: none !important;
   padding: .85rem 2.2rem .35rem !important;
   background: rgba(7,10,19,.78);
   backdrop-filter: saturate(160%) blur(18px);
@@ -2314,7 +2315,7 @@ section[data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"], [da
 }
 .st-key-menu_nav div[role="radiogroup"] label > div:first-child:not(:has(p)),
 .st-key-menu_nav label[data-testid="stRadioOption"] > div > div:first-child:not([data-testid]) { display: none !important; }
-.st-key-menu_nav div[role="radiogroup"] { flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; }
+.st-key-menu_nav div[role="radiogroup"] { flex-wrap: wrap !important; row-gap: 4px !important; }
 .st-key-menu_nav div[role="radiogroup"]::-webkit-scrollbar { display: none; }
 .st-key-menu_nav div[role="radiogroup"] p { white-space: nowrap !important; }
 .st-key-menu_nav div[role="radiogroup"] label p { color: var(--ink-3) !important; font-weight: 600 !important; font-size: .86rem !important; }
@@ -2332,6 +2333,7 @@ section[data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"], [da
 }
 
 /* botão de conta (popover) */
+.st-key-topbar [data-testid="stPopoverButton"],
 .st-key-topbar [data-testid="stPopover"] button {
   background: var(--paper-2) !important; border: 1px solid var(--line) !important; border-radius: 12px !important;
   color: var(--ink) !important; min-height: 2.5rem; box-shadow: none !important;
@@ -2417,11 +2419,40 @@ section[data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"], [da
 .block-container > div [data-testid="stPlotlyChart"] { border-radius: 14px; }
 
 /* ---------- Inputs ---------- */
-.stTextInput div[data-baseweb="input"], .stNumberInput div[data-baseweb="input"], .stDateInput div[data-baseweb="input"],
-.stSelectbox div[data-baseweb="select"] > div, .stTextArea div[data-baseweb="textarea"], .stMultiSelect div[data-baseweb="select"] > div {
-  background: var(--paper-2) !important; border: 1px solid var(--line) !important; color: var(--ink) !important; box-shadow: none !important;
+/* campos de formulário: fundo branco e texto preto (legível nos dois temas) */
+[data-testid="stTextInputRootElement"], [data-testid="stNumberInputContainer"], [data-testid="stDateInputField"],
+[data-testid="stTextAreaRootElement"], .stSelectbox [role="group"], .stMultiSelect [role="group"], .react-aria-ComboBox > [role="group"] {
+  background: #FFFFFF !important; background-color: #FFFFFF !important; border-color: rgba(148,163,184,.45) !important;
 }
-.stTextInput input, .stNumberInput input, .stDateInput input, .stTextArea textarea { color: var(--ink) !important; -webkit-text-fill-color: var(--ink) !important; }
+[data-testid="stTextInputRootElement"] input, [data-testid="stNumberInputContainer"] input, [data-testid="stDateInputField"],
+[data-testid="stDateInputField"] *, [data-testid="stTextAreaRootElement"] textarea,
+.stSelectbox [role="group"] *, .stMultiSelect [role="group"] *, .stSelectbox input, .stMultiSelect input {
+  color: #0F172A !important; -webkit-text-fill-color: #0F172A !important; caret-color: #0F172A !important;
+}
+.stSelectbox [role="group"] svg, .stMultiSelect [role="group"] svg, [data-testid="stDateInputField"] svg { fill: #475569 !important; color: #475569 !important; }
+.stTextInput div[data-baseweb="input"], .stNumberInput div[data-baseweb="input"], .stDateInput div[data-baseweb="input"],
+.stSelectbox div[data-baseweb="select"] > div, .stTextArea div[data-baseweb="textarea"], .stMultiSelect div[data-baseweb="select"] > div,
+.stTextInput [data-baseweb="base-input"], .stNumberInput [data-baseweb="base-input"], .stDateInput [data-baseweb="base-input"], .stTextArea [data-baseweb="base-input"] {
+  background: #FFFFFF !important; background-color: #FFFFFF !important; border-color: rgba(148,163,184,.45) !important; box-shadow: none !important;
+}
+.stTextInput input, .stNumberInput input, .stDateInput input, .stTextArea textarea,
+.stTextInput input[type="password"], [data-testid="stTextInputRootElement"] input {
+  background: transparent !important; color: #0F172A !important; -webkit-text-fill-color: #0F172A !important; caret-color: #0F172A !important;
+}
+.stApp input::placeholder, .stApp textarea::placeholder { color: #94A3B8 !important; -webkit-text-fill-color: #94A3B8 !important; opacity: 1 !important; }
+.stApp input:-webkit-autofill, .stApp input:-webkit-autofill:hover, .stApp input:-webkit-autofill:focus,
+.stApp textarea:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px #FFFFFF inset !important; box-shadow: 0 0 0 1000px #FFFFFF inset !important;
+  -webkit-text-fill-color: #0F172A !important; caret-color: #0F172A !important; transition: background-color 9999s ease-out 0s;
+}
+.stSelectbox div[data-baseweb="select"] > div *, .stMultiSelect div[data-baseweb="select"] > div * { color: #0F172A !important; -webkit-text-fill-color: #0F172A !important; }
+.stSelectbox div[data-baseweb="select"] svg, .stDateInput svg, .stTextInput button svg, .stNumberInput button svg { fill: #475569 !important; color: #475569 !important; }
+.stTextInput button, .stNumberInput button { background: transparent !important; color: #475569 !important; border: none !important; }
+.stNumberInput [data-testid="stNumberInputStepDown"], .stNumberInput [data-testid="stNumberInputStepUp"] { background: #F1F5F9 !important; }
+[data-testid="InputInstructions"], [data-testid="InputInstructions"] * { color: #64748B !important; }
+.stTextInput div[data-baseweb="input"]:focus-within, .stNumberInput div[data-baseweb="input"]:focus-within,
+.stDateInput div[data-baseweb="input"]:focus-within, .stSelectbox div[data-baseweb="select"] > div:focus-within,
+.stTextArea div[data-baseweb="textarea"]:focus-within { border-color: #8B5CF6 !important; box-shadow: 0 0 0 3px rgba(139,92,246,.25) !important; }
 .stApp label p, [data-testid="stWidgetLabel"] p { color: var(--ink-2) !important; }
 
 /* ---------- Botões ---------- */
@@ -2464,16 +2495,45 @@ hr { border-color: var(--line) !important; }
 /* ---------- Rodapé ---------- */
 .app-footer { color: var(--ink-4) !important; border-top: 1px solid var(--line) !important; }
 
-/* ---------- Celular ---------- */
+.st-key-btn_tema button { min-height: 2.5rem !important; padding: 0 .4rem !important; }
+.st-key-topbar [data-testid="stPopoverButton"], .st-key-topbar button { transition: none !important; }
+.st-key-btn_tema button p { font-size: 1.15rem !important; line-height: 1.2 !important; overflow: visible !important; margin: 0 !important; }
+/* ---------- Celular e tablet ---------- */
+.st-key-nav_mobile { display: none !important; }
+.dv-wrap { overflow-x: auto !important; -webkit-overflow-scrolling: touch; }
 @media (max-width: 900px) {
-  .st-key-menu_nav { display: none !important; }
-  .st-key-nav_mobile { display: block !important; }
+  .st-key-menu_nav div[role="radiogroup"] { flex-wrap: wrap !important; overflow: visible !important; gap: 6px !important; }
+  .st-key-menu_nav div[role="radiogroup"] label { padding: .42rem .65rem !important; background: var(--paper-2) !important; border: 1px solid var(--line) !important; }
+  .st-key-menu_nav div[role="radiogroup"] label p { font-size: .82rem !important; }
+  .st-key-menu_nav div[role="radiogroup"] label:has(input:checked)::after { display: none !important; }
 }
 @media (max-width: 768px) {
-  .block-container { padding: .4rem .9rem 4rem !important; }
-  .st-key-topbar { margin: 0 -.9rem 1rem !important; padding: .7rem .9rem .5rem !important; }
-  .ptb-title { font-size: 1.5rem !important; }
-  .st-key-nav_mobile div[data-baseweb="select"] > div { background: var(--paper-2) !important; border: 1px solid rgba(139,92,246,.5) !important; }
+  .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"], .block-container { overflow-x: hidden !important; }
+  .block-container { padding: .5rem .85rem 4rem !important; }
+  .st-key-topbar { position: relative !important; margin: 0 0 1rem !important; width: 100% !important; padding: .6rem 0 .8rem !important;
+                   background: transparent !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  .st-key-topbar [data-testid="stHorizontalBlock"] { flex-wrap: wrap !important; gap: .5rem !important; }
+  .st-key-topbar [data-testid="stColumn"], .st-key-topbar [data-testid="column"] { min-width: 0 !important; width: auto !important; flex: 1 1 0 !important; }
+  .st-key-topbar [data-testid="stColumn"]:first-child, .st-key-topbar [data-testid="column"]:first-child { flex: 1 1 100% !important; }
+  .st-key-topbar [data-testid="stColumn"]:nth-child(2), .st-key-topbar [data-testid="column"]:nth-child(2) { flex: 0 0 56px !important; }
+  .tb-logo { flex-shrink: 0; }
+  .st-key-topbar [data-testid="stColumn"]:first-child, .st-key-topbar [data-testid="column"]:first-child { min-height: 48px !important; }
+  .tb-brand { min-height: 44px; }
+  .tb-sub { display: none !important; }
+  .tb-logo { width: 34px; height: 34px; }
+  .page-top-bar { flex-direction: column; align-items: flex-start !important; gap: 10px; }
+  .ptb-title { font-size: 1.45rem !important; }
+  .ptb-sub { font-size: .86rem !important; }
+  .exec-hero-card, .hero-box { padding: 1.2rem 1.1rem !important; }
+  .ehc-big-num { font-size: 2rem !important; }
+  .ehc-metrics { width: 100%; }
+  .ehc-tile { min-width: 45% !important; }
+  .market-ribbon { flex-direction: column; align-items: flex-start !important; }
+  .mr-scroll { gap: 8px !important; }
+  .stats { grid-template-columns: 1fr 1fr !important; }
+  .banner { flex-direction: column; align-items: flex-start !important; }
+  .banner-v, .banner-vl { text-align: left !important; }
+  div[role="tablist"] { display: flex !important; flex-wrap: nowrap !important; overflow-x: auto !important; }
 }
 """
 
@@ -3315,6 +3375,93 @@ def _sincronizar_menu(origem):
         st.session_state["menu_nav"] = v
         st.session_state["menu_nav_m"] = v
 
+# ------------------------------------------------------------------------------
+# MODO CLARO / ESCURO (preferência salva junto com os dados do usuário)
+# ------------------------------------------------------------------------------
+if "tema_claro" not in st.session_state:
+    st.session_state["tema_claro"] = db.get("config", {}).get("tema") == "claro"
+
+def _alternar_tema():
+    novo = not st.session_state.get("tema_claro", False)
+    st.session_state["tema_claro"] = novo
+    db.setdefault("config", {})["tema"] = "claro" if novo else "escuro"
+    salvar_dados(db)
+
+TEMA_CLARO = bool(st.session_state.get("tema_claro", False))
+
+CSS_CLARO = r"""
+:root {
+  --bg: #F4F6FB; --paper: #FFFFFF; --paper-2: #F7F8FC; --paper-3: #EEF1F7;
+  --ink: #0F172A; --ink-2: #334155; --ink-3: #64748B; --ink-4: #94A3B8;
+  --line: rgba(15,23,42,.09); --line-2: rgba(15,23,42,.05); --line-3: rgba(15,23,42,.16);
+  --brand: #7C3AED; --brand-2: #7C3AED; --brand-3: #6D28D9; --brand-soft: rgba(124,58,237,.08);
+  --pos: #059669; --pos-bg: rgba(16,185,129,.10); --neg: #E11D48; --neg-bg: rgba(244,63,94,.08); --warn: #D97706;
+  --sh-xs: 0 1px 2px rgba(15,23,42,.04);
+  --sh-sm: 0 1px 2px rgba(15,23,42,.05), 0 6px 16px -10px rgba(15,23,42,.14);
+  --sh-md: 0 12px 28px -14px rgba(15,23,42,.22);
+  --sh-lg: 0 24px 48px -20px rgba(15,23,42,.28);
+}
+.stApp {
+  background:
+    radial-gradient(1200px 600px at 110% -10%, rgba(139,92,246,.10), transparent 60%),
+    radial-gradient(900px 520px at -10% 0%, rgba(34,211,238,.08), transparent 60%),
+    #F4F6FB !important;
+  color: var(--ink) !important;
+}
+.stApp [data-testid="stMarkdownContainer"], .stApp [data-testid="stMarkdownContainer"] p,
+.stApp [data-testid="stMarkdownContainer"] li, .stApp [data-testid="stCaptionContainer"],
+[data-testid="stPopoverBody"] [data-testid="stMarkdownContainer"] p, [data-testid="stPopoverBody"] label p,
+.stApp label p, [data-testid="stWidgetLabel"] p, [data-testid="stCheckbox"] p, .stToggle p, .stRadio p { color: var(--ink-2) !important; }
+.st-key-topbar { background: rgba(255,255,255,.82) !important; }
+.market-ribbon { background: rgba(255,255,255,.85) !important; }
+[data-testid="stVerticalBlockBorderWrapper"] { background: #FFFFFF !important; }
+.prog-wrap, .seg-bar { background: #E2E8F0 !important; }
+.cal-cell-empty { background: transparent !important; }
+.st-key-menu_nav label[data-selected="true"] p,
+.st-key-menu_nav div[role="radiogroup"] label:has(input:checked) p { color: #5B21B6 !important; }
+.st-key-menu_nav div[role="radiogroup"] label:has(input:checked) { background: rgba(124,58,237,.10) !important; }
+[data-testid="stBaseButton-secondary"]:hover, [data-testid="stBaseButton-secondaryFormSubmit"]:hover,
+[data-testid="stPopover"] button:hover { color: #5B21B6 !important; }
+[data-testid="stExpander"] summary, [data-testid="stExpander"] summary * { color: var(--ink) !important; }
+[data-testid="stAlert"] p { color: var(--ink-2) !important; }
+ul[role="listbox"], div[data-baseweb="menu"] { background: #FFFFFF !important; }
+ul[role="listbox"] li, div[data-baseweb="menu"] li { color: #0F172A !important; }
+ul[role="listbox"] li:hover, ul[role="listbox"] li[aria-selected="true"] { background: rgba(124,58,237,.08) !important; }
+[data-testid="stToast"] * { color: var(--ink) !important; }
+.tb-badge { color: #FFFFFF !important; }
+.stApp div[role="tablist"], .stApp [data-testid="stTabs"] [role="tablist"] { background: #EEF1F7 !important; border-color: rgba(15,23,42,.08) !important; }
+[data-testid="stPopoverButton"], .st-key-topbar [data-testid="stPopoverButton"] { background: #FFFFFF !important; color: #0F172A !important; border: 1px solid rgba(15,23,42,.12) !important; }
+[data-testid="stPopoverButton"] * { color: #0F172A !important; }
+
+/* cores fixas no HTML: versões escuras para fundo claro */
+[style*="#E8EBF4"], [style*="rgb(232, 235, 244)"] { color: #0F172A !important; }
+[style*="#B4BBCC"], [style*="rgb(180, 187, 204)"], [style*="#A3ABBD"], [style*="rgb(163, 171, 189)"] { color: #334155 !important; }
+[style*="#8B93A7"], [style*="rgb(139, 147, 167)"], [style*="#7A8299"], [style*="rgb(122, 130, 153)"] { color: #64748B !important; }
+[style*="#34D399"], [style*="rgb(52, 211, 153)"] { color: #059669 !important; }
+[style*="#FB7185"], [style*="rgb(251, 113, 133)"], [style*="#FDA4AF"], [style*="rgb(253, 164, 175)"] { color: #E11D48 !important; }
+[style*="#FBBF24"], [style*="rgb(251, 191, 36)"], [style*="#FCD34D"], [style*="rgb(252, 211, 77)"] { color: #B45309 !important; }
+[style*="#60A5FA"], [style*="rgb(96, 165, 250)"], [style*="#93C5FD"], [style*="rgb(147, 197, 253)"], [style*="#7DD3FC"], [style*="rgb(125, 211, 252)"] { color: #2563EB !important; }
+[style*="#A78BFA"], [style*="rgb(167, 139, 250)"], [style*="#C4B5FD"], [style*="rgb(196, 181, 253)"] { color: #6D28D9 !important; }
+/* dentro dos cartões escuros de destaque mantém as cores claras */
+.exec-hero-card [style*="#34D399"], .exec-hero-card [style*="rgb(52, 211, 153)"], .hero-box [style*="#34D399"], .hero-box [style*="rgb(52, 211, 153)"] { color: #34D399 !important; }
+.exec-hero-card [style*="#FB7185"], .exec-hero-card [style*="rgb(251, 113, 133)"], .hero-box [style*="#FB7185"], .hero-box [style*="rgb(251, 113, 133)"] { color: #FB7185 !important; }
+.exec-hero-card [style*="#E8EBF4"], .exec-hero-card [style*="rgb(232, 235, 244)"], .hero-box [style*="#E8EBF4"], .hero-box [style*="rgb(232, 235, 244)"] { color: #E8EBF4 !important; }
+.exec-hero-card [style*="#8B93A7"], .exec-hero-card [style*="rgb(139, 147, 167)"], .exec-hero-card [style*="#7A8299"], .exec-hero-card [style*="rgb(122, 130, 153)"] { color: #94A3B8 !important; }
+
+/* chips, selos e etiquetas */
+.chip-acoes { color: #1D4ED8 !important; } .chip-fiis { color: #6D28D9 !important; } .chip-rendafixa { color: #047857 !important; }
+.chip-caixinhas { color: #BE185D !important; } .chip-internacional { color: #B45309 !important; } .chip-cripto { color: #C2410C !important; }
+.chip-dolar { color: #0E7490 !important; } .chip-cartao { color: #3730A3 !important; } .chip-pix { color: #92400E !important; }
+.chip-entrada { color: #166534 !important; } .chip-saida { color: #991B1B !important; }
+.status-alta, .tag-pago, .mb-tag-up, .tk-up { color: #047857 !important; }
+.status-baixa, .status-atraso, .tag-atraso, .mb-tag-down, .tk-down { color: #BE123C !important; }
+.status-alerta, .tag-hoje { color: #B45309 !important; }
+.status-neutro, .mb-tag-flat, .tk-flat { color: #475569 !important; }
+.tag-avencer { color: #0369A1 !important; }
+"""
+if TEMA_CLARO:
+    carregar_css(CSS_CLARO)
+
 _SLUGS = {m: "".join(ch for ch in unicodedata.normalize("NFKD", m.lower()) if not unicodedata.combining(ch)).replace(" & ", "-").replace(" ", "-") for m in MENU_ITENS}
 try:
     _p_atual = st.query_params.get("p")
@@ -3339,7 +3486,11 @@ ICONES_MENU = {
 # BARRA SUPERIOR: marca + conta (configurações) + navegação
 # ------------------------------------------------------------------------------
 with st.container(key="topbar"):
-    c_marca, c_conta = st.columns([5, 1.25], vertical_alignment="center")
+    c_marca, c_tema, c_conta = st.columns([5, 0.55, 1.25], vertical_alignment="center")
+    with c_tema:
+        st.button("🌙" if TEMA_CLARO else "☀️", key="btn_tema",
+                  on_click=_alternar_tema, use_container_width=True,
+                  help="Mudar para o modo escuro" if TEMA_CLARO else "Mudar para o modo claro")
     with c_marca:
         _status_base = "Base local" if MODO_LOCAL else "Nuvem sincronizada"
         md(f"""
@@ -3659,6 +3810,9 @@ COR_TEXTO_2 = "#A3ABBD"
 COR_TEXTO_3 = "#7A8299"
 CORES_ORIGEM = {"Cartão": "#8B5CF6", "Contas fixas": "#F43F5E", "Débito / PIX": "#F59E0B"}
 SEQ_CORES = ["#8B5CF6", "#22D3EE", "#10B981", "#F59E0B", "#F43F5E", "#3B82F6", "#EC4899", "#A3E635", "#94A3B8"]
+if TEMA_CLARO:
+    COR_SUPERFICIE, COR_TEXTO, COR_TEXTO_2, COR_TEXTO_3, COR_NEUTRA = "#FFFFFF", "#0F172A", "#475569", "#64748B", "#CBD5E1"
+    GRADE_GRAFICO = "rgba(15,23,42,.08)"
 
 def _rgba(hex_cor, alpha):
     h = hex_cor.lstrip("#")
@@ -3676,6 +3830,10 @@ def estilizar(fig, altura=320, legenda=True, **extra):
         layout["margin"] = dict(l=8, r=8, t=40, b=8)
     layout.update(extra)
     fig.update_layout(**layout)
+    if TEMA_CLARO:
+        fig.update_layout(font_color=COR_TEXTO_3,
+                          hoverlabel=dict(bgcolor="#FFFFFF", bordercolor="rgba(124,58,237,.45)",
+                                          font=dict(family=FONTE_GRAFICO, size=12, color="#0F172A")))
     fig.update_xaxes(showgrid=False, showline=True, linecolor="rgba(148,163,184,.16)", ticks="",
                      tickfont=dict(size=11, color=COR_TEXTO_3), title=None, zeroline=False)
     fig.update_yaxes(showgrid=True, gridcolor=GRADE_GRAFICO, griddash="dot", zeroline=False, showline=False,
@@ -5271,24 +5429,34 @@ def pagina_dividendos() -> None:
             st.rerun()
 
     with col_man:
-        with st.popover("Lançar manualmente", use_container_width=True):
+        with st.popover(":material/add_card: Registrar o que recebi", use_container_width=True):
+            md("<div class='acc-label' style='margin-top:0'>Novo provento</div>")
             with st.form("form_novo_prov_man", clear_on_submit=True):
-                dt_pagamento = st.date_input("Data de Pagamento", value=hoje_br(), format="DD/MM/YYYY")
-                lista_tickers = [a["ticker"] for a in db["ativos"] if a["classe"] in ("Ações", "FIIs", "Renda Fixa", "Internacional")] or ["Outro"]
-                tick_p = st.selectbox("Ativo", lista_tickers)
-                tipo_p = st.selectbox("Tipo de Provento", ["Rendimento FII", "Dividendo / JCP", "Juros Renda Fixa", "Outro"])
-                val_total = st.number_input("Valor a Receber (R$)", min_value=0.01, value=50.0, step=1.0)
-                status_p = st.selectbox("Status", ["⏳ Previsto (A Receber)", "✅ Já Caiu na Conta"])
+                nome_fundo = st.text_input("Nome do fundo / ativo", placeholder="Ex.: MXRF11 ou Fundo Imobiliário XP")
+                lista_tickers = sorted({a["ticker"] for a in db["ativos"] if a["classe"] in ("Ações", "FIIs", "Renda Fixa", "Internacional")})
+                tick_p = st.selectbox("…ou escolha um ativo da carteira", ["—"] + lista_tickers,
+                                      help="Usado só quando o nome acima ficar em branco.")
+                c_v, c_d = st.columns(2)
+                val_total = c_v.number_input("Quanto você ganhou (R$)", min_value=0.01, value=50.0, step=1.0, format="%.2f")
+                dt_pagamento = c_d.date_input("Data do pagamento", value=hoje_br(), format="DD/MM/YYYY")
+                tipo_p = st.selectbox("Tipo de provento", ["Rendimento FII", "Dividendo / JCP", "Juros Renda Fixa", "Outro"])
+                status_p = st.radio("Situação", ["✅ Já caiu na conta", "⏳ Ainda vou receber"], horizontal=True)
 
                 if st.form_submit_button("Salvar provento", use_container_width=True, type="primary"):
-                    db["proventos"].append({
-                        "id": int(datetime.now().timestamp() * 1000), "data": dt_pagamento.strftime("%Y-%m-%d"),
-                        "ticker": tick_p, "valor": float(val_total), "tipo": tipo_p,
-                        "status": "recebido" if "Já Caiu" in status_p else "previsto"
-                    })
-                    salvar_dados(db)
-                    st.toast("Provento registrado!", icon="💰")
-                    st.rerun()
+                    nome_final = nome_fundo.strip() or ("" if tick_p == "—" else tick_p)
+                    if not nome_final:
+                        st.error("Informe o nome do fundo ou escolha um ativo da carteira.")
+                    else:
+                        db.setdefault("proventos", []).append({
+                            "id": novo_id(), "data": dt_pagamento.strftime("%Y-%m-%d"),
+                            "ticker": nome_final.upper() if len(nome_final) <= 8 and " " not in nome_final else nome_final,
+                            "nome": nome_final, "valor": float(val_total), "tipo": tipo_p,
+                            "status": "recebido" if "Já caiu" in status_p else "previsto",
+                            "manual": True,
+                        })
+                        salvar_dados(db)
+                        st.toast(f"Provento de {nome_final} registrado: {fmt_moeda(val_total)}", icon="💰")
+                        st.rerun()
 
     prov_mes = [p for p in db.get("proventos", []) if p["data"].startswith(chave_prv)]
     tot_previsto = sum(float(p["valor"]) for p in prov_mes if p.get("status") == "previsto")
@@ -5326,7 +5494,9 @@ def pagina_dividendos() -> None:
         for r in prov_mes:
             with st.container(border=True):
                 c1, c2, c3, c4 = st.columns([1.5, 1.4, 1.3, 0.4], vertical_alignment="center")
-                c1.markdown(f"<div class='asset-tk'>{r['ticker']}</div><div class='asset-sub'>🗓️ {datetime.strptime(r['data'], '%Y-%m-%d').strftime('%d/%m/%Y')} · {r['tipo']}</div>", unsafe_allow_html=True)
+                _nome_f = r.get("nome") or r["ticker"]
+                _sub_f = f" · {html.escape(str(r['ticker']))}" if r.get("nome") and r.get("nome") != r["ticker"] else ""
+                c1.markdown(f"<div class='asset-tk'>{html.escape(str(_nome_f))}</div><div class='asset-sub'>🗓️ {datetime.strptime(r['data'], '%Y-%m-%d').strftime('%d/%m/%Y')} · {r['tipo']}{_sub_f}</div>", unsafe_allow_html=True)
                 c2.markdown(f"<span style='font-size:1.2rem;font-weight:800;color:#E8EBF4;font-variant-numeric:tabular-nums'>{fmt_moeda(r['valor'])}</span>", unsafe_allow_html=True)
 
                 with c3:
