@@ -459,22 +459,1876 @@ def atualizar_precos(dados):
 # ==============================================================================
 # DESIGN SYSTEM (CSS)
 # ==============================================================================
-@st.cache_resource(show_spinner=False)
-def _ler_css(nome):
-    """Lê um arquivo de estilo da pasta assets/ uma única vez por processo."""
-    caminho = os.path.join(BASE_DIR, "assets", nome)
-    try:
-        with open(caminho, encoding="utf-8") as f:
-            return f.read()
-    except OSError:
-        return ""
+CSS_PRINCIPAL = r"""
+:root {
+  --bg: #F8FAFC;
+  --paper: #FFFFFF;
+  --ink: #0F172A;
+  --ink-2: #334155;
+  --ink-3: #64748B;
+  --ink-4: #94A3B8;
+  --line: #E2E8F0;
+  --line-2: #F1F5F9;
+  --line-3: #CBD5E1;
+  --brand: #4F46E5;
+  --brand-2: #6366F1;
+  --brand-3: #4338CA;
+  --brand-soft: #EEF2FF;
+  --brand-glow: rgba(99,102,241, 0.22);
+  --navy: #0B0D17;
+  --navy-2: #12142A;
+  --navy-3: #1E293B;
+  --pos: #059669;
+  --pos-bg: #ECFDF5;
+  --pos-border: #A7F3D0;
+  --neg: #E11D48;
+  --neg-bg: #FFF1F2;
+  --neg-border: #FECDD3;
+  --warn: #D97706;
+  --warn-bg: #FFFBEB;
+  --warn-border: #FDE68A;
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 20px;
+  --sh-xs: 0 1px 2px rgba(15,23,42,.03);
+  --sh-sm: 0 1px 3px rgba(15,23,42,.05), 0 1px 2px rgba(15,23,42,.03);
+  --sh-md: 0 6px 20px -3px rgba(15,23,42,.08), 0 2px 6px -1px rgba(15,23,42,.04);
+  --sh-lg: 0 16px 36px -6px rgba(15,23,42,.12);
+  --sh-glow: 0 0 24px rgba(99,102,241,.2);
+}
 
-def carregar_css(*nomes):
-    css = "\n".join(_ler_css(n) for n in nomes)
-    if css:
-        st.markdown(f"<style>{css}</style>", unsafe_allow_html=True)
+/* ---------- Base & Tipografia Executiva ---------- */
+html, body, .stApp, .stMarkdown, p, label, button, input, textarea, select, h1, h2, h3, h4 {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+}
+.stApp {
+  background: var(--bg) !important;
+  color: var(--ink) !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+.block-container {
+  max-width: 1360px !important;
+  padding: 1.8rem 2.4rem 4rem !important;
+}
+h1, h2, h3, h4 {
+  color: var(--ink) !important;
+  letter-spacing: -.025em;
+  font-weight: 800 !important;
+}
+::selection { background: rgba(99,102,241,.28); color: #1E1B4B; }
 
-carregar_css("styles.css", "theme.css")
+/* Remove branding do Streamlit mantendo controle da sidebar */
+#MainMenu, footer, [data-testid="stDecoration"], .stDeployButton,
+[data-testid="stAppDeployButton"], [data-testid="stMainMenu"], [data-testid="stToolbarActions"], [data-testid="stStatusWidget"] {
+  display: none !important;
+}
+[data-testid="stHeader"] {
+  background: transparent !important;
+  visibility: visible !important;
+  z-index: 999990 !important;
+  pointer-events: none !important;
+}
+[data-testid="stHeader"] > * { pointer-events: auto !important; }
+[data-testid="stToolbar"] { visibility: visible !important; background: transparent !important; }
+
+/* Botão de abrir/fechar sidebar fixo e moderno */
+[data-testid="collapsedControl"],
+[data-testid="stSidebarCollapsedControl"],
+[data-testid="stExpandSidebarButton"] {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  position: fixed !important;
+  top: 1rem !important;
+  left: 1rem !important;
+  z-index: 999999 !important;
+  pointer-events: auto !important;
+}
+[data-testid="collapsedControl"] button, [data-testid="stSidebarCollapsedControl"] button,
+[data-testid="stExpandSidebarButton"], [data-testid="stExpandSidebarButton"] button {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  background-color: var(--navy) !important;
+  border: 1.5px solid var(--brand-2) !important;
+  color: #FFFFFF !important;
+  border-radius: 12px !important;
+  box-shadow: 0 4px 16px rgba(0,0,0,.3), 0 0 12px rgba(99,102,241,.25) !important;
+  transition: all .2s ease !important;
+}
+[data-testid="collapsedControl"] button:hover,
+[data-testid="stExpandSidebarButton"] button:hover {
+  transform: scale(1.05);
+  box-shadow: 0 6px 20px rgba(0,0,0,.4), 0 0 16px rgba(99,102,241,.4) !important;
+}
+[data-testid="collapsedControl"] svg, [data-testid="stSidebarCollapsedControl"] svg,
+[data-testid="stExpandSidebarButton"] svg, [data-testid="stExpandSidebarButton"] span {
+  fill: #FFFFFF !important; color: #FFFFFF !important;
+}
+[data-testid="stSidebarCollapseButton"] button {
+  background: rgba(255,255,255,.07) !important;
+  border: 1px solid rgba(255,255,255,.14) !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+  color: #E2E8F0 !important;
+}
+[data-testid="stSidebarCollapseButton"] button:hover {
+  background: rgba(255,255,255,.12) !important;
+}
+
+/* ---------- Ribbon de Mercado Ao Vivo ---------- */
+.market-ribbon {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: .65rem 1.15rem;
+  margin-bottom: 1.4rem;
+  box-shadow: var(--sh-xs);
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.mr-left {
+  display: inline-flex;
+  align-items: center;
+  font-size: .74rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  color: var(--brand);
+  text-transform: uppercase;
+}
+.mr-scroll {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.mb-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: .84rem;
+  transition: all .15s ease;
+}
+.mb-pill:hover {
+  border-color: var(--brand-2);
+  transform: translateY(-1px);
+}
+.mb-sym {
+  font-weight: 800;
+  font-size: .72rem;
+  color: var(--ink-3);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.mb-val {
+  font-weight: 800;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.01em;
+}
+.mb-tag {
+  font-size: .72rem;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+}
+.mb-tag-up { color: var(--pos); background: var(--pos-bg); border: 1px solid var(--pos-border); }
+.mb-tag-down { color: var(--neg); background: var(--neg-bg); border: 1px solid var(--neg-border); }
+.mb-tag-flat { color: var(--ink-3); background: #F1F5F9; border: 1px solid #E2E8F0; }
+.mr-right {
+  font-size: .75rem;
+  font-weight: 600;
+  color: var(--ink-4);
+}
+
+/* ---------- Header Executivo da Página ---------- */
+.page-top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: .5rem 0 1.5rem;
+  margin-bottom: 1.6rem;
+  border-bottom: 1px solid var(--line);
+}
+.ptb-info { flex: 1; min-width: 280px; }
+.ptb-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--brand);
+  background: var(--brand-soft);
+  border: 1px solid #E0E7FF;
+  padding: 3px 12px;
+  border-radius: 999px;
+  margin-bottom: .5rem;
+}
+.ptb-brand-dot {
+  width: 6px; height: 6px; border-radius: 50%; background: var(--brand-2);
+}
+.ptb-title {
+  font-size: 2.1rem !important;
+  font-weight: 900 !important;
+  color: var(--ink) !important;
+  letter-spacing: -.035em !important;
+  margin: 0 !important;
+  line-height: 1.2 !important;
+}
+.ptb-sub {
+  color: var(--ink-3);
+  font-size: .92rem;
+  margin-top: .4rem;
+  line-height: 1.5;
+  max-width: 820px;
+}
+.ptb-action {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ptb-date-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  padding: 7px 16px;
+  border-radius: 999px;
+  font-size: .82rem;
+  font-weight: 600;
+  color: var(--ink-2);
+  box-shadow: var(--sh-xs);
+  white-space: nowrap;
+}
+
+/* ---------- Card Executivo de Saldo & Visão Geral ---------- */
+.exec-hero-card {
+  background: linear-gradient(135deg, #0B0D17 0%, #151834 55%, #1E1B4B 100%);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: var(--r-xl);
+  padding: 1.8rem 2.2rem;
+  margin-bottom: 1.8rem;
+  box-shadow: 0 10px 30px -5px rgba(10,17,36,0.25), 0 0 0 1px rgba(255,255,255,0.06);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 24px;
+  position: relative;
+  overflow: hidden;
+}
+.exec-hero-card::before {
+  content: "";
+  position: absolute;
+  top: -80px; right: -60px; width: 280px; height: 280px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(99,102,241,0.22), transparent 70%);
+  pointer-events: none;
+}
+.exec-hero-card.status-positivo { border-left: 6px solid #10B981 !important; }
+.exec-hero-card.status-negativo { border-left: 6px solid #F43F5E !important; }
+.ehc-main { flex: 1; min-width: 270px; z-index: 1; }
+.ehc-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: .74rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: #A5B4FC;
+  margin-bottom: .6rem;
+}
+.ehc-status-dot { width: 7px; height: 7px; border-radius: 50%; background: #10B981; }
+.exec-hero-card.status-negativo .ehc-status-dot { background: #F43F5E; }
+.ehc-big-num {
+  font-size: 2.6rem;
+  font-weight: 900;
+  color: #FFFFFF;
+  letter-spacing: -.04em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+.ehc-label {
+  font-size: .72rem;
+  font-weight: 800;
+  color: #94A3B8;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+.ehc-sub {
+  font-size: .88rem;
+  color: #CBD5E1;
+  margin-top: .6rem;
+  max-width: 520px;
+  line-height: 1.5;
+}
+.ehc-sub b { color: #FFFFFF; }
+.ehc-metrics {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 16px;
+  padding: 1.1rem 1.4rem;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  z-index: 1;
+  flex-wrap: wrap;
+}
+.ehc-tile { display: flex; flex-direction: column; gap: 3px; min-width: 135px; }
+.ehc-tile-l { font-size: .7rem; font-weight: 700; text-transform: uppercase; color: #94A3B8; letter-spacing: .06em; }
+.ehc-tile-v { font-size: 1.25rem; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.ehc-tile-s { font-size: .72rem; color: #64748B; }
+
+/* ---------- Hero Banner Executivo ---------- */
+.hero-box {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #0B0D17 0%, #151834 50%, #272463 100%);
+  border-radius: var(--r-xl);
+  padding: 1.75rem 2.2rem;
+  margin-bottom: 1.6rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  box-shadow: var(--sh-md), 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+.hero-box::before {
+  content: "";
+  position: absolute;
+  right: -50px;
+  top: -90px;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(99,102,241,.28), transparent 70%);
+  pointer-events: none;
+}
+.hero-box::after {
+  content: "";
+  position: absolute;
+  left: 30%;
+  bottom: -130px;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(56,189,248,.18), transparent 70%);
+  pointer-events: none;
+}
+.hero-text { position: relative; z-index: 1; }
+.hero-eyebrow {
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: #A5B4FC;
+  margin-bottom: .4rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hero-title {
+  font-size: 1.85rem;
+  font-weight: 800;
+  color: #FFFFFF;
+  letter-spacing: -.03em;
+  line-height: 1.2;
+}
+.hero-sub {
+  color: #CBD5E1;
+  font-size: .92rem;
+  margin-top: .4rem;
+  max-width: 740px;
+  line-height: 1.55;
+}
+.hero-date {
+  position: relative;
+  z-index: 1;
+  background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.16);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-radius: 999px;
+  color: #F8FAFC;
+  font-weight: 600;
+  font-size: .8rem;
+  padding: .5rem 1.15rem;
+  box-shadow: 0 4px 12px rgba(0,0,0,.15);
+}
+
+/* ---------- Títulos de Seção ---------- */
+.sec {
+  margin: 2.2rem 0 1rem;
+  padding-bottom: .4rem;
+}
+.sec-t {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: -.02em;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.sec-t::before {
+  content: "";
+  width: 4px;
+  height: 20px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, var(--brand-2), var(--brand));
+}
+.sec-sub {
+  font-size: .84rem;
+  color: var(--ink-3);
+  margin: 5px 0 0 16px;
+  line-height: 1.45;
+}
+
+/* ---------- Cards de Métricas (KPIs) ---------- */
+.stats {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)) !important;
+  gap: 16px;
+  margin-bottom: 1.6rem;
+}
+.stat {
+  position: relative;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 1.25rem 1.4rem;
+  box-shadow: var(--sh-sm);
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 8px;
+  transition: all .2s cubic-bezier(.16,1,.3,1);
+}
+.stat:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--sh-md);
+  border-color: #CBD5E1;
+}
+.stat::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 12px;
+  bottom: 12px;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: linear-gradient(180deg, var(--brand-2), var(--brand));
+}
+.stat-n {
+  font-size: 1.55rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.03em;
+  color: var(--ink);
+  line-height: 1.15;
+}
+.stat-l {
+  color: var(--ink-3);
+  font-size: .74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+
+.ex-card {
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 1.1rem;
+  border-top: 3px solid var(--ex-c, var(--brand));
+}
+.ex-card::before { display: none; }
+.ex-card .stat-l { order: 0; }
+.ex-card .stat-n { order: 1; font-size: 1.7rem; margin-top: 6px; }
+.ex-desc { order: 2; font-size: .78rem; color: var(--ink-3); line-height: 1.4; margin-top: 8px; font-weight: 500; }
+.ex-devo { --ex-c: #E11D48; }
+.ex-invest { --ex-c: #7C3AED; }
+.ex-pode { --ex-c: #059669; }
+.ex-nao { --ex-c: #F59E0B; }
+.ex-saldo { --ex-c: #4F46E5; }
+
+.dv-wrap {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh-sm);
+  overflow-x: auto;
+  margin-bottom: 1.6rem;
+}
+.dv-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.dv-table th {
+  text-align: left;
+  font-size: .7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--ink-3);
+  background: #F8FAFC;
+  padding: .8rem 1.1rem;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.dv-table td {
+  padding: .85rem 1.1rem;
+  border-bottom: 1px solid var(--line-2);
+  color: var(--ink-2);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.dv-table tbody tr:last-child td { border-bottom: none; }
+.dv-table tbody tr:hover td { background: #F8FAFC; }
+.dv-table .num { text-align: right; white-space: nowrap; }
+.dv-nome { display: flex; align-items: center; gap: 10px; font-weight: 800; color: var(--ink); }
+.dv-total { font-weight: 800 !important; color: var(--ink) !important; }
+
+.kpi { padding: 4px 2px 8px; }
+.kpi-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.kpi-l { color: var(--ink-3); font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kpi-ico { width: 30px; height: 30px; border-radius: 9px; background: #F1F5F9; display: flex; align-items: center; justify-content: center; font-size: 1rem; line-height: 1; flex-shrink: 0; }
+.kpi-n { font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.025em; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Botão de popover dentro de card de KPI */
+[data-testid="stVerticalBlockBorderWrapper"]:has(.kpi) [data-testid="stPopover"] button,
+.block-container [data-testid="stVerticalBlockBorderWrapper"]:has(.kpi) [data-testid="stPopover"] > button {
+  background: #F8FAFC !important;
+  border: 1px solid #E2E8F0 !important;
+  font-size: 0.78rem !important;
+  font-weight: 600 !important;
+  color: #64748B !important;
+  border-radius: 8px !important;
+  min-height: 2.1rem !important;
+  padding: 0.35rem 0.65rem !important;
+  transition: all 0.15s ease !important;
+  box-shadow: none !important;
+}
+[data-testid="stVerticalBlockBorderWrapper"]:has(.kpi) [data-testid="stPopover"] button:hover {
+  background: var(--brand-soft) !important;
+  color: var(--brand) !important;
+  border-color: var(--brand-2) !important;
+  transform: translateY(-1px) !important;
+}
+
+/* ---------- Banner de Diagnóstico ---------- */
+.banner {
+  border: 1px solid var(--line);
+  border-left: 6px solid var(--accent, #10B981);
+  border-radius: var(--r-xl);
+  padding: 1.45rem 1.85rem;
+  margin-bottom: 1.6rem;
+  box-shadow: var(--sh-sm);
+  background: var(--paper);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  position: relative;
+  overflow: hidden;
+}
+.banner::after {
+  content: "";
+  position: absolute;
+  top: 0; right: 0; bottom: 0; width: 140px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4));
+  pointer-events: none;
+}
+.banner-t { font-size: .78rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.banner-d { font-size: .92rem; color: var(--ink-2); margin-top: 6px; line-height: 1.6; }
+.banner-v { font-size: 2.2rem; font-weight: 900; letter-spacing: -.035em; font-variant-numeric: tabular-nums; text-align: right; line-height: 1.1; }
+.banner-vl { font-size: .78rem; font-weight: 700; color: var(--ink-3); text-align: right; text-transform: uppercase; letter-spacing: .06em; margin-top: 4px; }
+
+/* ---------- Fita de Cotações em Tempo Real ---------- */
+.ticker {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 1.6rem;
+}
+.tk {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: .9rem 1.2rem;
+  min-width: 165px;
+  flex: 1;
+  box-shadow: var(--sh-xs);
+  transition: all .2s ease;
+  position: relative;
+  overflow: hidden;
+}
+.tk:hover {
+  box-shadow: var(--sh-md);
+  border-color: #CBD5E1;
+  transform: translateY(-2px);
+}
+.tk::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0; height: 3px;
+  background: transparent;
+  transition: background .2s ease;
+}
+.tk:hover::before {
+  background: linear-gradient(90deg, var(--brand-2), var(--brand));
+}
+.tk-n { font-size: .72rem; color: var(--ink-3); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+.tk-v { font-size: 1.3rem; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; margin-top: 3px; letter-spacing: -.02em; }
+.tk-p { font-size: .74rem; font-weight: 700; margin-top: 4px; display: inline-block; }
+.tk-up { color: var(--pos); background: #ECFDF5; padding: 2px 8px; border-radius: 999px; border: 1px solid #A7F3D0; }
+.tk-down { color: var(--neg); background: #FFF1F2; padding: 2px 8px; border-radius: 999px; border: 1px solid #FECDD3; }
+.tk-flat { color: var(--ink-3); background: #F1F5F9; padding: 2px 8px; border-radius: 999px; border: 1px solid #E2E8F0; }
+.tk-live {
+  background: linear-gradient(135deg, #0B0D17, #12142A);
+  border: 1px solid rgba(255,255,255,0.09);
+  border-radius: var(--r-md);
+  padding: .9rem 1.2rem;
+  min-width: 160px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  color: #FFFFFF;
+  box-shadow: var(--sh-sm);
+}
+.tk-live b { font-size: .78rem; color: #FFFFFF; letter-spacing: .06em; display: flex; align-items: center; }
+.tk-live span { color: #94A3B8; font-size: .72rem; margin-top: 3px; }
+.live-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #10B981;
+  margin-right: 6px;
+  box-shadow: 0 0 0 0 rgba(16,185,129,.7);
+  animation: pulse-green 2s infinite;
+}
+@keyframes pulse-green {
+  0% { box-shadow: 0 0 0 0 rgba(16,185,129,.7); }
+  70% { box-shadow: 0 0 0 7px rgba(16,185,129,0); }
+  100% { box-shadow: 0 0 0 0 rgba(16,185,129,0); }
+}
+
+/* ---------- Callout Insights ---------- */
+.insight {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #EEF2FF;
+  border: 1px solid #E0E7FF;
+  border-left: 4px solid var(--brand-2);
+  border-radius: 12px;
+  padding: .95rem 1.25rem;
+  margin: 1rem 0;
+  color: #4F46E5;
+  font-size: .88rem;
+  font-weight: 500;
+  line-height: 1.55;
+  box-shadow: 0 1px 2px rgba(15,23,42,.03);
+}
+.insight div { color: #312E81; }
+.insight b { color: #1E1B4B; font-weight: 700; }
+.insight[style*="background:#FEF2F2"],
+.insight[style*="background: #FEF2F2"] {
+  background: #FFF1F2 !important;
+  border-color: #FECDD3 !important;
+  border-left: 4px solid #F43F5E !important;
+  color: #BE123C !important;
+}
+.insight[style*="background:#FEF2F2"] div,
+.insight[style*="background: #FEF2F2"] div { color: #9F1239 !important; }
+.insight[style*="background:#FEF2F2"] b,
+.insight[style*="background: #FEF2F2"] b { color: #881337 !important; }
+
+/* ---------- Meter Boxes (Renda Comprometida, etc.) ---------- */
+.meter-box {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+  padding: 1.35rem 1.6rem;
+  margin: 1rem 0 1.5rem;
+  box-shadow: var(--sh-sm);
+  transition: all .2s ease;
+}
+.meter-box:hover {
+  box-shadow: var(--sh-md);
+  border-color: #CBD5E1;
+}
+.meter-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: .9rem;
+}
+.meter-l {
+  font-size: .74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--ink-3);
+  margin-bottom: 3px;
+}
+.meter-v {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: -.025em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+.meter-f {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: .75rem;
+  font-size: .82rem;
+  color: var(--ink-3);
+}
+.meter-f b { color: var(--ink); font-weight: 700; }
+.prog-wrap { background: #E2E8F0; border-radius: 999px; height: 10px; overflow: hidden; }
+.prog-bar { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #6366F1, #4F46E5); transition: width .4s ease; }
+.seg-bar { display: flex; height: 14px; border-radius: 999px; overflow: hidden; background: #E2E8F0; margin: .4rem 0 .9rem; }
+.seg-bar > div { height: 100%; transition: width .4s ease; }
+.seg-bar > div + div { border-left: 2px solid #FFFFFF; }
+.ex-legenda { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: .82rem; color: var(--ink-3); }
+.ex-leg { display: inline-flex; align-items: center; gap: 7px; }
+.ex-leg i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.ex-leg b { color: var(--ink); font-weight: 700; }
+
+/* ---------- Chart Header & Legends ---------- */
+.chart-h {
+  margin-bottom: .9rem;
+  padding-bottom: .5rem;
+  border-bottom: 1px solid var(--line-2);
+}
+.chart-t {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: -.02em;
+  line-height: 1.25;
+}
+.chart-s {
+  font-size: .8rem;
+  color: var(--ink-3);
+  margin-top: 3px;
+  line-height: 1.4;
+}
+.leg { margin-top: .6rem; }
+.leg-row {
+  display: grid;
+  grid-template-columns: 12px 1fr auto 54px;
+  align-items: center;
+  gap: 10px;
+  padding: .5rem .6rem;
+  border-radius: 8px;
+  font-size: .84rem;
+  transition: background .12s ease;
+}
+.leg-row:hover { background: #F1F5F9; }
+.leg-dot { width: 10px; height: 10px; border-radius: 3px; }
+.leg-n { color: var(--ink-2); font-weight: 600; }
+.leg-v { color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+.leg-p { color: var(--ink-3); font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; font-size: .78rem; }
+
+/* ---------- Calendário de Vencimentos ---------- */
+.legend-cal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: .6rem 0 1.2rem;
+  align-items: center;
+}
+.legend-cal span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: .76rem;
+  font-weight: 700;
+  color: var(--ink-2);
+  box-shadow: var(--sh-xs);
+}
+.legend-cal span::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--c, #16A34A);
+}
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0 24px 0;
+  width: 100%;
+}
+.cal-head {
+  text-align: center;
+  font-weight: 800;
+  font-size: .72rem;
+  padding: 9px 4px;
+  background: linear-gradient(135deg, #0B132B, #1C2541);
+  border-radius: 8px;
+  color: #94A3B8;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  box-shadow: 0 1px 2px rgba(0,0,0,.08);
+}
+.cal-cell {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  min-height: 98px;
+  padding: 8px 9px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--sh-xs);
+  transition: all .2s ease;
+}
+.cal-cell:hover {
+  border-color: #CBD5E1;
+  box-shadow: var(--sh-sm);
+  transform: translateY(-1px);
+}
+.cal-cell-empty {
+  background: rgba(241, 245, 249, 0.4);
+  border: 1px dashed #E2E8F0;
+  min-height: 98px;
+  border-radius: 12px;
+}
+.cal-day-num { font-size: .82rem; font-weight: 800; color: var(--ink-3); margin-bottom: 6px; }
+.cal-day-hoje {
+  background: #EEF2FF !important;
+  border: 2px solid var(--brand) !important;
+  box-shadow: 0 0 0 3px rgba(99,102,241,0.12) !important;
+}
+.cal-day-hoje .cal-day-num { color: var(--brand); font-weight: 900; }
+.cal-tag {
+  font-size: .68rem;
+  padding: 3px 7px;
+  border-radius: 6px;
+  margin-bottom: 4px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
+  transition: transform .12s ease;
+}
+.cal-tag:hover { transform: scale(1.02); }
+.tag-pago { background: #ECFDF5; color: #047857; border-left: 3px solid #10B981; }
+.tag-atraso { background: #FFF1F2; color: #BE123C; border-left: 3px solid #F43F5E; }
+.tag-hoje { background: #FFFBEB; color: #B45309; border-left: 3px solid #F59E0B; }
+.tag-avencer { background: #F0F9FF; color: #0369A1; border-left: 3px solid #0EA5E9; }
+
+/* ---------- Sidebar Executiva ---------- */
+section[data-testid="stSidebar"] {
+  background: linear-gradient(180deg, #0B0D17 0%, #12142A 100%) !important;
+  border-right: 1px solid rgba(255,255,255,.08) !important;
+}
+section[data-testid="stSidebar"] * { color: #CBD5E1 !important; }
+section[data-testid="stSidebar"] div[role="radiogroup"] { gap: 4px !important; }
+section[data-testid="stSidebar"] div[role="radiogroup"] label {
+  border-radius: 10px !important;
+  padding: .72rem 1rem !important;
+  margin: 1px 0 !important;
+  transition: all .15s ease !important;
+  cursor: pointer !important;
+  width: 100% !important;
+  background: transparent !important;
+}
+section[data-testid="stSidebar"] div[role="radiogroup"] label:hover {
+  background: rgba(255,255,255,.06) !important;
+}
+section[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked),
+section[data-testid="stSidebar"] label[data-testid="stRadioOption"][data-selected="true"] {
+  background: linear-gradient(90deg, rgba(99,102,241,.2), rgba(99,102,241,.04)) !important;
+  box-shadow: inset 4px 0 0 #6366F1 !important;
+}
+section[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) p,
+section[data-testid="stSidebar"] label[data-testid="stRadioOption"][data-selected="true"] p {
+  color: #FFFFFF !important;
+  font-weight: 700 !important;
+}
+section[data-testid="stSidebar"] div[role="radiogroup"] label > div:first-child,
+section[data-testid="stSidebar"] label[data-testid="stRadioOption"] > div > div:first-child {
+  display: none !important;
+}
+section[data-testid="stSidebar"] button {
+  background: linear-gradient(135deg, #6366F1, #4F46E5) !important;
+  border-radius: 10px !important;
+  border: none !important;
+  box-shadow: 0 4px 14px rgba(99,102,241,.3) !important;
+  font-weight: 700 !important;
+}
+section[data-testid="stSidebar"] button p { color: #1E1B4B !important; font-weight: 700 !important; }
+section[data-testid="stSidebar"] input {
+  background: rgba(255,255,255,.07) !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(255,255,255,.14) !important;
+  border-radius: 10px !important;
+}
+section[data-testid="stSidebar"] [data-baseweb="input"] { background: transparent !important; }
+section[data-testid="stSidebar"] label p { color: #E2E8F0 !important; font-weight: 600 !important; font-size: .88rem !important; }
+
+/* ---------- Sidebar Brand & User ---------- */
+.side-brand-box {
+  padding: .4rem 0 1.2rem;
+  margin-bottom: .8rem;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.side-logo-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 1rem;
+}
+.side-logo-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #6366F1, #4F46E5);
+  display: grid;
+  place-items: center;
+  font-weight: 900;
+  color: #FFFFFF !important;
+  font-size: .95rem;
+  letter-spacing: .04em;
+  box-shadow: 0 4px 16px rgba(99,102,241,0.4);
+}
+.side-logo-title {
+  font-size: 1.05rem;
+  font-weight: 900;
+  letter-spacing: .08em;
+  color: #FFFFFF !important;
+  line-height: 1.15;
+}
+.side-logo-badge {
+  font-size: .64rem;
+  font-weight: 800;
+  color: #A5B4FC !important;
+  letter-spacing: .12em;
+}
+.side-user-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 12px;
+  padding: .6rem .85rem;
+}
+.side-user-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #1E293B, #0F172A);
+  border: 1.5px solid #6366F1;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: .78rem;
+  color: #FFFFFF !important;
+  flex-shrink: 0;
+}
+.side-user-info { display: flex; flex-direction: column; }
+.side-user-name { font-size: .86rem; font-weight: 700; color: #FFFFFF !important; line-height: 1.2; }
+.side-user-status { font-size: .7rem; color: #94A3B8 !important; display: flex; align-items: center; gap: 4px; }
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: .5rem 0 1.4rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid rgba(255,255,255,.09);
+}
+.brand-mark {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #6366F1, #4F46E5);
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  color: #fff !important;
+  font-size: 1.05rem;
+  box-shadow: 0 6px 18px rgba(99,102,241,.4);
+  flex-shrink: 0;
+}
+.brand-name { font-size: 1.1rem; font-weight: 800; color: #fff !important; line-height: 1.2; letter-spacing: -.02em; }
+.brand-sub { font-size: .74rem; color: #94A3B8 !important; }
+.side-label {
+  font-size: .7rem;
+  color: #64748B !important;
+  margin: 1.5rem 0 .5rem;
+  text-transform: uppercase;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+.side-user {
+  font-size: .78rem;
+  color: #94A3B8 !important;
+  line-height: 1.55;
+  background: rgba(255,255,255,.04);
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 12px;
+  padding: .85rem 1rem;
+  margin-bottom: .8rem;
+  word-break: break-all;
+}
+.side-user b { color: #fff !important; font-weight: 700; }
+
+/* ---------- Chips & Badges ---------- */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .02em;
+  vertical-align: middle;
+}
+.chip-acoes { background: #DBEAFE; color: #1D4ED8; border: 1px solid #BFDBFE; }
+.chip-fiis { background: #EDE9FE; color: #6D28D9; border: 1px solid #DDD6FE; }
+.chip-rendafixa { background: #D1FAE5; color: #047857; border: 1px solid #A7F3D0; }
+.chip-caixinhas { background: #FCE7F3; color: #BE185D; border: 1px solid #FBCFE8; }
+.chip-internacional { background: #FEF3C7; color: #B45309; border: 1px solid #FDE68A; }
+.chip-cripto { background: #FFEDD5; color: #C2410C; border: 1px solid #FED7AA; }
+.chip-dolar { background: #CFFAFE; color: #0E7490; border: 1px solid #A5F3FC; }
+.chip-cartao { background: #E0E7FF; color: #3730A3; border: 1px solid #C7D2FE; }
+.chip-pix { background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; }
+.chip-entrada { background: #DCFCE7; color: #166534; border: 1px solid #BBF7D0; }
+.chip-saida { background: #FEE2E2; color: #991B1B; border: 1px solid #FECACA; }
+
+.badge-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 11px;
+  border-radius: 999px;
+  font-size: .74rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.badge-status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.status-alta { background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; }
+.status-baixa { background: #FFF1F2; color: #BE123C; border: 1px solid #FECDD3; }
+.status-atraso { background: #FFF1F2; color: #991B1B; border: 1px solid #FCA5A5; }
+.status-alerta { background: #FFFBEB; color: #B45309; border: 1px solid #FDE68A; }
+.status-neutro { background: #F1F5F9; color: #475569; border: 1px solid #E2E8F0; }
+
+/* ---------- Lista de Ativos & Pessoas ---------- */
+.asset { display: flex; align-items: center; gap: 14px; }
+.avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: .84rem;
+  flex-shrink: 0;
+  letter-spacing: .02em;
+  box-shadow: var(--sh-xs);
+  border: 1px solid rgba(0,0,0,0.05);
+}
+.asset-tk { font-size: 1.05rem; font-weight: 800; color: var(--ink); letter-spacing: -.01em; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.asset-sub { font-size: .78rem; color: var(--ink-3); margin-top: 2px; line-height: 1.4; }
+.cell-l { text-transform: uppercase; letter-spacing: .05em; font-size: .68rem; font-weight: 700; color: var(--ink-4); }
+.cell-v { font-size: .98rem; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; margin-top: 1px; }
+.cell-big { font-size: 1.15rem; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; letter-spacing: -.015em; }
+
+/* ---------- Cards & Containers ---------- */
+.card-pro {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+  padding: 1.5rem 1.8rem;
+  margin-bottom: 1.4rem;
+  box-shadow: var(--sh-sm);
+}
+.tip {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--brand);
+  border-radius: var(--r-md);
+  padding: 1rem 1.35rem;
+  margin-bottom: 12px;
+  color: var(--ink);
+  box-shadow: var(--sh-xs);
+  font-size: .92rem;
+  line-height: 1.6;
+}
+.person {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--brand);
+  border-radius: var(--r-lg);
+  padding: 1rem 1.4rem;
+  margin: 18px 0 10px;
+  box-shadow: var(--sh-xs);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.empty {
+  text-align: center;
+  padding: 3rem 1.5rem;
+  border: 1.5px dashed #CBD5E1;
+  border-radius: var(--r-xl);
+  color: var(--ink-3);
+  background: #FFFFFF;
+  margin: 1.2rem 0;
+  font-size: .92rem;
+  box-shadow: var(--sh-xs);
+}
+.empty-i { font-size: 2.2rem; margin-bottom: .6rem; }
+
+/* ---------- Controles Streamlit Nativos ---------- */
+[data-testid="stVerticalBlockBorderWrapper"] {
+  border-radius: 18px !important;
+  border-color: var(--line) !important;
+  background: var(--paper) !important;
+  box-shadow: 0 1px 3px rgba(15,23,42,0.04), 0 1px 2px rgba(15,23,42,0.02) !important;
+  transition: all .25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+[data-testid="stVerticalBlockBorderWrapper"]:hover {
+  box-shadow: 0 10px 24px -4px rgba(15,23,42,0.07) !important;
+  border-color: #CBD5E1 !important;
+}
+.block-container > [data-testid="stVerticalBlockBorderWrapper"],
+section[data-testid="stSidebar"] [data-testid="stVerticalBlockBorderWrapper"] {
+  background: transparent !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
+}
+
+.stTextInput div[data-baseweb="input"], .stNumberInput div[data-baseweb="input"], .stDateInput div[data-baseweb="input"],
+.stSelectbox div[data-baseweb="select"] > div, .stTextArea div[data-baseweb="textarea"] {
+  border-radius: 12px !important;
+  border-color: var(--line) !important;
+  background: #FFFFFF !important;
+  box-shadow: var(--sh-xs) !important;
+  transition: all 0.15s ease !important;
+}
+.stTextInput div[data-baseweb="input"]:focus-within, .stNumberInput div[data-baseweb="input"]:focus-within,
+.stDateInput div[data-baseweb="input"]:focus-within, .stSelectbox div[data-baseweb="select"] > div:focus-within {
+  border-color: var(--brand) !important;
+  box-shadow: 0 0 0 3px rgba(79,70,229,.16) !important;
+}
+.stApp label p, [data-testid="stWidgetLabel"] p {
+  font-weight: 600 !important;
+  color: var(--ink-2) !important;
+  font-size: .84rem !important;
+}
+
+.stButton > button, .stFormSubmitButton > button, [data-testid="stBaseButton-secondary"], [data-testid="stBaseButton-primary"],
+[data-testid="stBaseButton-secondaryFormSubmit"], [data-testid="stBaseButton-primaryFormSubmit"] {
+  border-radius: 9999px !important;
+  font-weight: 700 !important;
+  transition: all .2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  min-height: 2.6rem !important;
+  padding: 0.55rem 1.4rem !important;
+}
+.stButton > button[kind="primary"], .stFormSubmitButton > button[kind="primary"],
+[data-testid="stBaseButton-primary"], [data-testid="stBaseButton-primaryFormSubmit"] {
+  background: linear-gradient(135deg, #4F46E5 0%, #3730A3 100%) !important;
+  border: none !important;
+  color: #FFFFFF !important;
+  font-weight: 700 !important;
+  box-shadow: 0 4px 14px rgba(79,70,229,.28) !important;
+}
+.stButton > button[kind="primary"]:hover, [data-testid="stBaseButton-primary"]:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1.5px) !important;
+  box-shadow: 0 8px 20px rgba(79,70,229,.35) !important;
+}
+.stButton > button[kind="secondary"], [data-testid="stBaseButton-secondary"] {
+  background: #FFFFFF !important;
+  border: 1.5px solid var(--line) !important;
+  color: var(--ink) !important;
+}
+.stButton > button[kind="secondary"]:hover, [data-testid="stBaseButton-secondary"]:hover {
+  border-color: var(--brand) !important;
+  color: var(--brand) !important;
+  background: var(--brand-soft) !important;
+  transform: translateY(-1px) !important;
+}
+
+/* Popovers e Modais */
+[data-testid="stPopover"] > button,
+[data-testid="stPopover"] button {
+  border-radius: 9999px !important;
+  font-weight: 600 !important;
+  font-size: 0.82rem !important;
+  transition: all 0.15s ease !important;
+  border: 1px solid var(--line) !important;
+  background: var(--paper) !important;
+  color: var(--ink-2) !important;
+}
+[data-testid="stPopover"] > button:hover,
+[data-testid="stPopover"] button:hover {
+  border-color: var(--brand) !important;
+  color: var(--brand) !important;
+  background: var(--brand-soft) !important;
+  transform: translateY(-1px);
+}
+[data-testid="stPopoverBody"],
+div[data-baseweb="popover"] > div {
+  border-radius: 20px !important;
+  border: 1px solid var(--line) !important;
+  box-shadow: 0 20px 40px -8px rgba(15,23,42,0.18), 0 0 0 1px rgba(15,23,42,0.04) !important;
+  background: #FFFFFF !important;
+  padding: 1.35rem 1.5rem !important;
+}
+
+/* ==============================================================================
+   TABS ULTRA-MODERNAS (SEGMENTED PILL BAR) - 100% REDONDO (SEM CANTOS QUADRADOS)
+   ============================================================================== */
+[data-testid="stTabs"],
+.stTabs,
+div[data-testid="stTabs"] {
+  margin-top: 0.8rem !important;
+}
+
+/* Barra externa em pílula moderna */
+[data-testid="stTabs"] [data-baseweb="tab-list"],
+[data-testid="stTabs"] div[role="tablist"],
+.stTabs [data-baseweb="tab-list"],
+div[data-baseweb="tab-list"],
+div[role="tablist"] {
+  background: #F1F5F9 !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 9999px !important;
+  padding: 6px 8px !important;
+  gap: 6px !important;
+  box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.06) !important;
+  margin-bottom: 2rem !important;
+  display: inline-flex !important;
+  width: auto !important;
+  max-width: 100% !important;
+  overflow-x: auto !important;
+  border-bottom: none !important;
+}
+
+/* Remove completamente linhas cinzas retas nativas */
+[data-testid="stTabs"] [data-baseweb="tab-border"],
+[data-testid="stTabs"] [data-baseweb="tab-highlight"],
+.stTabs [data-baseweb="tab-border"],
+.stTabs [data-baseweb="tab-highlight"],
+div[data-baseweb="tab-border"],
+div[data-baseweb="tab-highlight"],
+[data-baseweb="tab-border"],
+[data-baseweb="tab-highlight"] {
+  display: none !important;
+  height: 0 !important;
+  width: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  visibility: hidden !important;
+}
+
+/* Cada botão de aba: 100% formato pílula arredondada */
+[data-testid="stTabs"] button[role="tab"],
+[data-testid="stTabs"] button[data-baseweb="tab"],
+[data-testid="stTabs"] button,
+.stTabs [data-baseweb="tab"],
+button[role="tab"],
+button[data-baseweb="tab"],
+[data-testid="stTab"] {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  padding: 10px 22px !important;
+  height: auto !important;
+  min-height: 42px !important;
+  font-size: 0.9rem !important;
+  font-weight: 600 !important;
+  color: #64748B !important;
+  white-space: nowrap !important;
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+/* Hover suave em cada aba */
+[data-testid="stTabs"] button[role="tab"]:hover,
+[data-testid="stTabs"] button[data-baseweb="tab"]:hover,
+button[role="tab"]:hover {
+  color: #0F172A !important;
+  background: rgba(255, 255, 255, 0.75) !important;
+  border-radius: 9999px !important;
+}
+
+/* ABA SELECIONADA: Pílula moderna com cantos 100% arredondados (nunca quadrada) */
+[data-testid="stTabs"] button[role="tab"][aria-selected="true"],
+[data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"],
+[data-testid="stTabs"] button[aria-selected="true"],
+[data-testid="stTabs"] [aria-selected="true"],
+.stTabs [data-baseweb="tab"][aria-selected="true"],
+.stTabs [aria-selected="true"],
+button[role="tab"][aria-selected="true"],
+button[data-baseweb="tab"][aria-selected="true"],
+[data-testid="stTab"][aria-selected="true"],
+div[role="tab"][aria-selected="true"] {
+  background: linear-gradient(135deg, #4F46E5 0%, #3730A3 100%) !important;
+  color: #FFFFFF !important;
+  font-weight: 800 !important;
+  border-radius: 9999px !important;
+  box-shadow: 0 4px 14px rgba(79,70,229, 0.35) !important;
+  border: none !important;
+}
+
+/* Força textos e ícones brancos na aba ativa */
+[data-testid="stTabs"] button[role="tab"][aria-selected="true"] *,
+[data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"] *,
+[data-testid="stTabs"] [aria-selected="true"] *,
+.stTabs [aria-selected="true"] *,
+button[role="tab"][aria-selected="true"] * {
+  color: #FFFFFF !important;
+  font-weight: 800 !important;
+}
+
+/* Chat IA - Fintech Executive Styling */
+[data-testid="stChatMessage"] {
+  border-radius: 14px !important;
+  padding: 1.1rem 1.4rem !important;
+  margin-bottom: 0.9rem !important;
+  border: 1px solid var(--line) !important;
+  box-shadow: 0 1px 3px rgba(15,23,42,0.03) !important;
+  background: #FFFFFF !important;
+}
+[data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-assistant"]) {
+  background: #F8FAFC !important;
+  border-left: 4px solid var(--brand) !important;
+}
+[data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-user"]) {
+  background: #F0FDF4 !important;
+  border-left: 4px solid #10B981 !important;
+}
+[data-testid="stChatInput"] textarea {
+  border-radius: 14px !important;
+  border: 1.5px solid #CBD5E1 !important;
+  font-size: 0.92rem !important;
+  box-shadow: 0 2px 8px rgba(15,23,42,0.04) !important;
+}
+[data-testid="stChatInput"] textarea:focus {
+  border-color: var(--brand) !important;
+  box-shadow: 0 0 0 3px rgba(79,70,229,0.15) !important;
+}
+
+/* Sugestões de Perguntas Rápidas */
+.st-key-btn_sug_1 button, .st-key-btn_sug_2 button, .st-key-btn_sug_3 button,
+.st-key-btn_sug_4 button, .st-key-btn_sug_5 button, .st-key-btn_sug_6 button {
+  background: #FFFFFF !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 999px !important;
+  font-size: 0.82rem !important;
+  font-weight: 600 !important;
+  color: #334155 !important;
+  padding: 0.45rem 1rem !important;
+  box-shadow: 0 1px 2px rgba(15,23,42,0.03) !important;
+  transition: all 0.2s cubic-bezier(.16,1,.3,1) !important;
+}
+.st-key-btn_sug_1 button:hover, .st-key-btn_sug_2 button:hover, .st-key-btn_sug_3 button:hover,
+.st-key-btn_sug_4 button:hover, .st-key-btn_sug_5 button:hover, .st-key-btn_sug_6 button:hover {
+  border-color: var(--brand) !important;
+  color: var(--brand) !important;
+  background: #EEF2FF !important;
+  transform: translateY(-1.5px) !important;
+  box-shadow: 0 4px 12px rgba(79,70,229,0.18) !important;
+}
+
+/* Tabelas e Dataframes */
+[data-testid="stDataFrame"] {
+  border-radius: 12px !important;
+  border: 1px solid var(--line) !important;
+  overflow: hidden !important;
+  box-shadow: var(--sh-xs) !important;
+}
+
+[data-testid="stExpander"] {
+  border: 1px solid var(--line) !important;
+  border-radius: var(--r-lg) !important;
+  background: var(--paper);
+  box-shadow: var(--sh-xs);
+  overflow: hidden;
+}
+[data-testid="stForm"] {
+  border: 1px solid var(--line) !important;
+  border-radius: var(--r-lg) !important;
+  background: var(--paper);
+  padding: 1.4rem !important;
+  box-shadow: var(--sh-sm);
+}
+[data-testid="stAlert"] { border-radius: var(--r-md) !important; }
+[data-testid="stPlotlyChart"] {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: .6rem;
+  box-shadow: var(--sh-sm);
+  overflow: hidden;
+}
+.js-plotly-plot .plotly .modebar { display: none !important; }
+
+/* Gráficos dentro de cartões: sem borda duplicada */
+[data-testid="stVerticalBlockBorderWrapper"]:has([data-testid="stPlotlyChart"]) { background: #FFFFFF !important; }
+[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stPlotlyChart"] {
+  border: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  padding: 0 !important;
+}
+
+/* Rodapé Institucional */
+.app-footer {
+  text-align: center;
+  font-size: .82rem;
+  font-weight: 600;
+  color: var(--ink-4);
+  padding: 2.5rem 0 1.5rem;
+  margin-top: 3.5rem;
+  border-top: 1px solid var(--line);
+  letter-spacing: .04em;
+}
+
+/* Navegação celular */
+.st-key-nav_mobile { display: none; }
+@media (max-width: 768px) {
+  .block-container { padding: 1rem .8rem 4rem !important; }
+  .hero-box { padding: 1.2rem 1.2rem; }
+  .hero-title { font-size: 1.4rem; }
+  .st-key-nav_mobile { display: block; position: sticky; top: 0; z-index: 99; margin: -0.4rem 0 .9rem; padding: .55rem 0 .35rem; background: var(--bg); }
+  .st-key-nav_mobile div[data-baseweb="select"] > div { background: var(--navy) !important; border: 1px solid #6366F1 !important; border-radius: 10px !important; min-height: 2.6rem; }
+  .st-key-nav_mobile div[data-baseweb="select"] * { color: #FFFFFF !important; font-weight: 700 !important; }
+  .cal-grid { gap: 3px !important; }
+  .cal-cell, .cal-cell-empty { min-height: 55px !important; padding: 3px !important; border-radius: 6px !important; }
+  .cal-tag { font-size: 0.52rem !important; }
+}
+
+/* ==========================================================================
+   theme.css — camada visual do produto (carregada depois de styles.css)
+   Paleta: Indigo (marca) · Esmeralda (positivo) · Rosa (negativo) · Slate (texto)
+   ========================================================================== */
+
+:root {
+  --bg: #F5F6FA;
+  --paper: #FFFFFF;
+  --ink: #0B1020;
+  --ink-2: #2B3245;
+  --ink-3: #5B6478;
+  --ink-4: #8E96A8;
+  --line: #E4E7EE;
+  --line-2: #EEF0F5;
+  --line-3: #D3D8E2;
+
+  --brand: #4F46E5;
+  --brand-2: #6366F1;
+  --brand-3: #4338CA;
+  --brand-soft: #EEF2FF;
+  --brand-glow: rgba(99, 102, 241, .22);
+  --grad-brand: linear-gradient(135deg, #6366F1 0%, #4F46E5 45%, #7C3AED 100%);
+
+  --navy: #0B0D17;
+  --navy-2: #12142A;
+  --navy-3: #1D2040;
+
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 20px;
+  --sh-xs: 0 1px 2px rgba(11, 16, 32, .04);
+  --sh-sm: 0 1px 3px rgba(11, 16, 32, .06), 0 1px 2px rgba(11, 16, 32, .03);
+  --sh-md: 0 8px 24px -6px rgba(11, 16, 32, .10), 0 2px 6px -2px rgba(11, 16, 32, .05);
+  --sh-lg: 0 20px 44px -12px rgba(11, 16, 32, .18);
+  --ease: cubic-bezier(.16, 1, .3, 1);
+}
+
+/* ---------- Base ---------- */
+html, body, .stApp, .stMarkdown, p, label, button, input, textarea, select {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  font-feature-settings: "cv11", "ss01", "ss03";
+}
+h1, h2, h3, h4, .ptb-title, .hero-title, .ehc-big-num, .kpi-n, .stat-n, .banner-v,
+.side-logo-title, .lg-h, .sec-t, .chart-t {
+  font-family: 'Manrope', 'Inter', sans-serif !important;
+}
+.stApp {
+  background:
+    radial-gradient(1200px 380px at 85% -120px, rgba(99, 102, 241, .10), transparent 70%),
+    radial-gradient(900px 320px at 0% -80px, rgba(16, 185, 129, .06), transparent 70%),
+    var(--bg) !important;
+}
+.block-container { max-width: 1400px !important; padding: 1.6rem 2.4rem 4rem !important; }
+::selection { background: rgba(99, 102, 241, .25); color: #1E1B4B; }
+
+/* scrollbar discreta */
+* { scrollbar-width: thin; scrollbar-color: #CBD1DD transparent; }
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-thumb { background: #CBD1DD; border-radius: 999px; }
+*::-webkit-scrollbar-track { background: transparent; }
+
+/* entrada suave do conteúdo */
+@keyframes og-fade-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.page-top-bar, .exec-hero-card, .hero-box, .market-ribbon { animation: og-fade-up .45s var(--ease) both; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* ---------- Cabeçalho da página ---------- */
+.page-top-bar {
+  border-bottom: none;
+  padding: .25rem 0 1.25rem;
+  margin-bottom: 1.25rem;
+  position: relative;
+}
+.page-top-bar::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
+  background: linear-gradient(90deg, var(--line) 0%, var(--line) 60%, transparent 100%);
+}
+.ptb-eyebrow {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  color: var(--ink-3);
+  font-size: .68rem;
+  letter-spacing: .14em;
+  box-shadow: var(--sh-xs);
+}
+.ptb-brand-dot { background: var(--grad-brand); box-shadow: 0 0 0 3px rgba(99, 102, 241, .15); }
+.ptb-title { font-size: 2rem !important; font-weight: 800 !important; letter-spacing: -.03em !important; }
+.ptb-sub { color: var(--ink-3); font-size: .93rem; }
+.ptb-date-badge { border-color: var(--line); color: var(--ink-2); font-weight: 600; }
+
+/* ---------- Fita de mercado ---------- */
+.market-ribbon {
+  background: rgba(255, 255, 255, .78);
+  backdrop-filter: saturate(180%) blur(12px);
+  -webkit-backdrop-filter: saturate(180%) blur(12px);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: var(--sh-sm);
+}
+.mr-left { color: var(--brand); }
+.mb-pill { background: var(--paper); border-color: var(--line); }
+.mb-pill:hover { border-color: var(--brand-2); box-shadow: 0 0 0 3px rgba(99, 102, 241, .10); }
+
+/* ---------- Cartões de destaque escuros ---------- */
+.exec-hero-card, .hero-box {
+  background:
+    radial-gradient(600px 260px at 100% 0%, rgba(124, 58, 237, .35), transparent 65%),
+    radial-gradient(500px 240px at 0% 100%, rgba(99, 102, 241, .28), transparent 65%),
+    linear-gradient(135deg, #0B0D17 0%, #151834 60%, #1E1B4B 100%) !important;
+  border: 1px solid rgba(255, 255, 255, .08) !important;
+  box-shadow: 0 24px 48px -20px rgba(30, 27, 75, .55), inset 0 1px 0 rgba(255, 255, 255, .06) !important;
+}
+.exec-hero-card::before, .hero-box::before, .hero-box::after { opacity: .6; }
+.ehc-eyebrow, .hero-eyebrow { color: #A5B4FC; }
+.ehc-metrics { background: rgba(255, 255, 255, .04); border-color: rgba(255, 255, 255, .08); }
+
+/* ---------- Containers (st.container(border=True)) ---------- */
+[data-testid="stVerticalBlockBorderWrapper"] {
+  border-radius: 16px !important;
+  border: 1px solid var(--line) !important;
+  box-shadow: var(--sh-sm) !important;
+}
+[data-testid="stVerticalBlockBorderWrapper"]:hover {
+  border-color: var(--line-3) !important;
+  box-shadow: var(--sh-md) !important;
+}
+.block-container > [data-testid="stVerticalBlockBorderWrapper"],
+section[data-testid="stSidebar"] [data-testid="stVerticalBlockBorderWrapper"] {
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* KPI com acento superior */
+[data-testid="stVerticalBlockBorderWrapper"]:has(.kpi) { position: relative; overflow: hidden; }
+[data-testid="stVerticalBlockBorderWrapper"]:has(.kpi)::before {
+  content: ""; position: absolute; inset: 0 0 auto 0; height: 3px;
+  background: var(--grad-brand); opacity: .9;
+}
+.kpi-l { color: var(--ink-3); letter-spacing: .09em; font-size: .7rem; }
+.kpi-ico { background: var(--brand-soft); border: 1px solid #E0E7FF; }
+.kpi-n { letter-spacing: -.03em; }
+
+.stat, .tk, .meter-box, .card-pro, .person, .dv-wrap {
+  border-color: var(--line) !important;
+  border-radius: 16px !important;
+}
+.stat:hover, .tk:hover, .meter-box:hover { border-color: #C7D2FE !important; box-shadow: var(--sh-md) !important; }
+.prog-bar { background: var(--grad-brand) !important; }
+
+/* Títulos de seção */
+.sec-t::before { background: var(--grad-brand) !important; }
+
+/* Insight / callout */
+.insight { background: #F5F7FF !important; border: 1px solid #E0E7FF !important; border-left: 4px solid var(--brand) !important; border-radius: 12px !important; }
+.insight div { color: #312E81; }
+.insight b { color: #1E1B4B; }
+
+/* ---------- Inputs ---------- */
+.stTextInput div[data-baseweb="input"], .stNumberInput div[data-baseweb="input"], .stDateInput div[data-baseweb="input"],
+.stSelectbox div[data-baseweb="select"] > div, .stTextArea div[data-baseweb="textarea"], .stMultiSelect div[data-baseweb="select"] > div {
+  border-radius: 10px !important;
+  border: 1px solid var(--line) !important;
+  min-height: 2.6rem;
+}
+.stTextInput div[data-baseweb="input"]:focus-within, .stNumberInput div[data-baseweb="input"]:focus-within,
+.stDateInput div[data-baseweb="input"]:focus-within, .stSelectbox div[data-baseweb="select"] > div:focus-within,
+.stTextArea div[data-baseweb="textarea"]:focus-within {
+  border-color: var(--brand-2) !important;
+  box-shadow: 0 0 0 4px rgba(99, 102, 241, .14) !important;
+}
+.stApp label p, [data-testid="stWidgetLabel"] p { color: var(--ink-2) !important; font-weight: 600 !important; font-size: .85rem !important; }
+
+/* ---------- Botões ---------- */
+.stButton > button, [data-testid^="stBaseButton"] {
+  border-radius: 10px !important;
+  font-weight: 600 !important;
+  min-height: 2.6rem;
+  transition: transform .15s var(--ease), box-shadow .2s var(--ease), background .2s ease !important;
+}
+[data-testid="stBaseButton-primary"], [data-testid="stBaseButton-primaryFormSubmit"], .stButton > button[kind="primary"] {
+  background: var(--grad-brand) !important;
+  border: none !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 6px 16px -6px rgba(79, 70, 229, .55), inset 0 1px 0 rgba(255, 255, 255, .18) !important;
+}
+[data-testid="stBaseButton-primary"] *, [data-testid="stBaseButton-primaryFormSubmit"] * { color: #FFFFFF !important; }
+[data-testid="stBaseButton-primary"]:hover, [data-testid="stBaseButton-primaryFormSubmit"]:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px -8px rgba(79, 70, 229, .65) !important;
+}
+[data-testid="stBaseButton-secondary"], [data-testid="stBaseButton-secondaryFormSubmit"] {
+  background: var(--paper) !important;
+  border: 1px solid var(--line) !important;
+  color: var(--ink) !important;
+  box-shadow: var(--sh-xs) !important;
+}
+[data-testid="stBaseButton-secondary"]:hover, [data-testid="stBaseButton-secondaryFormSubmit"]:hover {
+  border-color: #C7D2FE !important;
+  background: #FAFBFF !important;
+  color: var(--brand-3) !important;
+}
+button:focus-visible { outline: 2px solid var(--brand-2) !important; outline-offset: 2px; }
+
+/* ---------- Abas ---------- */
+div[role="tablist"] {
+  background: #ECEEF4 !important;
+  border: 1px solid var(--line) !important;
+  padding: 4px !important;
+  gap: 2px !important;
+  box-shadow: none !important;
+  margin-bottom: 1.5rem !important;
+}
+[data-testid="stTabs"] button[role="tab"], button[role="tab"] {
+  min-height: 38px !important;
+  padding: 8px 18px !important;
+  font-size: .87rem !important;
+  color: var(--ink-3) !important;
+}
+[data-testid="stTabs"] button[role="tab"][aria-selected="true"],
+button[role="tab"][aria-selected="true"] {
+  background: var(--grad-brand) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 6px 14px -6px rgba(79, 70, 229, .6) !important;
+}
+[data-testid="stTabs"] button[role="tab"][aria-selected="true"] *,
+[data-testid="stTabs"] [aria-selected="true"] *,
+button[role="tab"][aria-selected="true"] * { color: #FFFFFF !important; font-weight: 700 !important; }
+
+/* ---------- Sidebar ---------- */
+section[data-testid="stSidebar"] {
+  background:
+    radial-gradient(420px 260px at 0% 0%, rgba(99, 102, 241, .22), transparent 70%),
+    linear-gradient(180deg, #0B0D17 0%, #10122A 100%) !important;
+  border-right: 1px solid rgba(255, 255, 255, .06) !important;
+}
+section[data-testid="stSidebar"] div[role="radiogroup"] label {
+  padding: .62rem .9rem !important;
+  border-radius: 10px !important;
+}
+section[data-testid="stSidebar"] div[role="radiogroup"] label p { font-size: .9rem !important; font-weight: 500 !important; color: #A7AEC2 !important; }
+section[data-testid="stSidebar"] div[role="radiogroup"] label:hover { background: rgba(255, 255, 255, .05) !important; }
+section[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked),
+section[data-testid="stSidebar"] label[data-testid="stRadioOption"][data-selected="true"] {
+  background: linear-gradient(90deg, rgba(99, 102, 241, .28), rgba(99, 102, 241, .06)) !important;
+  box-shadow: inset 3px 0 0 #818CF8, 0 0 0 1px rgba(129, 140, 248, .18) !important;
+}
+section[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) p { color: #FFFFFF !important; font-weight: 700 !important; }
+section[data-testid="stSidebar"] button {
+  background: var(--grad-brand) !important;
+  box-shadow: 0 6px 18px -6px rgba(99, 102, 241, .6) !important;
+}
+section[data-testid="stSidebar"] button p, section[data-testid="stSidebar"] button * { color: #FFFFFF !important; }
+section[data-testid="stSidebar"] [data-testid="stExpander"] { background: rgba(255, 255, 255, .03) !important; border-color: rgba(255, 255, 255, .08) !important; }
+section[data-testid="stSidebar"] [data-testid="stExpander"] summary * { color: #CBD5E1 !important; }
+
+.side-logo-icon {
+  background: var(--grad-brand) !important;
+  box-shadow: 0 10px 24px -8px rgba(99, 102, 241, .7) !important;
+  color: #FFFFFF !important;
+}
+.side-logo-badge { color: #A5B4FC !important; }
+.side-user-card { background: rgba(255, 255, 255, .04) !important; border: 1px solid rgba(255, 255, 255, .07) !important; }
+.side-user-avatar { background: linear-gradient(135deg, #818CF8, #6366F1) !important; color: #FFFFFF !important; }
+.side-label { color: #6B7390 !important; letter-spacing: .14em !important; }
+
+/* ---------- Tabelas, expanders, formulários ---------- */
+[data-testid="stDataFrame"], [data-testid="stExpander"], [data-testid="stForm"] {
+  border-radius: 14px !important;
+  border-color: var(--line) !important;
+}
+[data-testid="stExpander"] summary:hover { color: var(--brand-3) !important; }
+.dv-table th { background: #F7F8FB !important; color: var(--ink-3) !important; }
+.dv-table tbody tr:hover td { background: #F8F9FF !important; }
+
+/* popover */
+div[data-baseweb="popover"] > div { border-radius: 14px !important; box-shadow: var(--sh-lg) !important; border: 1px solid var(--line) !important; }
+
+/* toasts */
+[data-testid="stToast"] { border-radius: 12px !important; box-shadow: var(--sh-lg) !important; border: 1px solid var(--line) !important; }
+
+/* ---------- Rodapé ---------- */
+.app-footer { border-top: 1px solid var(--line) !important; color: var(--ink-4) !important; }
+
+/* ---------- Mobile ---------- */
+@media (max-width: 768px) {
+  .block-container { padding: 1rem .9rem 4rem !important; }
+  .ptb-title { font-size: 1.5rem !important; }
+  .st-key-nav_mobile div[data-baseweb="select"] > div { background: var(--navy) !important; border: 1px solid #6366F1 !important; }
+}
+"""
+
+CSS_LOGIN = r"""
+.stApp {
+  background: radial-gradient(1000px 500px at 10% 0%, #EEF2FF 0%, rgba(230,246,244,0) 65%),
+              radial-gradient(900px 500px at 90% 100%, #E0F2FE 0%, rgba(224,242,254,0) 65%),
+              #F8FAFC !important;
+}
+.block-container { max-width: 1080px !important; padding-top: 2.5rem !important; }
+section[data-testid="stSidebar"], [data-testid="collapsedControl"], [data-testid="stSidebarCollapsedControl"],
+[data-testid="stExpandSidebarButton"] { display: none !important; }
+.lg-top { text-align: center; margin-bottom: 1.4rem; }
+.lg-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #FFFFFF;
+  border: 1px solid #E0E7FF;
+  border-radius: 999px;
+  padding: 6px 18px;
+  font-size: .78rem;
+  font-weight: 800;
+  color: #4F46E5;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  box-shadow: 0 2px 6px rgba(79,70,229,.08);
+}
+.lg-h {
+  font-size: 2.6rem;
+  font-weight: 900;
+  letter-spacing: -.04em;
+  line-height: 1.15;
+  color: #0B1220;
+  margin: 1.2rem 0 .8rem;
+}
+.lg-h span {
+  background: linear-gradient(120deg, #4F46E5, #6366F1);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.lg-p {
+  font-size: 1.05rem;
+  color: #475569;
+  line-height: 1.65;
+  max-width: 660px;
+  margin: 0 auto;
+}
+.lg-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+  gap: 16px;
+  margin: 2rem 0 2.4rem;
+}
+.lg-card {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 16px;
+  padding: 1.25rem 1.35rem;
+  box-shadow: 0 2px 8px rgba(11,18,32,.04);
+  transition: all .2s ease;
+}
+.lg-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px -6px rgba(15,23,42,.08);
+  border-color: #CBD5E1;
+}
+.lg-ic {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: #EEF2FF;
+  border: 1px solid #E0E7FF;
+  display: grid;
+  place-items: center;
+  font-size: 1.2rem;
+  margin-bottom: .8rem;
+}
+.lg-ft { font-weight: 800; color: #0B1220; font-size: .98rem; }
+.lg-fd { color: #64748B; font-size: .85rem; margin-top: 4px; line-height: 1.5; }
+.lg-logo {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #6366F1, #4F46E5);
+  display: grid;
+  place-items: center;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #FFFFFF;
+  letter-spacing: .02em;
+  margin: 0 auto 12px;
+  box-shadow: 0 12px 26px -8px rgba(79,70,229,.5);
+}
+[data-testid="stImage"] img { border-radius: 20px; box-shadow: 0 24px 50px -20px rgba(11,18,32,.35); }
+@media (max-width: 768px) { .lg-h { font-size: 1.9rem; } }
+"""
+
+def carregar_css(css):
+    st.markdown(f"<style>{css}</style>", unsafe_allow_html=True)
+
+carregar_css(CSS_PRINCIPAL)
 
 # ==============================================================================
 # TELA DE LOGIN (ACESSO EXCLUSIVO PARA CLIENTES + BOTÃO DE COMPRA)
@@ -498,12 +2352,12 @@ def render_tela_login():
     if st.session_state.pop("_apagar_cookie", False):
         apagar_cookie_sessao()
     # CSS exclusivo da tela de login (não afeta o painel depois que o cliente entra)
-    carregar_css("login.css")
+    carregar_css(CSS_LOGIN)
 
     # --- 1) FOTO DO SISTEMA NO COMEÇO ---
     foto = _caminho_foto_sistema()
     if foto:
-        st.image(foto, width="stretch")
+        st.image(foto, use_container_width=True)
     else:
         md(f"""
         <div class="lg-top">
@@ -542,7 +2396,7 @@ def render_tela_login():
             with st.form("form_login"):
                 email_login = st.text_input("E-mail cadastrado", placeholder="seu.email@exemplo.com").strip().lower()
                 senha_login = st.text_input("Sua senha", type="password", placeholder="Digite sua senha")
-                btn_entrar = st.form_submit_button("Entrar no painel", width="stretch", type="primary")
+                btn_entrar = st.form_submit_button("Entrar no painel", use_container_width=True, type="primary")
 
                 if btn_entrar:
                     if not email_login or not senha_login:
@@ -563,7 +2417,7 @@ def render_tela_login():
 
             # Se alguém que não pagou receber o link, ele vê isto:
             st.markdown("<p style='text-align:center;font-size:0.88rem;color:#64748B;margin-bottom:8px'>Ainda não tem sua licença de acesso?</p>", unsafe_allow_html=True)
-            st.link_button("Adquirir meu acesso", LINK_COMPRA, width="stretch", type="primary")
+            st.link_button("Adquirir meu acesso", LINK_COMPRA, use_container_width=True, type="primary")
 
         st.markdown("<p style='text-align:center;font-size:0.75rem;color:#94A3B8;margin-top:1.2rem'>Ambiente seguro e protegido contra acessos não autorizados.</p>", unsafe_allow_html=True)
 
@@ -1329,7 +3183,7 @@ with st.sidebar:
     md("<div class='side-label'>Mercado</div>")
     auto_tempo_real = st.toggle("Tempo real (atualiza a cada 30s)", value=True, help="Atualiza dólar, Bitcoin, ações e FIIs automaticamente.")
 
-    if st.button("Atualizar cotações agora", type="primary", width="stretch"):
+    if st.button("Atualizar cotações agora", type="primary", use_container_width=True):
         CACHE.clear()
         n_mudou = atualizar_precos(db)
         st.toast(f"{n_mudou} cotações atualizadas!" if n_mudou else "Cotações já estavam em dia.", icon="📈")
@@ -1355,7 +3209,7 @@ with st.sidebar:
         with st.form("form_alt_senha", clear_on_submit=True):
             nova_senha = st.text_input("Nova senha (mínimo 6 caracteres)", type="password", placeholder="Digite a nova senha")
             conf_senha = st.text_input("Confirme a nova senha", type="password", placeholder="Repita a nova senha")
-            btn_salvar_senha = st.form_submit_button("Atualizar senha", width="stretch")
+            btn_salvar_senha = st.form_submit_button("Atualizar senha", use_container_width=True)
 
             if btn_salvar_senha:
                 if len(nova_senha) < 6:
@@ -1374,7 +3228,7 @@ with st.sidebar:
                     except Exception:
                         st.error("Erro ao alterar senha. Tente novamente ou saia e entre de novo na conta.")
 
-    if st.button("Sair da conta", width="stretch"):
+    if st.button("Sair da conta", use_container_width=True):
         try:
             supabase.auth.sign_out()
         except Exception:
@@ -1547,7 +3401,7 @@ def listar_ativos(df_view):
             with c_act:
                 col_vend, col_edit = st.columns(2)
                 with col_vend:
-                    with st.popover(":material/sell:", width="stretch", help="Vender"):
+                    with st.popover(":material/sell:", use_container_width=True, help="Vender"):
                         st.markdown(f"**Vender {row['ticker']}**")
                         if frac:
                             casas = 2 if cl == "Dólar" else 8
@@ -1560,7 +3414,7 @@ def listar_ativos(df_view):
                         p_venda = st.number_input("Valor da venda por unidade (R$)", min_value=0.0001, value=float(row["preco_atual"]), format="%.4f" if cl == "Dólar" else "%.2f", key=f"v_p_{row['id']}")
                         dt_venda = st.date_input("Data da venda", value=hoje_br(), format="DD/MM/YYYY", key=f"v_dt_{row['id']}")
 
-                        if st.button("Confirmar Venda", key=f"btn_v_{row['id']}", type="primary", width="stretch"):
+                        if st.button("Confirmar Venda", key=f"btn_v_{row['id']}", type="primary", use_container_width=True):
                             db.setdefault("vendas", []).append({
                                 "id": novo_id(), "ticker": row["ticker"], "classe": row["classe"], "qtd": float(qtd_venda) if frac else int(qtd_venda),
                                 "pm_compra": float(row["pm"]), "preco_venda": float(p_venda), "total_recebido": float(qtd_venda * p_venda),
@@ -1578,14 +3432,14 @@ def listar_ativos(df_view):
                             st.rerun()
 
                 with col_edit:
-                    with st.popover(":material/settings:", width="stretch", help="Editar / Excluir"):
+                    with st.popover(":material/settings:", use_container_width=True, help="Editar / Excluir"):
                         n_atual = st.number_input("Cotação Atual (R$)", value=float(row["preco_atual"]), format="%.4f" if cl == "Dólar" else "%.2f", key=f"cot_{row['id']}")
                         n_pm = st.number_input("Preço Médio / Pago (R$)", value=float(row["pm"]), format="%.4f" if cl == "Dólar" else "%.2f", key=f"pm_{row['id']}")
                         if frac:
                             n_qtd = st.number_input("Quantidade", min_value=0.00000001, value=float(row["qtd"]), format="%.8f" if cl == "Cripto" else "%.2f", key=f"qtd_{row['id']}")
                         else:
                             n_qtd = st.number_input("Cotas", min_value=1, value=int(row["qtd"]), step=1, key=f"qtd_{row['id']}")
-                        if st.button("Salvar", key=f"up_{row['id']}", type="primary", width="stretch"):
+                        if st.button("Salvar", key=f"up_{row['id']}", type="primary", use_container_width=True):
                             for at in db["ativos"]:
                                 if at["id"] == row["id"]:
                                     at["preco_atual"] = float(n_atual)
@@ -1594,7 +3448,7 @@ def listar_ativos(df_view):
                             salvar_dados(db)
                             st.toast("Atualizado!")
                             st.rerun()
-                        if st.button("Excluir", key=f"del_{row['id']}", width="stretch"):
+                        if st.button("Excluir", key=f"del_{row['id']}", use_container_width=True):
                             db["ativos"] = [a for a in db["ativos"] if a["id"] != row["id"]]
                             salvar_dados(db)
                             st.rerun()
@@ -1624,7 +3478,7 @@ def estilizar(fig, altura=320, legenda=True, **extra):
     return fig
 
 def mostrar(fig):
-    st.plotly_chart(fig, width="stretch", config=CONFIG_PLOTLY)
+    st.plotly_chart(fig, use_container_width=True, config=CONFIG_PLOTLY)
 
 def titulo_grafico(titulo, sub=""):
     s_ = f"<div class='chart-s'>{sub}</div>" if sub else ""
@@ -1952,7 +3806,7 @@ def pagina_visao_geral() -> None:
     with col_c1:
         with st.container(border=True):
             md(kpi(f"+{fmt_moeda(total_entradas_mes)}", "Entradas no mês", "#15803D", icone="📥"))
-            with st.popover("Ver detalhes ▾", width="stretch"):
+            with st.popover("Ver detalhes ▾", use_container_width=True):
                 st.markdown(f"**Entradas em {nome_mes_vg}/{ano_vg}**")
                 st.write(f"• Conta / Débito: **{fmt_moeda(entradas_conta_mes)}**")
                 st.write(f"• Proventos/Dividendos: **{fmt_moeda(proventos_mes)}**")
@@ -1964,7 +3818,7 @@ def pagina_visao_geral() -> None:
     with col_c2:
         with st.container(border=True):
             md(kpi(f"+{fmt_moeda(saldo_fluxo)}", f"Caixinha ({html.escape(nome_cx_fluxo)})", "#4F46E5", icone="🏦"))
-            with st.popover("Ver detalhes ▾", width="stretch"):
+            with st.popover("Ver detalhes ▾", use_container_width=True):
                 st.markdown(f"**Caixinha {html.escape(nome_cx_fluxo)}**")
                 st.write(f"• Saldo disponível: **{fmt_moeda(saldo_fluxo)}**")
                 if cx_fluxo:
@@ -1974,7 +3828,7 @@ def pagina_visao_geral() -> None:
     with col_c3:
         with st.container(border=True):
             md(kpi(f"-{fmt_moeda(fatura_cartao_mes)}", "Fatura do cartão", "#2563EB", icone="💳"))
-            with st.popover("Ver detalhes ▾", width="stretch"):
+            with st.popover("Ver detalhes ▾", use_container_width=True):
                 st.markdown(f"**Compras na fatura de {nome_mes_vg}/{ano_vg}**")
                 faturas_mes_itens = []
                 for c in db.get("cartao_compras", []):
@@ -2000,7 +3854,7 @@ def pagina_visao_geral() -> None:
     with col_c4:
         with st.container(border=True):
             md(kpi(f"-{fmt_moeda(total_contas_fixas_mes)}", "Contas fixas", "#B91C1C", icone="📅"))
-            with st.popover("Ver detalhes ▾", width="stretch"):
+            with st.popover("Ver detalhes ▾", use_container_width=True):
                 st.markdown(f"**Contas Fixas em {nome_mes_vg}/{ano_vg}**")
                 if not contas_mes:
                     st.caption("Nenhuma conta fixa cadastrada para este mês.")
@@ -2012,7 +3866,7 @@ def pagina_visao_geral() -> None:
     with col_c5:
         with st.container(border=True):
             md(kpi(f"-{fmt_moeda(saidas_debito_mes)}", "Débito & PIX", "#EA580C", icone="💸"))
-            with st.popover("Ver detalhes ▾", width="stretch"):
+            with st.popover("Ver detalhes ▾", use_container_width=True):
                 st.markdown(f"**Saídas no Débito em {nome_mes_vg}/{ano_vg}**")
                 if not trans_saidas_mes:
                     st.caption("Nenhuma saída no débito registrada.")
@@ -2225,7 +4079,7 @@ def pagina_resumo_diagnostico() -> None:
         with q2:
             data_saldo_rapido = st.date_input("Data do saldo", value=hoje, format="DD/MM/YYYY", key="resumo_saldo_dt")
         with q3:
-            if st.button("Atualizar saldo", type="primary", width="stretch", key="btn_resumo_saldo"):
+            if st.button("Atualizar saldo", type="primary", use_container_width=True, key="btn_resumo_saldo"):
                 db["saldo_conta"] = {"valor": float(saldo_rapido_in), "data": data_saldo_rapido.strftime("%Y-%m-%d")}
                 salvar_dados(db)
                 st.toast("Saldo atualizado.", icon="✅")
@@ -2311,7 +4165,7 @@ def pagina_contas_fixas() -> None:
             repetir_meses = f_col5.slider("Repetir para os próximos meses?", min_value=1, max_value=12, value=12,
                                           help="Gera automaticamente essa conta para os próximos meses para você não precisar digitar todo mês!")
 
-            if st.form_submit_button("Salvar conta fixa", width="stretch", type="primary"):
+            if st.form_submit_button("Salvar conta fixa", use_container_width=True, type="primary"):
                 if nome_cf:
                     for i in range(repetir_meses):
                         m_calc = mes_contas_idx + i
@@ -2442,13 +4296,13 @@ def pagina_contas_fixas() -> None:
 
             with c_ac:
                 if cartao_pago_neste_mes:
-                    if st.button("Reabrir fatura", key="reab_fat_card", width="stretch"):
+                    if st.button("Reabrir fatura", key="reab_fat_card", use_container_width=True):
                         db["faturas_pagas"] = [x for x in db["faturas_pagas"] if x != chave_mes_contas]
                         salvar_dados(db)
                         st.toast("Fatura reaberta!")
                         st.rerun()
                 else:
-                    if st.button("Marcar fatura como paga", key="pag_fat_card", type="primary", width="stretch"):
+                    if st.button("Marcar fatura como paga", key="pag_fat_card", type="primary", use_container_width=True):
                         db.setdefault("faturas_pagas", []).append(chave_mes_contas)
                         salvar_dados(db)
                         st.toast("Fatura marcada como Paga!", icon="✅")
@@ -2486,14 +4340,14 @@ def pagina_contas_fixas() -> None:
 
             with col_acao:
                 if pago:
-                    if st.button("Reabrir", key=f"reab_{c['id']}", width="stretch"):
+                    if st.button("Reabrir", key=f"reab_{c['id']}", use_container_width=True):
                         c["status"] = "pendente"
                         c["data_pagamento"] = None
                         salvar_dados(db)
                         st.toast(f"{c['nome']} reaberta.")
                         st.rerun()
                 else:
-                    if st.button("Marcar como paga", key=f"pag_{c['id']}", type="primary", width="stretch"):
+                    if st.button("Marcar como paga", key=f"pag_{c['id']}", type="primary", use_container_width=True):
                         c["status"] = "pago"
                         c["data_pagamento"] = hoje.strftime("%Y-%m-%d")
                         salvar_dados(db)
@@ -2501,7 +4355,7 @@ def pagina_contas_fixas() -> None:
                         st.rerun()
 
             with col_edit:
-                with st.popover(":material/edit:", width="stretch", help="Editar conta"):
+                with st.popover(":material/edit:", use_container_width=True, help="Editar conta"):
                     st.markdown("**Editar conta fixa**")
                     e_nome = st.text_input("Nome da conta", value=c["nome"], key=f"cf_n_{c['id']}")
                     _idx_cat_cf = LISTA_CATEGORIAS_CONTAS.index(c["categoria"]) if c.get("categoria") in LISTA_CATEGORIAS_CONTAS else 0
@@ -2510,7 +4364,7 @@ def pagina_contas_fixas() -> None:
                     e_dia = st.number_input("Dia do vencimento", min_value=1, max_value=31, value=int(c["dia_vencimento"]), step=1, key=f"cf_d_{c['id']}")
                     e_prox = st.checkbox("Aplicar também aos meses seguintes", value=True, key=f"cf_p_{c['id']}",
                                          help="Atualiza as contas com o mesmo nome dos próximos meses.")
-                    if st.button("Salvar alterações", key=f"cf_s_{c['id']}", type="primary", width="stretch"):
+                    if st.button("Salvar alterações", key=f"cf_s_{c['id']}", type="primary", use_container_width=True):
                         nome_antigo, mes_ref = c["nome"], c["mes_ano"]
                         novo_nome = e_nome.strip().title() or nome_antigo
                         for x in db["contas_fixas"]:
@@ -2526,10 +4380,10 @@ def pagina_contas_fixas() -> None:
                         st.rerun()
 
             with col_del:
-                with st.popover(":material/delete:", width="stretch", help="Excluir conta"):
+                with st.popover(":material/delete:", use_container_width=True, help="Excluir conta"):
                     st.markdown("**Excluir esta conta?**")
                     ex_prox = st.checkbox("Excluir também dos meses seguintes", value=False, key=f"cf_xp_{c['id']}")
-                    if st.button("Sim, excluir", key=f"del_cfix_{c['id']}", type="primary", width="stretch"):
+                    if st.button("Sim, excluir", key=f"del_cfix_{c['id']}", type="primary", use_container_width=True):
                         nome_x, mes_x = c["nome"], c["mes_ano"]
                         db["contas_fixas"] = [x for x in db["contas_fixas"]
                                               if not (x["id"] == c["id"] or (ex_prox and x["nome"] == nome_x and x["mes_ano"] > mes_x))]
@@ -2636,7 +4490,7 @@ def pagina_carteira() -> None:
                 pm_in = f5.number_input("Preço que paguei por cota (R$)", min_value=0.01, value=10.00, step=0.50)
                 atual_in = f6.number_input("Cotação Atual de Mercado (R$)", min_value=0.01, value=10.50, step=0.50)
 
-                if st.form_submit_button("Salvar investimento", width="stretch", type="primary"):
+                if st.form_submit_button("Salvar investimento", use_container_width=True, type="primary"):
                     if ticker_in:
                         preco_final = float(atual_in)
                         live = preco_por_chave(classe_in, ticker_in)
@@ -2791,11 +4645,11 @@ def pagina_carteira() -> None:
                         md(f"<div><span class='cell-l'>COTAÇÃO ESTIMADA</span><br><b style='font-size:1.15rem;color:#2563EB;font-variant-numeric:tabular-nums'>{fmt_moeda(preco_exibir, casas_p)}</b></div>")
 
                     with c_r3:
-                        with st.popover("Adicionar", width="stretch"):
+                        with st.popover("Adicionar", use_container_width=True):
                             st.markdown(f"**Registrar {op['ticker']}**")
                             q_add = st.number_input("Quantidade comprada", min_value=0.0001, value=10.0 if op["classe"] in ("Ações", "FIIs") else 1.0, key=f"q_rd_{op['ticker']}")
                             p_add = st.number_input("Preço pago (R$)", min_value=0.01, value=float(preco_exibir), key=f"p_rd_{op['ticker']}")
-                            if st.button("Confirmar Compra", key=f"btn_rd_{op['ticker']}", type="primary", width="stretch"):
+                            if st.button("Confirmar Compra", key=f"btn_rd_{op['ticker']}", type="primary", use_container_width=True):
                                 somar_ou_adicionar_ativo({
                                     "id": novo_id(), "ticker": op["ticker"], "nome": op["nome"], "classe": op["classe"],
                                     "qtd": float(q_add), "pm": float(p_add), "preco_atual": float(preco_exibir),
@@ -2886,7 +4740,7 @@ def pagina_carteira() -> None:
 
                 corretora_cripto = st.text_input("Corretora / Exchange", placeholder="Ex: Binance, Mercado Bitcoin, Nomad").strip()
 
-                if st.form_submit_button("Salvar criptomoeda", width="stretch", type="primary"):
+                if st.form_submit_button("Salvar criptomoeda", use_container_width=True, type="primary"):
                     tick_c = outra_moeda if moeda_sel == "Outra" else moeda_sel
                     if not tick_c:
                         st.error("Informe o código da criptomoeda.")
@@ -2920,7 +4774,7 @@ def pagina_carteira() -> None:
                 data_usd = u4.date_input("Data da compra", value=hoje_br(), format="DD/MM/YYYY", key="dt_usd")
                 corretora_usd = u5.text_input("Onde comprou", value="Nomad").strip()
 
-                if st.form_submit_button("Salvar compra de dólar", width="stretch", type="primary"):
+                if st.form_submit_button("Salvar compra de dólar", use_container_width=True, type="primary"):
                     pm_usd = (float(usd_comprado) * float(cot_compra) + float(taxas_usd)) / float(usd_comprado)
                     live = cotacao_dolar()
                     somar_ou_adicionar_ativo({
@@ -2981,7 +4835,7 @@ def pagina_carteira() -> None:
         with c_sync1:
             md("<div style='font-size:.88rem;color:#475569'><b>Atualização Automática do CDI:</b> Acumula o rendimento diário por dias úteis no saldo da sua Caixinha conforme o percentual que você definiu.</div>")
         with c_sync2:
-            if st.button("⚡ Atualizar Rendimentos CDI", type="primary", width="stretch", help="Calcula e soma os rendimentos dos dias úteis decorridos"):
+            if st.button("⚡ Atualizar Rendimentos CDI", type="primary", use_container_width=True, help="Calcula e soma os rendimentos dos dias úteis decorridos"):
                 qtd_at, tot_rend_novo = atualizar_rendimentos_caixinhas_cdi(salvar=True)
                 if qtd_at > 0:
                     st.toast(f"{qtd_at} caixinha(s) atualizada(s)! +{fmt_moeda(tot_rend_novo)} de rendimento CDI somados ao saldo.", icon="📈")
@@ -3000,7 +4854,7 @@ def pagina_carteira() -> None:
                 rendimento_cx = cx4.number_input("Rendimento inicial acumulado (R$)", min_value=0.0, value=0.0, step=10.0)
                 pct_cdi_in = cx5.number_input("% do CDI contratado", min_value=1.0, max_value=500.0, value=100.0, step=5.0, help="Informe a porcentagem do CDI desta caixinha manualmente (ex: 100%, 110%, 120%, 150%).")
 
-                if st.form_submit_button("Criar caixinha", width="stretch", type="primary"):
+                if st.form_submit_button("Criar caixinha", use_container_width=True, type="primary"):
                     if nome_cx:
                         novo_cx_id = novo_id()
                         hoje_s = hoje_br().strftime("%Y-%m-%d")
@@ -3078,13 +4932,13 @@ def pagina_carteira() -> None:
                         c_guardar, c_retirar, c_editar_cx, c_del_cx = st.columns(4)
 
                         with c_guardar:
-                            with st.popover(":material/add:", width="stretch", help="Guardar dinheiro"):
+                            with st.popover(":material/add:", use_container_width=True, help="Guardar dinheiro"):
                                 st.markdown(f"**Guardar na caixinha {cx['nome']}**")
                                 tipo_g = st.radio("Tipo", ["Depósito", "Rendimento"], horizontal=True, key=f"tipo_g_{cx['id']}")
                                 val_guardar = st.number_input("Valor (R$)", min_value=0.01, value=100.0, step=50.0, key=f"g_cx_{cx['id']}")
                                 dt_g = st.date_input("Data", value=hoje_br(), format="DD/MM/YYYY", key=f"dt_g_{cx['id']}")
                                 obs_g = st.text_input("Observação (opcional)", key=f"obs_g_{cx['id']}")
-                                if st.button("Confirmar Entrada", key=f"btn_g_cx_{cx['id']}", type="primary", width="stretch"):
+                                if st.button("Confirmar Entrada", key=f"btn_g_cx_{cx['id']}", type="primary", use_container_width=True):
                                     cx["saldo"] = float(cx.get("saldo", 0.0)) + float(val_guardar)
                                     if tipo_g == "Rendimento":
                                         cx["rendimento"] = float(cx.get("rendimento", 0.0)) + float(val_guardar)
@@ -3094,12 +4948,12 @@ def pagina_carteira() -> None:
                                     st.rerun()
 
                         with c_retirar:
-                            with st.popover(":material/remove:", width="stretch", help="Retirar dinheiro"):
+                            with st.popover(":material/remove:", use_container_width=True, help="Retirar dinheiro"):
                                 st.markdown(f"**Retirar da caixinha {cx['nome']}**")
                                 val_retirar = st.number_input("Valor (R$)", min_value=0.01, max_value=max(0.01, saldo_cx), value=min(100.0, max(0.01, saldo_cx)), step=50.0, key=f"r_cx_{cx['id']}")
                                 dt_r = st.date_input("Data", value=hoje_br(), format="DD/MM/YYYY", key=f"dt_r_{cx['id']}")
                                 obs_r = st.text_input("Motivo (opcional)", key=f"obs_r_{cx['id']}")
-                                if st.button("Confirmar Saída", key=f"btn_r_cx_{cx['id']}", type="primary", width="stretch"):
+                                if st.button("Confirmar Saída", key=f"btn_r_cx_{cx['id']}", type="primary", use_container_width=True):
                                     cx["saldo"] = max(0.0, float(cx.get("saldo", 0.0)) - float(val_retirar))
                                     registrar_mov_caixinha(cx["id"], "saida", val_retirar, dt_r.strftime("%Y-%m-%d"), obs_r.strip())
                                     salvar_dados(db)
@@ -3107,12 +4961,12 @@ def pagina_carteira() -> None:
                                     st.rerun()
 
                         with c_editar_cx:
-                            with st.popover(":material/edit:", width="stretch", help="Editar"):
+                            with st.popover(":material/edit:", use_container_width=True, help="Editar"):
                                 ed_nom_cx = st.text_input("Nome da Caixinha", value=cx["nome"], key=f"ed_nom_cx_{cx['id']}")
                                 ed_bco_cx = st.text_input("Banco", value=cx.get("banco", "Nubank"), key=f"ed_bco_cx_{cx['id']}")
                                 ed_sal_cx = st.number_input("Saldo atual (R$)", value=float(cx.get("saldo", 0.0)), key=f"ed_sal_cx_{cx['id']}")
                                 ed_pct_cx = st.number_input("% do CDI", min_value=10.0, max_value=500.0, value=float(cx.get("percentual_cdi", 150.0)), step=10.0, key=f"ed_pct_cx_{cx['id']}")
-                                if st.button("Salvar Edição", key=f"btn_e_cx_{cx['id']}", type="primary", width="stretch"):
+                                if st.button("Salvar Edição", key=f"btn_e_cx_{cx['id']}", type="primary", use_container_width=True):
                                     diff = float(ed_sal_cx) - float(cx.get("saldo", 0.0))
                                     if abs(diff) > 0.005:
                                         registrar_mov_caixinha(cx["id"], "entrada" if diff > 0 else "saida", abs(diff), hoje_br().strftime("%Y-%m-%d"), "Ajuste manual")
@@ -3158,7 +5012,7 @@ def pagina_carteira() -> None:
                         "Rendimento Líquido": f"+{fmt_moeda(calc_sim['rendimento_liquido'])}",
                         "Saldo Final Líquido": fmt_moeda(calc_sim["saldo_liquido"])
                     })
-                st.dataframe(pd.DataFrame(linhas_sim), width="stretch", hide_index=True)
+                st.dataframe(pd.DataFrame(linhas_sim), use_container_width=True, hide_index=True)
                 md(f"""
                 <div class="insight" style="font-size:.82rem;margin-top:.6rem">
                   <div>
@@ -3205,7 +5059,7 @@ def pagina_dividendos() -> None:
 
     col_auto, col_man = st.columns([2, 1], vertical_alignment="center")
     with col_auto:
-        if st.button("Sincronizar dividendos da minha carteira", type="primary", width="stretch"):
+        if st.button("Sincronizar dividendos da minha carteira", type="primary", use_container_width=True):
             qtd_adicionados = sincronizar_dividendos_carteira(m_p, a_p)
             if qtd_adicionados > 0:
                 st.toast(f"{qtd_adicionados} provento(s) adicionados para {MESES_PT[m_p-1]}!", icon="📈")
@@ -3214,7 +5068,7 @@ def pagina_dividendos() -> None:
             st.rerun()
 
     with col_man:
-        with st.popover("Lançar manualmente", width="stretch"):
+        with st.popover("Lançar manualmente", use_container_width=True):
             with st.form("form_novo_prov_man", clear_on_submit=True):
                 dt_pagamento = st.date_input("Data de Pagamento", value=hoje_br(), format="DD/MM/YYYY")
                 lista_tickers = [a["ticker"] for a in db["ativos"] if a["classe"] in ("Ações", "FIIs", "Renda Fixa", "Internacional")] or ["Outro"]
@@ -3223,7 +5077,7 @@ def pagina_dividendos() -> None:
                 val_total = st.number_input("Valor a Receber (R$)", min_value=0.01, value=50.0, step=1.0)
                 status_p = st.selectbox("Status", ["⏳ Previsto (A Receber)", "✅ Já Caiu na Conta"])
 
-                if st.form_submit_button("Salvar provento", width="stretch", type="primary"):
+                if st.form_submit_button("Salvar provento", use_container_width=True, type="primary"):
                     db["proventos"].append({
                         "id": int(datetime.now().timestamp() * 1000), "data": dt_pagamento.strftime("%Y-%m-%d"),
                         "ticker": tick_p, "valor": float(val_total), "tipo": tipo_p,
@@ -3276,7 +5130,7 @@ def pagina_dividendos() -> None:
                     if r["status"] == "recebido":
                         md("<span class='badge-status status-alta'>Já caiu na conta</span>")
                     else:
-                        if st.button("Confirmar recebimento", key=f"conf_{r['id']}", width="stretch"):
+                        if st.button("Confirmar recebimento", key=f"conf_{r['id']}", use_container_width=True):
                             r["status"] = "recebido"
                             salvar_dados(db)
                             st.toast("Recebimento confirmado!", icon="💰")
@@ -3345,14 +5199,14 @@ def pagina_cartao() -> None:
 
     c_nav_ant, c_nav_atual, c_nav_prox = st.columns([1.3, 1.2, 1.3])
     with c_nav_ant:
-        st.button(f"⬅️ Mês Passado ({mes_ant_nome[:3]}/{str(ano_ant_num)[2:]})", width="stretch",
+        st.button(f"⬅️ Mês Passado ({mes_ant_nome[:3]}/{str(ano_ant_num)[2:]})", use_container_width=True,
                   on_click=_ir_para_fatura, args=(mes_ant_num, ano_ant_num), key="btn_nav_fat_ant")
     with c_nav_atual:
-        st.button(f"💳 Fatura Atual ({MESES_PT[hoje.month - 1][:3]}/{str(hoje.year)[2:]})", width="stretch",
+        st.button(f"💳 Fatura Atual ({MESES_PT[hoje.month - 1][:3]}/{str(hoje.year)[2:]})", use_container_width=True,
                   type="primary" if (mes_sel == hoje.month and ano_sel == hoje.year) else "secondary",
                   on_click=_ir_para_fatura, args=(hoje.month, hoje.year), key="btn_nav_fat_atual")
     with c_nav_prox:
-        st.button(f"➡️ Próximo Mês ({mes_prox_nome[:3]}/{str(ano_prox_num)[2:]})", width="stretch",
+        st.button(f"➡️ Próximo Mês ({mes_prox_nome[:3]}/{str(ano_prox_num)[2:]})", use_container_width=True,
                   on_click=_ir_para_fatura, args=(mes_prox_num, ano_prox_num), key="btn_nav_fat_prox")
 
     if eh_fatura_passada:
@@ -3364,12 +5218,12 @@ def pagina_cartao() -> None:
                 md(f"<div class='insight' style='background:#FFFBEB;border-color:#FDE68A;margin-top:.4rem'><div>⏳ <b>Fatura de {mes_fat_nome}/{ano_sel} (Mês Passado):</b> Consta como <b>Pendente</b>.</div></div>")
         with col_acao_paga:
             if status_paga:
-                if st.button("Marcar como Pendente", key=f"btn_alt_paga_{fatura_chave_sel}", width="stretch"):
+                if st.button("Marcar como Pendente", key=f"btn_alt_paga_{fatura_chave_sel}", use_container_width=True):
                     db["faturas_pagas"] = [x for x in db.get("faturas_pagas", []) if x != fatura_chave_sel]
                     salvar_dados(db)
                     st.rerun()
             else:
-                if st.button("Marcar como Paga", key=f"btn_alt_paga_{fatura_chave_sel}", type="primary", width="stretch"):
+                if st.button("Marcar como Paga", key=f"btn_alt_paga_{fatura_chave_sel}", type="primary", use_container_width=True):
                     db.setdefault("faturas_pagas", []).append(fatura_chave_sel)
                     salvar_dados(db)
                     st.toast(f"Fatura de {mes_fat_nome}/{ano_sel} marcada como paga!", icon="✅")
@@ -3400,7 +5254,7 @@ def pagina_cartao() -> None:
             mes_cobranca_idx = f_c9.selectbox("Fatura da 1ª Parcela (Mês):", range(1, 13), index=mes_sug - 1, format_func=lambda x: MESES_PT[x-1])
             ano_cobranca = f_c10.selectbox("Ano da Fatura:", [ano_sug - 1, ano_sug, ano_sug + 1], index=1)
 
-            if st.form_submit_button("Lançar no cartão", width="stretch", type="primary"):
+            if st.form_submit_button("Lançar no cartão", use_container_width=True, type="primary"):
                 if desc_compra:
                     p_calc = float(val_parc_compra) if val_parc_compra > 0 else (float(val_total_compra) / int(parc_total_compra))
                     db.setdefault("cartao_compras", []).append({
@@ -3485,7 +5339,7 @@ def pagina_cartao() -> None:
       <div class="stat"><div class="stat-n">{len(compras_do_mes)}</div><div class="stat-l">Lançamentos nesta fatura</div></div>
     </div>
     """)
-    st.button("Ver dívida parcelada restante →", key="btn_ver_divida_parcelada", on_click=_ir_para_divida, width="stretch")
+    st.button("Ver dívida parcelada restante →", key="btn_ver_divida_parcelada", on_click=_ir_para_divida, use_container_width=True)
 
     if projecao_meses:
         chaves_futuras = sorted(k for k in projecao_meses.keys() if k >= fatura_atual_real_chave)
@@ -3557,7 +5411,7 @@ def pagina_cartao() -> None:
                 rotulo = f"{MESES_PT[mes_k - 1][:3]}/{str(ano_k)[2:]}{paga_badge}\n{fmt_moeda(max(0.0, val_fat_k))}"
                 eh_sel = (mes_k == mes_sel and ano_k == ano_sel)
                 col_btn.button(
-                    rotulo, key=f"btn_p_{k_chave}", width="stretch",
+                    rotulo, key=f"btn_p_{k_chave}", use_container_width=True,
                     type="primary" if eh_sel else "secondary",
                     on_click=_ir_para_fatura, args=(mes_k, ano_k)
                 )
@@ -3581,7 +5435,7 @@ def pagina_cartao() -> None:
                 c_cash.markdown(f"<span class='badge-status status-alta'>+{fmt_moeda(item['cashback'])}</span>" if item["cashback"] > 0 else "<span style='font-size:.78rem;color:#94A3B8'>Sem cashback</span>", unsafe_allow_html=True)
 
                 with c_ed:
-                    with st.popover(":material/edit:", width="stretch"):
+                    with st.popover(":material/edit:", use_container_width=True):
                         e_tipo = st.selectbox("Tipo", ["Compra", "Reembolso / Estorno"], index=1 if eh_reemb else 0, key=f"ed_t_{item['id']}")
                         e_desc = st.text_input("Descrição", value=item["descricao"], key=f"ed_d_{item['id']}")
                         idx_cat_c = LISTA_CATEGORIAS_CARTAO.index(item["categoria"]) if item["categoria"] in LISTA_CATEGORIAS_CARTAO else 0
@@ -3700,7 +5554,7 @@ def pagina_conta_debito() -> None:
         with s2:
             dt_saldo_conta = st.date_input("Data do saldo", value=hoje, format="DD/MM/YYYY", key="saldo_conta_dt")
         with s3:
-            if st.button("Salvar saldo", type="primary", width="stretch", key="btn_saldo_conta"):
+            if st.button("Salvar saldo", type="primary", use_container_width=True, key="btn_saldo_conta"):
                 db["saldo_conta"] = {"valor": float(novo_saldo_conta), "data": dt_saldo_conta.strftime("%Y-%m-%d")}
                 salvar_dados(db)
                 st.toast("Saldo da conta atualizado.", icon="✅")
@@ -3729,7 +5583,7 @@ def pagina_conta_debito() -> None:
             meio_transacao = t6.selectbox("Forma de Pagamento / Meio:", ["💳 Conta Corrente / PIX / Débito", "💵 Dinheiro em Nota (Espécie / Físico)"], index=0)
             eh_reembolso_cartao = t7.checkbox("↩️ É reembolso a retirar da fatura do cartão?", help="Se marcado, deduzirá também o valor da fatura do cartão de crédito!")
 
-            if st.form_submit_button("Lançar movimentação", width="stretch", type="primary"):
+            if st.form_submit_button("Lançar movimentação", use_container_width=True, type="primary"):
                 if desc_transacao:
                     eh_nota_f = ("Dinheiro em Nota" in meio_transacao) or (cat_transacao == "Dinheiro em Nota")
                     novo_id_t = int(datetime.now().timestamp() * 1000)
@@ -3860,7 +5714,7 @@ def pagina_conta_debito() -> None:
                 c2.markdown(f"<span style='font-size:1.15rem;font-weight:800;color:{cor_val};font-variant-numeric:tabular-nums'>{sinal} {fmt_moeda(t['valor'])}</span>", unsafe_allow_html=True)
 
                 with c3:
-                    with st.popover(":material/edit:", width="stretch"):
+                    with st.popover(":material/edit:", use_container_width=True):
                         e_tipo = st.selectbox("Tipo", ["Entrada (+)", "Saída (-)"], index=0 if t["tipo"] == "Entrada (+)" else 1, key=f"e_tip_{t['id']}")
                         e_desc = st.text_input("Descrição", value=t["descricao"], key=f"e_d_deb_{t['id']}")
                         e_val = st.number_input("Valor (R$)", value=float(t["valor"]), key=f"e_v_deb_{t['id']}")
@@ -3915,7 +5769,7 @@ def pagina_devedores() -> None:
             prim_venc = d8.date_input("Vencimento da 1ª parcela", value=_add_meses(hoje, 1), format="DD/MM/YYYY",
                                       help="As demais parcelas vencem no mesmo dia dos meses seguintes.")
 
-            if st.form_submit_button("Cadastrar cobrança", width="stretch", type="primary"):
+            if st.form_submit_button("Cadastrar cobrança", use_container_width=True, type="primary"):
                 nome_final = nome_digitado.title() if nome_digitado else (nome_escolhido.strip().title() if nome_escolhido not in ["-- Nenhuma (digitar ao lado) --", "Nenhuma cadastrada"] else None)
                 if not nome_final:
                     st.error("Informe o nome da pessoa.")
@@ -4067,14 +5921,14 @@ def pagina_devedores() -> None:
 
                     with c_abater:
                         if info["status"] != "quitado":
-                            with st.popover("Receber", icon=":material/payments:", width="stretch"):
+                            with st.popover("Receber", icon=":material/payments:", use_container_width=True):
                                 st.markdown("**Registrar recebimento**")
                                 st.caption(f"Parcela: {fmt_moeda(info['v_parc'])} · Falta no total: {fmt_moeda(info['falta_total'])}")
                                 v_abt = st.number_input(
                                     "Valor recebido (R$)", min_value=0.01, max_value=float(max(0.01, info["falta_total"])),
                                     value=float(max(0.01, min(info["v_parc"], info["falta_total"]))), step=10.0, key=f"abt_{dev['id']}")
                                 dt_abt = st.date_input("Data do recebimento", value=hoje, format="DD/MM/YYYY", key=f"dt_abt_{dev['id']}")
-                                if st.button("Confirmar recebimento", key=f"btn_abt_{dev['id']}", type="primary", width="stretch"):
+                                if st.button("Confirmar recebimento", key=f"btn_abt_{dev['id']}", type="primary", use_container_width=True):
                                     novo_p = info["total_pago"] + float(v_abt)
                                     dev["total_pago_reais"] = round(float(novo_p), 2)
                                     dev.setdefault("pagamentos", []).append({"data": dt_abt.strftime("%Y-%m-%d"), "valor": float(v_abt)})
@@ -4087,7 +5941,7 @@ def pagina_devedores() -> None:
                     with c_acoes:
                         col_ed, col_dl = st.columns(2)
                         with col_ed:
-                            with st.popover(":material/edit:", width="stretch", help="Editar cobrança"):
+                            with st.popover(":material/edit:", use_container_width=True, help="Editar cobrança"):
                                 st.markdown("**Editar cobrança**")
                                 ed_n = st.text_input("Nome", value=dev["nome"], key=f"ed_n_{dev['id']}")
                                 ed_d = st.text_input("Descrição", value=dev["descricao"], key=f"ed_d_{dev['id']}")
@@ -4101,7 +5955,7 @@ def pagina_devedores() -> None:
                                 ed_pv = st.date_input("Vencimento da 1ª parcela", value=_pv, format="DD/MM/YYYY", key=f"ed_pv_{dev['id']}")
                                 ed_ini = st.number_input("Recebido antes do cadastro (R$)", min_value=0.0, value=float(valor_inicial), key=f"ed_ini_{dev['id']}",
                                                          help="Valor já recebido antes de começar a registrar aqui. Os recebimentos com data ficam no histórico.")
-                                if st.button("Salvar alterações", key=f"btn_e_dev_{dev['id']}", type="primary", width="stretch"):
+                                if st.button("Salvar alterações", key=f"btn_e_dev_{dev['id']}", type="primary", use_container_width=True):
                                     dev["nome"] = ed_n.strip().title()
                                     dev["descricao"] = ed_d
                                     dev["valor_total"] = float(ed_v)
@@ -4117,10 +5971,10 @@ def pagina_devedores() -> None:
                                     st.toast("Cobrança atualizada.", icon="✅")
                                     st.rerun()
                         with col_dl:
-                            with st.popover(":material/delete:", width="stretch", help="Excluir cobrança"):
+                            with st.popover(":material/delete:", use_container_width=True, help="Excluir cobrança"):
                                 st.markdown("**Excluir esta cobrança?**")
                                 st.caption("Os recebimentos registrados nela também serão removidos.")
-                                if st.button("Sim, excluir", key=f"del_dev_{dev['id']}", type="primary", width="stretch"):
+                                if st.button("Sim, excluir", key=f"del_dev_{dev['id']}", type="primary", use_container_width=True):
                                     db["devedores"] = [x for x in db["devedores"] if x["id"] != dev["id"]]
                                     salvar_dados(db)
                                     st.rerun()
@@ -4139,7 +5993,7 @@ def pagina_devedores() -> None:
                                 h1.markdown(f"<div class='cell-l'>Data</div><div class='cell-v'>{dt_pg_txt}</div>", unsafe_allow_html=True)
                                 h2.markdown(f"<div class='cell-l'>Valor</div><div class='cell-v' style='color:#15803D'>{fmt_moeda(pg['valor'])}</div>", unsafe_allow_html=True)
                                 with h3:
-                                    with st.popover(":material/edit:", width="stretch", help="Ajustar data / valor"):
+                                    with st.popover(":material/edit:", use_container_width=True, help="Ajustar data / valor"):
                                         st.markdown("**Ajustar recebimento**")
                                         try:
                                             _dpg = datetime.strptime(str(pg["data"]), "%Y-%m-%d").date()
@@ -4147,7 +6001,7 @@ def pagina_devedores() -> None:
                                             _dpg = hoje
                                         n_dt = st.date_input("Data", value=_dpg, format="DD/MM/YYYY", key=f"pg_dt_{dev['id']}_{pi}")
                                         n_vl = st.number_input("Valor (R$)", min_value=0.01, value=float(pg["valor"]), step=10.0, key=f"pg_vl_{dev['id']}_{pi}")
-                                        if st.button("Salvar", key=f"pg_sv_{dev['id']}_{pi}", type="primary", width="stretch"):
+                                        if st.button("Salvar", key=f"pg_sv_{dev['id']}_{pi}", type="primary", use_container_width=True):
                                             delta = float(n_vl) - float(pg["valor"])
                                             pg["valor"] = float(n_vl)
                                             pg["data"] = n_dt.strftime("%Y-%m-%d")
@@ -4157,7 +6011,7 @@ def pagina_devedores() -> None:
                                             st.toast("Recebimento ajustado.", icon="✅")
                                             st.rerun()
                                 with h4:
-                                    if st.button(":material/delete:", key=f"pg_del_{dev['id']}_{pi}", help="Remover este recebimento", width="stretch"):
+                                    if st.button(":material/delete:", key=f"pg_del_{dev['id']}_{pi}", help="Remover este recebimento", use_container_width=True):
                                         dev["total_pago_reais"] = round(max(0.0, float(dev.get("total_pago_reais", 0.0)) - float(pg["valor"])), 2)
                                         dev["pagamentos"] = [x for j, x in enumerate(dev["pagamentos"]) if j != pi]
                                         dev["status"] = "quitado" if dev["total_pago_reais"] >= float(dev["valor_total"]) - 0.05 else "pendente"
@@ -4193,7 +6047,7 @@ def pagina_metas() -> None:
         n_patrimonio_str = c1.text_input("Meta de Patrimônio (R$)", value=fmt_num(meta_p, 2), help="Pode digitar com vírgula ou ponto (ex: 100.000,00 ou 100000,50)")
         n_renda_str = c2.text_input("Meta de Renda Mensal Desejada (R$)", value=fmt_num(meta_r, 2), help="Pode digitar com vírgula ou ponto (ex: 1.000,00 ou 1000,00)")
 
-        if st.form_submit_button("Salvar novas metas", width="stretch", type="primary"):
+        if st.form_submit_button("Salvar novas metas", use_container_width=True, type="primary"):
             val_p_calc = parse_valor_moeda(n_patrimonio_str, meta_p)
             val_r_calc = parse_valor_moeda(n_renda_str, meta_r)
             if val_p_calc <= 0:
