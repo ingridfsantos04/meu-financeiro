@@ -23,6 +23,9 @@ import time
 import urllib.request
 import urllib.parse
 import calendar
+import math
+import re
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, date, timedelta
 
@@ -77,7 +80,8 @@ SUPABASE_URL = "https://pthlykliquenulrgntvt.supabase.co"
 try:
     SUPABASE_KEY = st.secrets.get("SUPABASE_KEY", "") if hasattr(st, "secrets") else ""
 except Exception:
-    SUPABASE_KEY = os.environ.get("SUPABASE_KEY", "")
+    SUPABASE_KEY = ""
+SUPABASE_KEY = SUPABASE_KEY or os.environ.get("SUPABASE_KEY", "")
 
 if not SUPABASE_KEY or not _tem_supabase:
     MODO_LOCAL = True
@@ -182,10 +186,21 @@ CONFIG_PLOTLY = {"displayModeBar": False, "responsive": True}
 # ==============================================================================
 # FUNÇÕES GERAIS E AUXILIARES
 # ==============================================================================
+def script_invisivel(js_html, chave):
+    """Roda um script fixo do próprio sistema numa moldura invisível (sem ocupar espaço).
+    Usa st.iframe (Streamlit novo) e cai para components.html em versões antigas.
+    NUNCA passe aqui conteúdo vindo do usuário."""
+    with st.container(key=f"jsaux_{chave}"):
+        if hasattr(st, "iframe"):
+            st.iframe(js_html, height=1)
+        else:
+            components.html(js_html, height=0)
+
 def md(texto):
     st.markdown(texto, unsafe_allow_html=True)
 
 def hero(titulo, sub):
+    titulo, sub = html.escape(str(titulo)), html.escape(str(sub))
     d = agora_br()
     data_txt = f"{DIAS_PT[d.weekday()].capitalize()}, {d.day} de {MESES_PT[d.month-1].lower()} de {d.year}"
     md(f"""<div class="page-top-bar">
@@ -248,19 +263,35 @@ def parse_valor_moeda(val_str, default=0.0):
     try:
         if isinstance(val_str, (int, float)):
             return float(val_str)
-        s = str(val_str).replace("R$", "").replace("US$", "").replace(" ", "").strip()
+        s = str(val_str).replace("R$", "").replace("US$", "").replace("\xa0", "").replace(" ", "").strip()
         if not s:
             return default
         if "." in s and "," in s:
-            s = s.replace(".", "").replace(",", ".")
+            # o separador que aparece por último é o decimal: 1.234,56 (BR) ou 1,234.56 (US)
+            if s.rfind(",") > s.rfind("."):
+                s = s.replace(".", "").replace(",", ".")
+            else:
+                s = s.replace(",", "")
         elif "," in s:
             s = s.replace(",", ".")
-        return float(s)
+        elif re.fullmatch(r"-?\d{1,3}(\.\d{3})+", s):
+            # "1.500" ou "100.000" no padrão brasileiro = milhar, não decimal
+            s = s.replace(".", "")
+        v = float(s)
+        return v if math.isfinite(v) else default
     except Exception:
         return default
 
+_ID_LOCK = threading.Lock()
+_ID_ULTIMO = [0]
+
 def novo_id():
-    return int(time.time() * 1_000_000)
+    """ID único e sempre crescente (o relógio do Windows tem baixa resolução e
+    dois cadastros no mesmo instante gerariam o mesmo ID)."""
+    with _ID_LOCK:
+        n = max(int(time.time() * 1_000_000), _ID_ULTIMO[0] + 1)
+        _ID_ULTIMO[0] = n
+        return n
 
 def agora_br():
     try:
@@ -285,7 +316,7 @@ def chip_classe(classe):
         "Dólar": "chip-dolar"
     }
     css = mapa.get(classe, "chip-acoes")
-    return f"<span class='chip {css}'>{classe}</span>"
+    return f"<span class='chip {css}'>{html.escape(str(classe))}</span>"
 
 # ------------------------------------------------------------------------------
 # COTAÇÕES EM TEMPO REAL
@@ -2501,10 +2532,35 @@ hr { border-color: var(--line) !important; }
 /* ---------- Celular e tablet ---------- */
 .st-key-nav_mobile { display: none !important; }
 .dv-wrap { overflow-x: auto !important; -webkit-overflow-scrolling: touch; }
+/* scripts auxiliares (molduras invisíveis) não ocupam espaço no layout */
+[class*="st-key-jsaux_"] {
+  position: absolute !important; width: 0 !important; height: 0 !important; overflow: hidden !important; margin: 0 !important; padding: 0 !important;
+}
+/* Menu no celular/tablet: uma única linha de abas que desliza para o lado (como nos apps de banco),
+   com espaçamento uniforme, aba ativa destacada e esmaecimento na borda indicando que há mais itens. */
 @media (max-width: 900px) {
-  .st-key-menu_nav div[role="radiogroup"] { flex-wrap: wrap !important; overflow: visible !important; gap: 6px !important; }
-  .st-key-menu_nav div[role="radiogroup"] label { padding: .42rem .65rem !important; background: var(--paper-2) !important; border: 1px solid var(--line) !important; }
-  .st-key-menu_nav div[role="radiogroup"] label p { font-size: .82rem !important; }
+  .st-key-menu_nav { width: 100% !important; margin: .35rem 0 0 !important; }
+  .st-key-menu_nav [data-testid="stRadio"], .st-key-menu_nav [data-testid="stRadio"] > div { width: 100% !important; max-width: 100% !important; }
+  .st-key-menu_nav div[role="radiogroup"] {
+    display: flex !important; flex-wrap: nowrap !important; overflow-x: auto !important; overflow-y: hidden !important;
+    gap: 8px !important; row-gap: 0 !important; padding: 2px 28px 8px 2px !important; margin: 0 !important;
+    scroll-snap-type: x proximity; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;
+    scrollbar-width: none; width: 100% !important;
+    -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 36px), transparent 100%);
+            mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 36px), transparent 100%);
+  }
+  .st-key-menu_nav div[role="radiogroup"]::-webkit-scrollbar { display: none !important; height: 0 !important; }
+  .st-key-menu_nav div[role="radiogroup"] label {
+    flex: 0 0 auto !important; scroll-snap-align: start; min-height: 40px; display: inline-flex !important; align-items: center !important;
+    padding: .5rem .95rem !important; border-radius: 999px !important;
+    background: var(--paper-2) !important; border: 1px solid var(--line) !important; box-shadow: none !important;
+  }
+  .st-key-menu_nav div[role="radiogroup"] label p { font-size: .84rem !important; line-height: 1 !important; margin: 0 !important; }
+  .st-key-menu_nav div[role="radiogroup"] label:has(input:checked) {
+    background: var(--grad-brand) !important; border-color: transparent !important;
+    box-shadow: 0 8px 18px -10px rgba(139,92,246,.95) !important;
+  }
+  .st-key-menu_nav div[role="radiogroup"] label:has(input:checked) p { color: #FFFFFF !important; }
   .st-key-menu_nav div[role="radiogroup"] label:has(input:checked)::after { display: none !important; }
 }
 @media (max-width: 768px) {
@@ -2534,6 +2590,9 @@ hr { border-color: var(--line) !important; }
   .banner { flex-direction: column; align-items: flex-start !important; }
   .banner-v, .banner-vl { text-align: left !important; }
   div[role="tablist"] { display: flex !important; flex-wrap: nowrap !important; overflow-x: auto !important; }
+  /* valores dos cartões numa linha só (sem quebrar "R$" do número) */
+  .kpi-n, .stat-n { font-size: clamp(1.02rem, 5.2vw, 1.3rem) !important; white-space: nowrap !important; letter-spacing: -.02em; }
+  .kpi-l, .stat-l { white-space: normal !important; line-height: 1.25 !important; }
 }
 """
 
@@ -2671,7 +2730,7 @@ def render_tela_login():
     # --- 1) FOTO DO SISTEMA NO COMEÇO ---
     foto = _caminho_foto_sistema()
     if foto:
-        st.image(foto, use_container_width=True)
+        st.image(foto, width="stretch")
     else:
         md(f"""
         <div class="lg-top">
@@ -2710,7 +2769,7 @@ def render_tela_login():
             with st.form("form_login"):
                 email_login = st.text_input("E-mail cadastrado", placeholder="seu.email@exemplo.com").strip().lower()
                 senha_login = st.text_input("Sua senha", type="password", placeholder="Digite sua senha")
-                btn_entrar = st.form_submit_button("Entrar no painel", use_container_width=True, type="primary")
+                btn_entrar = st.form_submit_button("Entrar no painel", width="stretch", type="primary")
 
                 if btn_entrar:
                     if not email_login or not senha_login:
@@ -2731,7 +2790,7 @@ def render_tela_login():
 
             # Se alguém que não pagou receber o link, ele vê isto:
             st.markdown("<p style='text-align:center;font-size:0.88rem;color:#8B93A7;margin-bottom:8px'>Ainda não tem sua licença de acesso?</p>", unsafe_allow_html=True)
-            st.link_button("Adquirir meu acesso", LINK_COMPRA, use_container_width=True, type="primary")
+            st.link_button("Adquirir meu acesso", LINK_COMPRA, width="stretch", type="primary")
 
         st.markdown("<p style='text-align:center;font-size:0.75rem;color:#7A8299;margin-top:1.2rem'>Ambiente seguro e protegido contra acessos não autorizados.</p>", unsafe_allow_html=True)
 
@@ -2749,17 +2808,17 @@ def gravar_cookie_sessao(refresh_token):
     if not refresh_token:
         return
     tok = urllib.parse.quote(str(refresh_token), safe="")
-    components.html(
+    script_invisivel(
         "<script>(function(){try{var p=window.parent;"
         "var sec=(p.location.protocol==='https:')?'; Secure':'';"
         f"p.document.cookie='{COOKIE_SESSAO}={tok}; path=/; max-age=2592000; SameSite=Lax'+sec;"
-        "}catch(e){}})();</script>", height=0)
+        "}catch(e){}})();</script>", "grava_cookie")
 
 def apagar_cookie_sessao():
-    components.html(
+    script_invisivel(
         "<script>(function(){try{var p=window.parent;"
         f"p.document.cookie='{COOKIE_SESSAO}=; path=/; max-age=0; SameSite=Lax';"
-        "}catch(e){}})();</script>", height=0)
+        "}catch(e){}})();</script>", "apaga_cookie")
 
 def carregar_dados_local():
     d_init = estrutura_inicial_dados()
@@ -2775,11 +2834,17 @@ def carregar_dados_local():
     return d_init, NOME_LOCAL
 
 def salvar_dados_local(dados):
+    """Gravação atômica: escreve num arquivo temporário e troca de uma vez.
+    Se o computador desligar no meio, o arquivo antigo continua íntegro."""
+    tmp = ARQUIVO_DADOS_LOCAL + ".tmp"
     try:
-        with open(ARQUIVO_DADOS_LOCAL, "w", encoding="utf-8") as f:
-            json.dump(dados, f, ensure_ascii=False, indent=1)
-    except Exception as e:
-        st.toast(f"Erro ao salvar localmente: {e}", icon="⚠️")
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(dados, f, ensure_ascii=False, indent=1, default=str)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, ARQUIVO_DADOS_LOCAL)
+    except Exception:
+        st.toast("Não foi possível salvar os dados neste computador. Tente novamente.", icon="⚠️")
 
 if st.session_state.get("auth_user") is None:
     if MODO_LOCAL or not supabase:
@@ -2809,48 +2874,64 @@ if st.session_state.get("auth_user") is None:
 # ==============================================================================
 user_logado = st.session_state["auth_user"]
 
+class ErroCarregamento(Exception):
+    """Falha ao ler os dados do cliente na nuvem (não pode cair em dados vazios)."""
+
+def _nome_padrao(user):
+    meta = getattr(user, "user_metadata", None) or {}
+    nome = str(meta.get("nome") or meta.get("name") or "").strip()
+    return nome or (user.email or "Cliente").split("@")[0].replace(".", " ").title()
+
 def carregar_dados_usuario(user):
+    """Carrega SOMENTE os dados do próprio usuário.
+    Segurança: no modo nuvem o arquivo local nunca é lido nem gravado — o servidor é
+    compartilhado por todos os clientes, então um arquivo ali misturaria dados de pessoas
+    diferentes. Se a leitura falhar, levanta ErroCarregamento (nunca devolve dados vazios,
+    pois a próxima gravação apagaria os dados reais do cliente)."""
     if MODO_LOCAL or not supabase:
         return carregar_dados_local()
     try:
-        resp = supabase.table("perfis_financeiros").select("dados, nome").eq("user_id", user.id).execute()
-        if resp.data and len(resp.data) > 0:
-            d = resp.data[0].get("dados") or {}
-            d_init = estrutura_inicial_dados()
-            for k, v in d_init.items():
-                d.setdefault(k, v)
-            nome_bd = resp.data[0].get("nome") or user.email.split("@")[0].title()
-            return d, nome_bd
-        else:
-            d_novo, nome_f = carregar_dados_local()
-            try:
-                supabase.table("perfis_financeiros").insert({
-                    "user_id": user.id,
-                    "nome": nome_f,
-                    "email": user.email,
-                    "dados": d_novo
-                }).execute()
-            except Exception:
-                pass
-            return d_novo, nome_f
-    except Exception:
-        return carregar_dados_local()
+        resp = supabase.table("perfis_financeiros").select("dados, nome").eq("user_id", user.id).limit(1).execute()
+    except Exception as e:
+        raise ErroCarregamento() from e
+    d_init = estrutura_inicial_dados()
+    if resp.data:
+        d = resp.data[0].get("dados") or {}
+        if not isinstance(d, dict):
+            raise ErroCarregamento()
+        for k, v in d_init.items():
+            d.setdefault(k, v)
+        return d, (resp.data[0].get("nome") or _nome_padrao(user))
+    # Cliente novo: começa com a estrutura vazia (nunca com dados de outra pessoa)
+    nome_f = _nome_padrao(user)
+    try:
+        supabase.table("perfis_financeiros").insert({
+            "user_id": user.id, "nome": nome_f, "email": user.email, "dados": d_init
+        }).execute()
+    except Exception as e:
+        raise ErroCarregamento() from e
+    return d_init, nome_f
 
 @st.cache_resource(show_spinner=False)
 def _fila_gravacao():
     """Uma única thread por processo: as gravações saem em ordem e não travam a tela."""
     return ThreadPoolExecutor(max_workers=1, thread_name_prefix="gravacao")
 
-def _gravar_supabase(snapshot, user_id):
-    try:
-        supabase.table("perfis_financeiros").update({"dados": snapshot}).eq("user_id", user_id).execute()
-    except Exception:
-        # sem conexão: guarda uma cópia local para não perder o lançamento
+def _gravar_supabase(cliente, snapshot, user_id, status):
+    """Grava em segundo plano com até 3 tentativas. O resultado fica em `status`
+    (dicionário da sessão) para a tela avisar o cliente se não salvou."""
+    for tentativa in range(3):
         try:
-            with open(ARQUIVO_DADOS_LOCAL, "w", encoding="utf-8") as f:
-                json.dump(snapshot, f, ensure_ascii=False)
+            resp = cliente.table("perfis_financeiros").update({"dados": snapshot}).eq("user_id", user_id).execute()
+            # nenhuma linha alterada (sessão expirada ou política RLS bloqueando) = NÃO salvou
+            if getattr(resp, "data", None):
+                status["erro"] = False
+                return
         except Exception:
             pass
+        time.sleep(0.6 * (tentativa + 1))
+    status["erro"] = True
+    status["pendente"] = snapshot
 
 def salvar_dados_usuario(dados, user):
     if MODO_LOCAL or not supabase:
@@ -2858,21 +2939,41 @@ def salvar_dados_usuario(dados, user):
         return
     # cópia profunda e barata (dados são JSON puro) para a thread não ver mutações futuras
     snapshot = json.loads(json.dumps(dados, ensure_ascii=False, default=str))
-    _fila_gravacao().submit(_gravar_supabase, snapshot, user.id)
+    status = st.session_state.setdefault("_status_gravacao", {"erro": False})
+    status.pop("pendente", None)
+    _fila_gravacao().submit(_gravar_supabase, supabase, snapshot, user.id, status)
 
 if "db_invest" not in st.session_state or st.session_state.get("db_invest") is None or st.session_state.get("last_uid") != user_logado.id:
-    dados_carregados, nome_usuario = carregar_dados_usuario(user_logado)
+    try:
+        dados_carregados, nome_usuario = carregar_dados_usuario(user_logado)
+    except ErroCarregamento:
+        st.error("Não conseguimos carregar seus dados agora. Seus lançamentos estão seguros na nuvem — "
+                 "verifique sua internet e tente novamente em instantes.", icon=":material/cloud_off:")
+        if st.button("Tentar novamente", type="primary"):
+            st.rerun()
+        st.stop()
     st.session_state["db_invest"] = dados_carregados
     st.session_state["auth_nome"] = nome_usuario
     st.session_state["last_uid"] = user_logado.id
 
 db = st.session_state["db_invest"]
+# token da brapi informado pelo cliente (usado só se o servidor não tiver um próprio)
+if not BRAPI_TOKEN:
+    BRAPI_TOKEN = str(db.get("config", {}).get("brapi_token", "") or "").strip()
 NOME_USUARIO_LOGADO = st.session_state.get("auth_nome", "Usuário")
 EMAIL_USUARIO_LOGADO = user_logado.email
 
 def salvar_dados(dados):
     st.session_state["db_invest"] = dados
     salvar_dados_usuario(dados, user_logado)
+
+# Se a última gravação em segundo plano falhou, avisa e permite reenviar
+_st_grav = st.session_state.get("_status_gravacao") or {}
+if _st_grav.get("erro") and _st_grav.get("pendente") is not None:
+    st.warning("A última alteração ainda não foi salva na nuvem (falha de conexão).", icon=":material/sync_problem:")
+    if st.button("Salvar novamente", key="btn_reenviar_gravacao", type="primary"):
+        salvar_dados(db)
+        st.rerun()
 
 def somar_ou_adicionar_ativo(novo):
     """Se o ativo (mesmo ticker e classe) já existe na carteira, soma a quantidade e
@@ -3080,10 +3181,39 @@ def contar_dias_uteis(data_ini, data_fim):
     cur = data_ini + timedelta(days=1)
     dias = 0
     while cur <= data_fim:
-        if cur.weekday() < 5 and (cur.month, cur.day) not in FERIADOS_NACIONAIS_MES_DIA:
+        if eh_dia_util(cur):
             dias += 1
         cur += timedelta(days=1)
     return dias
+
+def _pascoa(ano):
+    """Domingo de Páscoa (algoritmo de Meeus/Jones/Butcher, calendário gregoriano)."""
+    a, b, c = ano % 19, ano // 100, ano % 100
+    d, e = b // 4, b % 4
+    f = (b + 8) // 25
+    g = (b - f + 1) // 3
+    h = (19 * a + b - d - g + 15) % 30
+    i, k = c // 4, c % 4
+    l_ = (32 + 2 * e + 2 * i - h - k) % 7
+    m = (a + 11 * h + 22 * l_) // 451
+    mes = (h + l_ - 7 * m + 114) // 31
+    dia = ((h + l_ - 7 * m + 114) % 31) + 1
+    return date(ano, mes, dia)
+
+_FERIADOS_MOVEIS_CACHE = {}
+
+def feriados_moveis(ano):
+    """Feriados bancários móveis (calendário ANBIMA/B3): Carnaval (seg e ter),
+    Sexta-feira Santa e Corpus Christi."""
+    if ano not in _FERIADOS_MOVEIS_CACHE:
+        p = _pascoa(ano)
+        _FERIADOS_MOVEIS_CACHE[ano] = {p - timedelta(days=48), p - timedelta(days=47),
+                                       p - timedelta(days=2), p + timedelta(days=60)}
+    return _FERIADOS_MOVEIS_CACHE[ano]
+
+def eh_dia_util(d):
+    return (d.weekday() < 5 and (d.month, d.day) not in FERIADOS_NACIONAIS_MES_DIA
+            and d not in feriados_moveis(d.year))
 
 def calcular_impostos_renda_fixa(rendimento_bruto, dias_corridos):
     """Calcula IOF e Imposto de Renda (tabela regressiva) sobre o rendimento."""
@@ -3207,9 +3337,35 @@ def compromissos_pendentes_mes(chave):
     return pend
 
 def saldo_caixinha_no_mes(cx, chave_mes=None):
+    """Saldo da caixinha no fim do mês informado. Para meses passados o saldo é
+    reconstruído desfazendo as movimentações posteriores (antes usava o saldo de hoje
+    para qualquer mês, o que distorcia os meses anteriores)."""
     if not cx:
         return 0.0
-    return float(cx.get("saldo", 0.0))
+    saldo = float(cx.get("saldo", 0.0))
+    if not chave_mes:
+        return saldo
+    try:
+        a, m = int(chave_mes[:4]), int(chave_mes[5:7])
+    except Exception:
+        return saldo
+    hoje = hoje_br()
+    if (a, m) >= (hoje.year, hoje.month):
+        return saldo
+    fim_mes = f"{a:04d}-{m:02d}-{calendar.monthrange(a, m)[1]:02d}"
+    movs = [mv for mv in db.get("caixinhas_mov", []) if mv.get("caixinha_id") == cx.get("id")]
+
+    def _efeito(mv):
+        v = float(mv.get("valor", 0.0))
+        return v if mv.get("tipo") in ("entrada", "rendimento") else -v
+
+    # só reconstrói se o histórico explica o saldo atual; senão usa o saldo de hoje
+    if abs(sum(_efeito(mv) for mv in movs) - saldo) > 0.05:
+        return saldo
+    for mv in movs:
+        if str(mv.get("data", "")) > fim_mes:
+            saldo -= _efeito(mv)
+    return max(0.0, saldo)
 
 def registrar_mov_caixinha(caixinha_id, tipo, valor, data_mov, obs=""):
     db.setdefault("caixinhas_mov", []).append({
@@ -3489,7 +3645,7 @@ with st.container(key="topbar"):
     c_marca, c_tema, c_conta = st.columns([5, 0.55, 1.25], vertical_alignment="center")
     with c_tema:
         st.button("🌙" if TEMA_CLARO else "☀️", key="btn_tema",
-                  on_click=_alternar_tema, use_container_width=True,
+                  on_click=_alternar_tema, width="stretch",
                   help="Mudar para o modo escuro" if TEMA_CLARO else "Mudar para o modo claro")
     with c_marca:
         _status_base = "Base local" if MODO_LOCAL else "Nuvem sincronizada"
@@ -3504,7 +3660,7 @@ with st.container(key="topbar"):
         """)
     with c_conta:
         _primeiro_nome = (NOME_USUARIO_LOGADO.split() or ["Conta"])[0]
-        with st.popover(f":material/account_circle: {_primeiro_nome}", use_container_width=True):
+        with st.popover(f":material/account_circle: {_primeiro_nome}", width="stretch"):
             md(f"""
             <div class="acc-card">
               <div class="acc-avatar">{html.escape(iniciais)}</div>
@@ -3517,7 +3673,7 @@ with st.container(key="topbar"):
             md("<div class='acc-label'>Mercado</div>")
             auto_tempo_real = st.toggle("Cotações em tempo real", value=True, key="tg_tempo_real",
                                         help="Atualiza dólar, Bitcoin, ações e FIIs automaticamente.")
-            if st.button(":material/refresh: Atualizar cotações agora", type="primary", use_container_width=True):
+            if st.button(":material/refresh: Atualizar cotações agora", type="primary", width="stretch"):
                 CACHE.clear()
                 n_mudou = atualizar_precos(db)
                 st.toast(f"{n_mudou} cotações atualizadas!" if n_mudou else "Cotações já estavam em dia.", icon="📈")
@@ -3536,7 +3692,7 @@ with st.container(key="topbar"):
                 with st.form("form_alt_senha", clear_on_submit=True, border=False):
                     nova_senha = st.text_input("Nova senha (mínimo 6 caracteres)", type="password", placeholder="Digite a nova senha")
                     conf_senha = st.text_input("Confirme a nova senha", type="password", placeholder="Repita a nova senha")
-                    if st.form_submit_button("Atualizar senha", use_container_width=True):
+                    if st.form_submit_button("Atualizar senha", width="stretch"):
                         if len(nova_senha) < 6:
                             st.error("A senha precisa ter pelo menos 6 caracteres.")
                         elif nova_senha != conf_senha:
@@ -3552,7 +3708,7 @@ with st.container(key="topbar"):
                                 st.error("Erro ao alterar senha. Tente novamente ou saia e entre de novo na conta.")
 
             md("<div class='acc-sep'></div>")
-            if st.button(":material/logout: Sair da conta", use_container_width=True):
+            if st.button(":material/logout: Sair da conta", width="stretch"):
                 try:
                     supabase.auth.sign_out()
                 except Exception:
@@ -3580,6 +3736,17 @@ with st.container(key="topbar"):
             st.query_params["p"] = _SLUGS[menu]
     except Exception:
         pass
+    # No celular o menu desliza para o lado: centraliza a aba ativa para ela ficar sempre visível.
+    # Script fixo (sem nenhum dado do usuário); o comentário muda a cada página para o script rodar de novo.
+    script_invisivel(
+        f"<script>/* {_SLUGS[menu]} */(function(){{var t=0;function go(){{var d;try{{d=window.parent.document;}}catch(e){{return;}}"
+        "var g=d.querySelector('.st-key-menu_nav [role=\"radiogroup\"]');var a=g&&g.querySelector('label:has(input:checked)');"
+        "if(!a){if(++t<30)setTimeout(go,100);return;}"
+        "if(g.scrollWidth>g.clientWidth){var ga=g.getBoundingClientRect(),aa=a.getBoundingClientRect();"
+        "g.scrollLeft+=(aa.left-ga.left)-(g.clientWidth-aa.width)/2;}}"
+        "setTimeout(go,80);})();</script>",
+        "menu_ativo",
+    )
 
 with st.container(key="nav_mobile"):
     st.selectbox(
@@ -3628,7 +3795,7 @@ def _card_cotacao(nome, q, tipo="moeda", casas=2):
     if not q:
         return ""
     if tipo == "dolar":
-        v = f"US$ {q['preco']:,.4f}".replace(".", ",")
+        v = fmt_moeda(q["preco"], 4)  # cotação do dólar é um preço em reais (R$ por US$ 1)
     elif tipo == "moeda":
         v = fmt_moeda(q["preco"], casas)
     else:
@@ -3686,7 +3853,7 @@ def txt_qtd(row):
     if cl == "Dólar":
         return f"US$ {fmt_num(q, 2)}"
     if cl == "Cripto":
-        return f"{fmt_num_limpo(q)} {row['ticker']}"
+        return f"{fmt_num_limpo(q)} {html.escape(str(row['ticker']))}"
     return f"{int(q)} cotas"
 
 def listar_ativos(df_view):
@@ -3742,7 +3909,7 @@ def listar_ativos(df_view):
             with c_act:
                 col_vend, col_edit = st.columns(2)
                 with col_vend:
-                    with st.popover(":material/sell:", use_container_width=True, help="Vender"):
+                    with st.popover(":material/sell:", width="stretch", help="Vender"):
                         st.markdown(f"**Vender {row['ticker']}**")
                         if frac:
                             casas = 2 if cl == "Dólar" else 8
@@ -3755,7 +3922,7 @@ def listar_ativos(df_view):
                         p_venda = st.number_input("Valor da venda por unidade (R$)", min_value=0.0001, value=float(row["preco_atual"]), format="%.4f" if cl == "Dólar" else "%.2f", key=f"v_p_{row['id']}")
                         dt_venda = st.date_input("Data da venda", value=hoje_br(), format="DD/MM/YYYY", key=f"v_dt_{row['id']}")
 
-                        if st.button("Confirmar Venda", key=f"btn_v_{row['id']}", type="primary", use_container_width=True):
+                        if st.button("Confirmar Venda", key=f"btn_v_{row['id']}", type="primary", width="stretch"):
                             db.setdefault("vendas", []).append({
                                 "id": novo_id(), "ticker": row["ticker"], "classe": row["classe"], "qtd": float(qtd_venda) if frac else int(qtd_venda),
                                 "pm_compra": float(row["pm"]), "preco_venda": float(p_venda), "total_recebido": float(qtd_venda * p_venda),
@@ -3773,14 +3940,14 @@ def listar_ativos(df_view):
                             st.rerun()
 
                 with col_edit:
-                    with st.popover(":material/settings:", use_container_width=True, help="Editar / Excluir"):
+                    with st.popover(":material/settings:", width="stretch", help="Editar / Excluir"):
                         n_atual = st.number_input("Cotação Atual (R$)", value=float(row["preco_atual"]), format="%.4f" if cl == "Dólar" else "%.2f", key=f"cot_{row['id']}")
                         n_pm = st.number_input("Preço Médio / Pago (R$)", value=float(row["pm"]), format="%.4f" if cl == "Dólar" else "%.2f", key=f"pm_{row['id']}")
                         if frac:
                             n_qtd = st.number_input("Quantidade", min_value=0.00000001, value=float(row["qtd"]), format="%.8f" if cl == "Cripto" else "%.2f", key=f"qtd_{row['id']}")
                         else:
                             n_qtd = st.number_input("Cotas", min_value=1, value=int(row["qtd"]), step=1, key=f"qtd_{row['id']}")
-                        if st.button("Salvar", key=f"up_{row['id']}", type="primary", use_container_width=True):
+                        if st.button("Salvar", key=f"up_{row['id']}", type="primary", width="stretch"):
                             for at in db["ativos"]:
                                 if at["id"] == row["id"]:
                                     at["preco_atual"] = float(n_atual)
@@ -3789,7 +3956,7 @@ def listar_ativos(df_view):
                             salvar_dados(db)
                             st.toast("Atualizado!")
                             st.rerun()
-                        if st.button("Excluir", key=f"del_{row['id']}", use_container_width=True):
+                        if st.button("Excluir", key=f"del_{row['id']}", width="stretch"):
                             db["ativos"] = [a for a in db["ativos"] if a["id"] != row["id"]]
                             salvar_dados(db)
                             st.rerun()
@@ -3841,7 +4008,7 @@ def estilizar(fig, altura=320, legenda=True, **extra):
     return fig
 
 def mostrar(fig):
-    st.plotly_chart(fig, use_container_width=True, config=CONFIG_PLOTLY)
+    st.plotly_chart(fig, width="stretch", config=CONFIG_PLOTLY)
 
 def titulo_grafico(titulo, sub=""):
     s_ = f"<div class='chart-s'>{sub}</div>" if sub else ""
@@ -3921,25 +4088,26 @@ def fig_fluxo_mes(entradas, caixinha, fatura, contas, debito, nome_caixinha="Cai
     return fig
 
 def fig_evolucao(lista_meses):
-    """Entradas x despesas (áreas) com o saldo de cada mês (barras verdes/vermelhas)."""
+    """Entradas x despesas de cada mês (barras lado a lado, como no extrato do banco)
+    e a linha do saldo (entradas - despesas). Linhas retas ligam os valores reais do
+    mês: curvas suavizadas inventariam valores entre os meses."""
     rot, ent, desp, saldo = [], [], [], []
     for a, m in lista_meses:
         r = resumo_mes(f"{a:04d}-{m:02d}")
         rot.append(rotulo_mes(a, m)); ent.append(r["entradas"]); desp.append(r["despesas"]); saldo.append(r["entradas"] - r["despesas"])
     fig = go.Figure()
-    fig.add_bar(x=rot, y=saldo, name="Saldo do mês",
-                marker=dict(color=[_rgba(COR_ENTRADA, .55) if s >= 0 else _rgba(COR_SAIDA, .55) for s in saldo], cornerradius=6),
-                hovertemplate="Saldo: <b>R$ %{y:,.2f}</b><extra></extra>")
-    fig.add_scatter(x=rot, y=ent, name="Entradas", mode="lines+markers", line=dict(color=COR_ENTRADA, width=3, shape="spline"),
-                    fill="tozeroy", fillcolor=_rgba(COR_ENTRADA, .10),
-                    marker=dict(size=7, color=COR_SUPERFICIE, line=dict(color=COR_ENTRADA, width=2)),
-                    hovertemplate="Entradas: <b>R$ %{y:,.2f}</b><extra></extra>")
-    fig.add_scatter(x=rot, y=desp, name="Despesas", mode="lines+markers", line=dict(color=COR_SAIDA, width=3, shape="spline"),
-                    fill="tozeroy", fillcolor=_rgba(COR_SAIDA, .08),
-                    marker=dict(size=7, color=COR_SUPERFICIE, line=dict(color=COR_SAIDA, width=2)),
-                    hovertemplate="Despesas: <b>R$ %{y:,.2f}</b><extra></extra>")
-    estilizar(fig, ALTURA_CARD, bargap=0.55, hovermode="x unified")
-    fig.update_yaxes(tickprefix="R$ ", tickformat=",.0f", zeroline=True, zerolinecolor="rgba(148,163,184,.25)")
+    fig.add_bar(x=rot, y=ent, name="Entradas", offsetgroup="e",
+                marker=dict(color=COR_ENTRADA, cornerradius=6, line=dict(width=0)),
+                hovertemplate="Entradas: <b>R$ %{y:,.2f}</b><extra></extra>")
+    fig.add_bar(x=rot, y=desp, name="Despesas", offsetgroup="d",
+                marker=dict(color=COR_SAIDA, cornerradius=6, line=dict(width=0)),
+                hovertemplate="Despesas: <b>R$ %{y:,.2f}</b><extra></extra>")
+    fig.add_scatter(x=rot, y=saldo, name="Saldo do mês", mode="lines+markers", line=dict(color=COR_CIANO, width=2.5, shape="linear"),
+                    marker=dict(size=9, color=[COR_ENTRADA if v >= 0 else COR_SAIDA for v in saldo],
+                                line=dict(color=COR_SUPERFICIE, width=2)),
+                    hovertemplate="Saldo: <b>R$ %{y:,.2f}</b><extra></extra>")
+    estilizar(fig, ALTURA_CARD, barmode="group", bargap=0.38, bargroupgap=0.12, hovermode="x unified")
+    fig.update_yaxes(tickprefix="R$ ", tickformat=",.0f", zeroline=True, zerolinecolor="rgba(148,163,184,.35)", zerolinewidth=1.2)
     return fig
 
 def rotulo_curto(txt, n=20):
@@ -4020,7 +4188,11 @@ def fig_resultado_ativos(df):
         customdata=pcts,
         hovertemplate="<b>%{y}</b><br>Resultado: R$ %{x:,.2f} (%{customdata})<extra></extra>"
     ))
-    estilizar(fig, max(ALTURA_CARD, 40 * len(d) + 50), legenda=False, margin=dict(l=70, r=60, t=12, b=24), bargap=0.4)
+    estilizar(fig, max(ALTURA_CARD, 40 * len(d) + 50), legenda=False, margin=dict(l=70, r=16, t=12, b=24), bargap=0.4)
+    # deixa folga dentro do gráfico para o rótulo de % não encostar nos nomes dos ativos
+    v_min, v_max = float(min(d["lucro_reais"].min(), 0)), float(max(d["lucro_reais"].max(), 0))
+    folga = max(v_max - v_min, 1.0) * 0.28
+    fig.update_xaxes(range=[v_min - (folga if v_min < 0 else 0), v_max + folga])
     fig.update_xaxes(showgrid=True, gridcolor=GRADE_GRAFICO, griddash="dot", zeroline=True, zerolinecolor="rgba(148,163,184,.35)",
                      zerolinewidth=1.5, tickprefix="R$ ", tickformat=",.0f", showline=False)
     fig.update_yaxes(showgrid=False, type="category", automargin=True, tickfont=dict(size=12, color=COR_TEXTO))
@@ -4047,7 +4219,7 @@ def fig_divida_restante(chaves, projecao):
     rot = [rotulo_mes(int(k[:4]), int(k[5:7])) for k in chaves]
     rest = [sum(projecao[k] for k in chaves[i:]) for i in range(len(chaves))]
     fig = go.Figure(go.Scatter(x=rot, y=rest, mode="lines+markers", fill="tozeroy",
-                               line=dict(color=COR_BRAND, width=3, shape="spline"), fillcolor=_rgba(COR_BRAND, .16),
+                               line=dict(color=COR_BRAND, width=2.5, shape="linear"), fillcolor=_rgba(COR_BRAND, .14),
                                marker=dict(size=7, color=COR_SUPERFICIE, line=dict(color=COR_BRAND, width=2)),
                                hovertemplate="<b>%{x}</b><br>Ainda a pagar: R$ %{y:,.2f}<extra></extra>"))
     estilizar(fig, ALTURA_CARD, legenda=False)
@@ -4167,7 +4339,7 @@ def pagina_visao_geral() -> None:
     with col_c1:
         with st.container(border=True):
             md(kpi(f"+{fmt_moeda(total_entradas_mes)}", "Entradas no mês", "#34D399", icone="📥"))
-            with st.popover("Ver detalhes ▾", use_container_width=True):
+            with st.popover("Ver detalhes ▾", width="stretch"):
                 st.markdown(f"**Entradas em {nome_mes_vg}/{ano_vg}**")
                 st.write(f"• Conta / Débito: **{fmt_moeda(entradas_conta_mes)}**")
                 st.write(f"• Proventos/Dividendos: **{fmt_moeda(proventos_mes)}**")
@@ -4179,7 +4351,7 @@ def pagina_visao_geral() -> None:
     with col_c2:
         with st.container(border=True):
             md(kpi(f"+{fmt_moeda(saldo_fluxo)}", f"Caixinha ({html.escape(nome_cx_fluxo)})", "#4F46E5", icone="🏦"))
-            with st.popover("Ver detalhes ▾", use_container_width=True):
+            with st.popover("Ver detalhes ▾", width="stretch"):
                 st.markdown(f"**Caixinha {html.escape(nome_cx_fluxo)}**")
                 st.write(f"• Saldo disponível: **{fmt_moeda(saldo_fluxo)}**")
                 if cx_fluxo:
@@ -4189,7 +4361,7 @@ def pagina_visao_geral() -> None:
     with col_c3:
         with st.container(border=True):
             md(kpi(f"-{fmt_moeda(fatura_cartao_mes)}", "Fatura do cartão", "#60A5FA", icone="💳"))
-            with st.popover("Ver detalhes ▾", use_container_width=True):
+            with st.popover("Ver detalhes ▾", width="stretch"):
                 st.markdown(f"**Compras na fatura de {nome_mes_vg}/{ano_vg}**")
                 faturas_mes_itens = []
                 for c in db.get("cartao_compras", []):
@@ -4215,7 +4387,7 @@ def pagina_visao_geral() -> None:
     with col_c4:
         with st.container(border=True):
             md(kpi(f"-{fmt_moeda(total_contas_fixas_mes)}", "Contas fixas", "#FB7185", icone="📅"))
-            with st.popover("Ver detalhes ▾", use_container_width=True):
+            with st.popover("Ver detalhes ▾", width="stretch"):
                 st.markdown(f"**Contas Fixas em {nome_mes_vg}/{ano_vg}**")
                 if not contas_mes:
                     st.caption("Nenhuma conta fixa cadastrada para este mês.")
@@ -4227,7 +4399,7 @@ def pagina_visao_geral() -> None:
     with col_c5:
         with st.container(border=True):
             md(kpi(f"-{fmt_moeda(saidas_debito_mes)}", "Débito & PIX", "#EA580C", icone="💸"))
-            with st.popover("Ver detalhes ▾", use_container_width=True):
+            with st.popover("Ver detalhes ▾", width="stretch"):
                 st.markdown(f"**Saídas no Débito em {nome_mes_vg}/{ano_vg}**")
                 if not trans_saidas_mes:
                     st.caption("Nenhuma saída no débito registrada.")
@@ -4440,7 +4612,7 @@ def pagina_resumo_diagnostico() -> None:
         with q2:
             data_saldo_rapido = st.date_input("Data do saldo", value=hoje, format="DD/MM/YYYY", key="resumo_saldo_dt")
         with q3:
-            if st.button("Atualizar saldo", type="primary", use_container_width=True, key="btn_resumo_saldo"):
+            if st.button("Atualizar saldo", type="primary", width="stretch", key="btn_resumo_saldo"):
                 db["saldo_conta"] = {"valor": float(saldo_rapido_in), "data": data_saldo_rapido.strftime("%Y-%m-%d")}
                 salvar_dados(db)
                 st.toast("Saldo atualizado.", icon="✅")
@@ -4526,7 +4698,7 @@ def pagina_contas_fixas() -> None:
             repetir_meses = f_col5.slider("Repetir para os próximos meses?", min_value=1, max_value=12, value=12,
                                           help="Gera automaticamente essa conta para os próximos meses para você não precisar digitar todo mês!")
 
-            if st.form_submit_button("Salvar conta fixa", use_container_width=True, type="primary"):
+            if st.form_submit_button("Salvar conta fixa", width="stretch", type="primary"):
                 if nome_cf:
                     for i in range(repetir_meses):
                         m_calc = mes_contas_idx + i
@@ -4657,13 +4829,13 @@ def pagina_contas_fixas() -> None:
 
             with c_ac:
                 if cartao_pago_neste_mes:
-                    if st.button("Reabrir fatura", key="reab_fat_card", use_container_width=True):
+                    if st.button("Reabrir fatura", key="reab_fat_card", width="stretch"):
                         db["faturas_pagas"] = [x for x in db["faturas_pagas"] if x != chave_mes_contas]
                         salvar_dados(db)
                         st.toast("Fatura reaberta!")
                         st.rerun()
                 else:
-                    if st.button("Marcar fatura como paga", key="pag_fat_card", type="primary", use_container_width=True):
+                    if st.button("Marcar fatura como paga", key="pag_fat_card", type="primary", width="stretch"):
                         db.setdefault("faturas_pagas", []).append(chave_mes_contas)
                         salvar_dados(db)
                         st.toast("Fatura marcada como Paga!", icon="✅")
@@ -4701,14 +4873,14 @@ def pagina_contas_fixas() -> None:
 
             with col_acao:
                 if pago:
-                    if st.button("Reabrir", key=f"reab_{c['id']}", use_container_width=True):
+                    if st.button("Reabrir", key=f"reab_{c['id']}", width="stretch"):
                         c["status"] = "pendente"
                         c["data_pagamento"] = None
                         salvar_dados(db)
                         st.toast(f"{c['nome']} reaberta.")
                         st.rerun()
                 else:
-                    if st.button("Marcar como paga", key=f"pag_{c['id']}", type="primary", use_container_width=True):
+                    if st.button("Marcar como paga", key=f"pag_{c['id']}", type="primary", width="stretch"):
                         c["status"] = "pago"
                         c["data_pagamento"] = hoje.strftime("%Y-%m-%d")
                         salvar_dados(db)
@@ -4716,7 +4888,7 @@ def pagina_contas_fixas() -> None:
                         st.rerun()
 
             with col_edit:
-                with st.popover(":material/edit:", use_container_width=True, help="Editar conta"):
+                with st.popover(":material/edit:", width="stretch", help="Editar conta"):
                     st.markdown("**Editar conta fixa**")
                     e_nome = st.text_input("Nome da conta", value=c["nome"], key=f"cf_n_{c['id']}")
                     _idx_cat_cf = LISTA_CATEGORIAS_CONTAS.index(c["categoria"]) if c.get("categoria") in LISTA_CATEGORIAS_CONTAS else 0
@@ -4725,7 +4897,7 @@ def pagina_contas_fixas() -> None:
                     e_dia = st.number_input("Dia do vencimento", min_value=1, max_value=31, value=int(c["dia_vencimento"]), step=1, key=f"cf_d_{c['id']}")
                     e_prox = st.checkbox("Aplicar também aos meses seguintes", value=True, key=f"cf_p_{c['id']}",
                                          help="Atualiza as contas com o mesmo nome dos próximos meses.")
-                    if st.button("Salvar alterações", key=f"cf_s_{c['id']}", type="primary", use_container_width=True):
+                    if st.button("Salvar alterações", key=f"cf_s_{c['id']}", type="primary", width="stretch"):
                         nome_antigo, mes_ref = c["nome"], c["mes_ano"]
                         novo_nome = e_nome.strip().title() or nome_antigo
                         for x in db["contas_fixas"]:
@@ -4741,10 +4913,10 @@ def pagina_contas_fixas() -> None:
                         st.rerun()
 
             with col_del:
-                with st.popover(":material/delete:", use_container_width=True, help="Excluir conta"):
+                with st.popover(":material/delete:", width="stretch", help="Excluir conta"):
                     st.markdown("**Excluir esta conta?**")
                     ex_prox = st.checkbox("Excluir também dos meses seguintes", value=False, key=f"cf_xp_{c['id']}")
-                    if st.button("Sim, excluir", key=f"del_cfix_{c['id']}", type="primary", use_container_width=True):
+                    if st.button("Sim, excluir", key=f"del_cfix_{c['id']}", type="primary", width="stretch"):
                         nome_x, mes_x = c["nome"], c["mes_ano"]
                         db["contas_fixas"] = [x for x in db["contas_fixas"]
                                               if not (x["id"] == c["id"] or (ex_prox and x["nome"] == nome_x and x["mes_ano"] > mes_x))]
@@ -4851,7 +5023,7 @@ def pagina_carteira() -> None:
                 pm_in = f5.number_input("Preço que paguei por cota (R$)", min_value=0.01, value=10.00, step=0.50)
                 atual_in = f6.number_input("Cotação Atual de Mercado (R$)", min_value=0.01, value=10.50, step=0.50)
 
-                if st.form_submit_button("Salvar investimento", use_container_width=True, type="primary"):
+                if st.form_submit_button("Salvar investimento", width="stretch", type="primary"):
                     if ticker_in:
                         preco_final = float(atual_in)
                         live = preco_por_chave(classe_in, ticker_in)
@@ -4934,8 +5106,8 @@ def pagina_carteira() -> None:
                     <div style="background:{bg_card};border:1px solid {cor_borda};border-radius:16px;padding:16px 20px;margin-bottom:12px;box-shadow:0 1px 3px rgba(11,18,32,.05)">
                       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
                         <div>
-                          <span style="font-size:1.15rem;font-weight:800;color:#E8EBF4">{ticker}</span>
-                          <span style="font-size:.85rem;color:#A3ABBD;margin-left:6px">· {nome}</span>
+                          <span style="font-size:1.15rem;font-weight:800;color:#E8EBF4">{html.escape(str(ticker))}</span>
+                          <span style="font-size:.85rem;color:#A3ABBD;margin-left:6px">· {html.escape(str(nome))}</span>
                           {chip_classe(cl)}
                         </div>
                         <div>{badge_radar}</div>
@@ -5006,11 +5178,11 @@ def pagina_carteira() -> None:
                         md(f"<div><span class='cell-l'>COTAÇÃO ESTIMADA</span><br><b style='font-size:1.15rem;color:#60A5FA;font-variant-numeric:tabular-nums'>{fmt_moeda(preco_exibir, casas_p)}</b></div>")
 
                     with c_r3:
-                        with st.popover("Adicionar", use_container_width=True):
+                        with st.popover("Adicionar", width="stretch"):
                             st.markdown(f"**Registrar {op['ticker']}**")
                             q_add = st.number_input("Quantidade comprada", min_value=0.0001, value=10.0 if op["classe"] in ("Ações", "FIIs") else 1.0, key=f"q_rd_{op['ticker']}")
                             p_add = st.number_input("Preço pago (R$)", min_value=0.01, value=float(preco_exibir), key=f"p_rd_{op['ticker']}")
-                            if st.button("Confirmar Compra", key=f"btn_rd_{op['ticker']}", type="primary", use_container_width=True):
+                            if st.button("Confirmar Compra", key=f"btn_rd_{op['ticker']}", type="primary", width="stretch"):
                                 somar_ou_adicionar_ativo({
                                     "id": novo_id(), "ticker": op["ticker"], "nome": op["nome"], "classe": op["classe"],
                                     "qtd": float(q_add), "pm": float(p_add), "preco_atual": float(preco_exibir),
@@ -5101,7 +5273,7 @@ def pagina_carteira() -> None:
 
                 corretora_cripto = st.text_input("Corretora / Exchange", placeholder="Ex: Binance, Mercado Bitcoin, Nomad").strip()
 
-                if st.form_submit_button("Salvar criptomoeda", use_container_width=True, type="primary"):
+                if st.form_submit_button("Salvar criptomoeda", width="stretch", type="primary"):
                     tick_c = outra_moeda if moeda_sel == "Outra" else moeda_sel
                     if not tick_c:
                         st.error("Informe o código da criptomoeda.")
@@ -5135,7 +5307,7 @@ def pagina_carteira() -> None:
                 data_usd = u4.date_input("Data da compra", value=hoje_br(), format="DD/MM/YYYY", key="dt_usd")
                 corretora_usd = u5.text_input("Onde comprou", value="Nomad").strip()
 
-                if st.form_submit_button("Salvar compra de dólar", use_container_width=True, type="primary"):
+                if st.form_submit_button("Salvar compra de dólar", width="stretch", type="primary"):
                     pm_usd = (float(usd_comprado) * float(cot_compra) + float(taxas_usd)) / float(usd_comprado)
                     live = cotacao_dolar()
                     somar_ou_adicionar_ativo({
@@ -5196,7 +5368,7 @@ def pagina_carteira() -> None:
         with c_sync1:
             md("<div style='font-size:.88rem;color:#A3ABBD'><b>Atualização Automática do CDI:</b> Acumula o rendimento diário por dias úteis no saldo da sua Caixinha conforme o percentual que você definiu.</div>")
         with c_sync2:
-            if st.button("⚡ Atualizar Rendimentos CDI", type="primary", use_container_width=True, help="Calcula e soma os rendimentos dos dias úteis decorridos"):
+            if st.button("⚡ Atualizar Rendimentos CDI", type="primary", width="stretch", help="Calcula e soma os rendimentos dos dias úteis decorridos"):
                 qtd_at, tot_rend_novo = atualizar_rendimentos_caixinhas_cdi(salvar=True)
                 if qtd_at > 0:
                     st.toast(f"{qtd_at} caixinha(s) atualizada(s)! +{fmt_moeda(tot_rend_novo)} de rendimento CDI somados ao saldo.", icon="📈")
@@ -5215,7 +5387,7 @@ def pagina_carteira() -> None:
                 rendimento_cx = cx4.number_input("Rendimento inicial acumulado (R$)", min_value=0.0, value=0.0, step=10.0)
                 pct_cdi_in = cx5.number_input("% do CDI contratado", min_value=1.0, max_value=500.0, value=100.0, step=5.0, help="Informe a porcentagem do CDI desta caixinha manualmente (ex: 100%, 110%, 120%, 150%).")
 
-                if st.form_submit_button("Criar caixinha", use_container_width=True, type="primary"):
+                if st.form_submit_button("Criar caixinha", width="stretch", type="primary"):
                     if nome_cx:
                         novo_cx_id = novo_id()
                         hoje_s = hoje_br().strftime("%Y-%m-%d")
@@ -5293,13 +5465,16 @@ def pagina_carteira() -> None:
                         c_guardar, c_retirar, c_editar_cx, c_del_cx = st.columns(4)
 
                         with c_guardar:
-                            with st.popover(":material/add:", use_container_width=True, help="Guardar dinheiro"):
+                            with st.popover(":material/add:", width="stretch", help="Guardar dinheiro"):
                                 st.markdown(f"**Guardar na caixinha {cx['nome']}**")
                                 tipo_g = st.radio("Tipo", ["Depósito", "Rendimento"], horizontal=True, key=f"tipo_g_{cx['id']}")
                                 val_guardar = st.number_input("Valor (R$)", min_value=0.01, value=100.0, step=50.0, key=f"g_cx_{cx['id']}")
                                 dt_g = st.date_input("Data", value=hoje_br(), format="DD/MM/YYYY", key=f"dt_g_{cx['id']}")
                                 obs_g = st.text_input("Observação (opcional)", key=f"obs_g_{cx['id']}")
-                                if st.button("Confirmar Entrada", key=f"btn_g_cx_{cx['id']}", type="primary", use_container_width=True):
+                                if st.button("Confirmar Entrada", key=f"btn_g_cx_{cx['id']}", type="primary", width="stretch"):
+                                    # rende o saldo antigo até hoje ANTES do depósito (o dinheiro novo não rende retroativo)
+                                    atualizar_rendimentos_caixinhas_cdi(salvar=False)
+                                    cx["data_ultimo_rendimento"] = hoje_br().strftime("%Y-%m-%d")
                                     cx["saldo"] = float(cx.get("saldo", 0.0)) + float(val_guardar)
                                     if tipo_g == "Rendimento":
                                         cx["rendimento"] = float(cx.get("rendimento", 0.0)) + float(val_guardar)
@@ -5309,12 +5484,14 @@ def pagina_carteira() -> None:
                                     st.rerun()
 
                         with c_retirar:
-                            with st.popover(":material/remove:", use_container_width=True, help="Retirar dinheiro"):
+                            with st.popover(":material/remove:", width="stretch", help="Retirar dinheiro"):
                                 st.markdown(f"**Retirar da caixinha {cx['nome']}**")
                                 val_retirar = st.number_input("Valor (R$)", min_value=0.01, max_value=max(0.01, saldo_cx), value=min(100.0, max(0.01, saldo_cx)), step=50.0, key=f"r_cx_{cx['id']}")
                                 dt_r = st.date_input("Data", value=hoje_br(), format="DD/MM/YYYY", key=f"dt_r_{cx['id']}")
                                 obs_r = st.text_input("Motivo (opcional)", key=f"obs_r_{cx['id']}")
-                                if st.button("Confirmar Saída", key=f"btn_r_cx_{cx['id']}", type="primary", use_container_width=True):
+                                if st.button("Confirmar Saída", key=f"btn_r_cx_{cx['id']}", type="primary", width="stretch"):
+                                    atualizar_rendimentos_caixinhas_cdi(salvar=False)
+                                    cx["data_ultimo_rendimento"] = hoje_br().strftime("%Y-%m-%d")
                                     cx["saldo"] = max(0.0, float(cx.get("saldo", 0.0)) - float(val_retirar))
                                     registrar_mov_caixinha(cx["id"], "saida", val_retirar, dt_r.strftime("%Y-%m-%d"), obs_r.strip())
                                     salvar_dados(db)
@@ -5322,12 +5499,12 @@ def pagina_carteira() -> None:
                                     st.rerun()
 
                         with c_editar_cx:
-                            with st.popover(":material/edit:", use_container_width=True, help="Editar"):
+                            with st.popover(":material/edit:", width="stretch", help="Editar"):
                                 ed_nom_cx = st.text_input("Nome da Caixinha", value=cx["nome"], key=f"ed_nom_cx_{cx['id']}")
                                 ed_bco_cx = st.text_input("Banco", value=cx.get("banco", "Nubank"), key=f"ed_bco_cx_{cx['id']}")
                                 ed_sal_cx = st.number_input("Saldo atual (R$)", value=float(cx.get("saldo", 0.0)), key=f"ed_sal_cx_{cx['id']}")
                                 ed_pct_cx = st.number_input("% do CDI", min_value=10.0, max_value=500.0, value=float(cx.get("percentual_cdi", 150.0)), step=10.0, key=f"ed_pct_cx_{cx['id']}")
-                                if st.button("Salvar Edição", key=f"btn_e_cx_{cx['id']}", type="primary", use_container_width=True):
+                                if st.button("Salvar Edição", key=f"btn_e_cx_{cx['id']}", type="primary", width="stretch"):
                                     diff = float(ed_sal_cx) - float(cx.get("saldo", 0.0))
                                     if abs(diff) > 0.005:
                                         registrar_mov_caixinha(cx["id"], "entrada" if diff > 0 else "saida", abs(diff), hoje_br().strftime("%Y-%m-%d"), "Ajuste manual")
@@ -5373,7 +5550,7 @@ def pagina_carteira() -> None:
                         "Rendimento Líquido": f"+{fmt_moeda(calc_sim['rendimento_liquido'])}",
                         "Saldo Final Líquido": fmt_moeda(calc_sim["saldo_liquido"])
                     })
-                st.dataframe(pd.DataFrame(linhas_sim), use_container_width=True, hide_index=True)
+                st.dataframe(pd.DataFrame(linhas_sim), width="stretch", hide_index=True)
                 md(f"""
                 <div class="insight" style="font-size:.82rem;margin-top:.6rem">
                   <div>
@@ -5393,7 +5570,7 @@ def pagina_carteira() -> None:
                 tag_v = f"<span class='badge-status {'status-alta' if lucro_v>=0 else 'status-baixa'}'>{'Lucro' if lucro_v>=0 else 'Prejuízo'} · {fmt_moeda(lucro_v)}</span>"
                 with st.container(border=True):
                     cv1, cv2, cv3, cv4 = st.columns([1.5, 1.2, 1.3, 0.4], vertical_alignment="center")
-                    cv1.markdown(f"<div class='asset-tk'>{v['ticker']}</div><div class='asset-sub'>{fmt_num_limpo(v['qtd'])} un. · Venda em {datetime.strptime(v['data'], '%Y-%m-%d').strftime('%d/%m/%Y')}</div>", unsafe_allow_html=True)
+                    cv1.markdown(f"<div class='asset-tk'>{html.escape(str(v['ticker']))}</div><div class='asset-sub'>{fmt_num_limpo(v['qtd'])} un. · Venda em {datetime.strptime(v['data'], '%Y-%m-%d').strftime('%d/%m/%Y')}</div>", unsafe_allow_html=True)
                     cv2.markdown(f"<div class='cell-l'>Total recebido</div><div class='cell-big'>{fmt_moeda(v['total_recebido'])}</div>", unsafe_allow_html=True)
                     cv3.markdown(tag_v, unsafe_allow_html=True)
                     if cv4.button(":material/delete:", key=f"del_v_{v['id']}"):
@@ -5420,7 +5597,7 @@ def pagina_dividendos() -> None:
 
     col_auto, col_man = st.columns([2, 1], vertical_alignment="center")
     with col_auto:
-        if st.button("Sincronizar dividendos da minha carteira", type="primary", use_container_width=True):
+        if st.button("Sincronizar dividendos da minha carteira", type="primary", width="stretch"):
             qtd_adicionados = sincronizar_dividendos_carteira(m_p, a_p)
             if qtd_adicionados > 0:
                 st.toast(f"{qtd_adicionados} provento(s) adicionados para {MESES_PT[m_p-1]}!", icon="📈")
@@ -5429,7 +5606,7 @@ def pagina_dividendos() -> None:
             st.rerun()
 
     with col_man:
-        with st.popover(":material/add_card: Registrar o que recebi", use_container_width=True):
+        with st.popover(":material/add_card: Registrar o que recebi", width="stretch"):
             md("<div class='acc-label' style='margin-top:0'>Novo provento</div>")
             with st.form("form_novo_prov_man", clear_on_submit=True):
                 nome_fundo = st.text_input("Nome do fundo / ativo", placeholder="Ex.: MXRF11 ou Fundo Imobiliário XP")
@@ -5442,7 +5619,7 @@ def pagina_dividendos() -> None:
                 tipo_p = st.selectbox("Tipo de provento", ["Rendimento FII", "Dividendo / JCP", "Juros Renda Fixa", "Outro"])
                 status_p = st.radio("Situação", ["✅ Já caiu na conta", "⏳ Ainda vou receber"], horizontal=True)
 
-                if st.form_submit_button("Salvar provento", use_container_width=True, type="primary"):
+                if st.form_submit_button("Salvar provento", width="stretch", type="primary"):
                     nome_final = nome_fundo.strip() or ("" if tick_p == "—" else tick_p)
                     if not nome_final:
                         st.error("Informe o nome do fundo ou escolha um ativo da carteira.")
@@ -5496,14 +5673,14 @@ def pagina_dividendos() -> None:
                 c1, c2, c3, c4 = st.columns([1.5, 1.4, 1.3, 0.4], vertical_alignment="center")
                 _nome_f = r.get("nome") or r["ticker"]
                 _sub_f = f" · {html.escape(str(r['ticker']))}" if r.get("nome") and r.get("nome") != r["ticker"] else ""
-                c1.markdown(f"<div class='asset-tk'>{html.escape(str(_nome_f))}</div><div class='asset-sub'>🗓️ {datetime.strptime(r['data'], '%Y-%m-%d').strftime('%d/%m/%Y')} · {r['tipo']}{_sub_f}</div>", unsafe_allow_html=True)
+                c1.markdown(f"<div class='asset-tk'>{html.escape(str(_nome_f))}</div><div class='asset-sub'>🗓️ {datetime.strptime(r['data'], '%Y-%m-%d').strftime('%d/%m/%Y')} · {html.escape(str(r.get('tipo', '')))}{_sub_f}</div>", unsafe_allow_html=True)
                 c2.markdown(f"<span style='font-size:1.2rem;font-weight:800;color:#E8EBF4;font-variant-numeric:tabular-nums'>{fmt_moeda(r['valor'])}</span>", unsafe_allow_html=True)
 
                 with c3:
                     if r["status"] == "recebido":
                         md("<span class='badge-status status-alta'>Já caiu na conta</span>")
                     else:
-                        if st.button("Confirmar recebimento", key=f"conf_{r['id']}", use_container_width=True):
+                        if st.button("Confirmar recebimento", key=f"conf_{r['id']}", width="stretch"):
                             r["status"] = "recebido"
                             salvar_dados(db)
                             st.toast("Recebimento confirmado!", icon="💰")
@@ -5572,14 +5749,14 @@ def pagina_cartao() -> None:
 
     c_nav_ant, c_nav_atual, c_nav_prox = st.columns([1.3, 1.2, 1.3])
     with c_nav_ant:
-        st.button(f"⬅️ Mês Passado ({mes_ant_nome[:3]}/{str(ano_ant_num)[2:]})", use_container_width=True,
+        st.button(f"⬅️ Mês Passado ({mes_ant_nome[:3]}/{str(ano_ant_num)[2:]})", width="stretch",
                   on_click=_ir_para_fatura, args=(mes_ant_num, ano_ant_num), key="btn_nav_fat_ant")
     with c_nav_atual:
-        st.button(f"💳 Fatura Atual ({MESES_PT[hoje.month - 1][:3]}/{str(hoje.year)[2:]})", use_container_width=True,
+        st.button(f"💳 Fatura Atual ({MESES_PT[hoje.month - 1][:3]}/{str(hoje.year)[2:]})", width="stretch",
                   type="primary" if (mes_sel == hoje.month and ano_sel == hoje.year) else "secondary",
                   on_click=_ir_para_fatura, args=(hoje.month, hoje.year), key="btn_nav_fat_atual")
     with c_nav_prox:
-        st.button(f"➡️ Próximo Mês ({mes_prox_nome[:3]}/{str(ano_prox_num)[2:]})", use_container_width=True,
+        st.button(f"➡️ Próximo Mês ({mes_prox_nome[:3]}/{str(ano_prox_num)[2:]})", width="stretch",
                   on_click=_ir_para_fatura, args=(mes_prox_num, ano_prox_num), key="btn_nav_fat_prox")
 
     if eh_fatura_passada:
@@ -5591,12 +5768,12 @@ def pagina_cartao() -> None:
                 md(f"<div class='insight' style='background:rgba(245,158,11,.10);border-color:rgba(245,158,11,.35);margin-top:.4rem'><div>⏳ <b>Fatura de {mes_fat_nome}/{ano_sel} (Mês Passado):</b> Consta como <b>Pendente</b>.</div></div>")
         with col_acao_paga:
             if status_paga:
-                if st.button("Marcar como Pendente", key=f"btn_alt_paga_{fatura_chave_sel}", use_container_width=True):
+                if st.button("Marcar como Pendente", key=f"btn_alt_paga_{fatura_chave_sel}", width="stretch"):
                     db["faturas_pagas"] = [x for x in db.get("faturas_pagas", []) if x != fatura_chave_sel]
                     salvar_dados(db)
                     st.rerun()
             else:
-                if st.button("Marcar como Paga", key=f"btn_alt_paga_{fatura_chave_sel}", type="primary", use_container_width=True):
+                if st.button("Marcar como Paga", key=f"btn_alt_paga_{fatura_chave_sel}", type="primary", width="stretch"):
                     db.setdefault("faturas_pagas", []).append(fatura_chave_sel)
                     salvar_dados(db)
                     st.toast(f"Fatura de {mes_fat_nome}/{ano_sel} marcada como paga!", icon="✅")
@@ -5627,7 +5804,7 @@ def pagina_cartao() -> None:
             mes_cobranca_idx = f_c9.selectbox("Fatura da 1ª Parcela (Mês):", range(1, 13), index=mes_sug - 1, format_func=lambda x: MESES_PT[x-1])
             ano_cobranca = f_c10.selectbox("Ano da Fatura:", [ano_sug - 1, ano_sug, ano_sug + 1], index=1)
 
-            if st.form_submit_button("Lançar no cartão", use_container_width=True, type="primary"):
+            if st.form_submit_button("Lançar no cartão", width="stretch", type="primary"):
                 if desc_compra:
                     p_calc = float(val_parc_compra) if val_parc_compra > 0 else (float(val_total_compra) / int(parc_total_compra))
                     db.setdefault("cartao_compras", []).append({
@@ -5712,7 +5889,7 @@ def pagina_cartao() -> None:
       <div class="stat"><div class="stat-n">{len(compras_do_mes)}</div><div class="stat-l">Lançamentos nesta fatura</div></div>
     </div>
     """)
-    st.button("Ver dívida parcelada restante →", key="btn_ver_divida_parcelada", on_click=_ir_para_divida, use_container_width=True)
+    st.button("Ver dívida parcelada restante →", key="btn_ver_divida_parcelada", on_click=_ir_para_divida, width="stretch")
 
     if projecao_meses:
         chaves_futuras = sorted(k for k in projecao_meses.keys() if k >= fatura_atual_real_chave)
@@ -5784,7 +5961,7 @@ def pagina_cartao() -> None:
                 rotulo = f"{MESES_PT[mes_k - 1][:3]}/{str(ano_k)[2:]}{paga_badge}\n{fmt_moeda(max(0.0, val_fat_k))}"
                 eh_sel = (mes_k == mes_sel and ano_k == ano_sel)
                 col_btn.button(
-                    rotulo, key=f"btn_p_{k_chave}", use_container_width=True,
+                    rotulo, key=f"btn_p_{k_chave}", width="stretch",
                     type="primary" if eh_sel else "secondary",
                     on_click=_ir_para_fatura, args=(mes_k, ano_k)
                 )
@@ -5808,7 +5985,7 @@ def pagina_cartao() -> None:
                 c_cash.markdown(f"<span class='badge-status status-alta'>+{fmt_moeda(item['cashback'])}</span>" if item["cashback"] > 0 else "<span style='font-size:.78rem;color:#7A8299'>Sem cashback</span>", unsafe_allow_html=True)
 
                 with c_ed:
-                    with st.popover(":material/edit:", use_container_width=True):
+                    with st.popover(":material/edit:", width="stretch"):
                         e_tipo = st.selectbox("Tipo", ["Compra", "Reembolso / Estorno"], index=1 if eh_reemb else 0, key=f"ed_t_{item['id']}")
                         e_desc = st.text_input("Descrição", value=item["descricao"], key=f"ed_d_{item['id']}")
                         idx_cat_c = LISTA_CATEGORIAS_CARTAO.index(item["categoria"]) if item["categoria"] in LISTA_CATEGORIAS_CARTAO else 0
@@ -5927,7 +6104,7 @@ def pagina_conta_debito() -> None:
         with s2:
             dt_saldo_conta = st.date_input("Data do saldo", value=hoje, format="DD/MM/YYYY", key="saldo_conta_dt")
         with s3:
-            if st.button("Salvar saldo", type="primary", use_container_width=True, key="btn_saldo_conta"):
+            if st.button("Salvar saldo", type="primary", width="stretch", key="btn_saldo_conta"):
                 db["saldo_conta"] = {"valor": float(novo_saldo_conta), "data": dt_saldo_conta.strftime("%Y-%m-%d")}
                 salvar_dados(db)
                 st.toast("Saldo da conta atualizado.", icon="✅")
@@ -5956,7 +6133,7 @@ def pagina_conta_debito() -> None:
             meio_transacao = t6.selectbox("Forma de Pagamento / Meio:", ["💳 Conta Corrente / PIX / Débito", "💵 Dinheiro em Nota (Espécie / Físico)"], index=0)
             eh_reembolso_cartao = t7.checkbox("↩️ É reembolso a retirar da fatura do cartão?", help="Se marcado, deduzirá também o valor da fatura do cartão de crédito!")
 
-            if st.form_submit_button("Lançar movimentação", use_container_width=True, type="primary"):
+            if st.form_submit_button("Lançar movimentação", width="stretch", type="primary"):
                 if desc_transacao:
                     eh_nota_f = ("Dinheiro em Nota" in meio_transacao) or (cat_transacao == "Dinheiro em Nota")
                     novo_id_t = int(datetime.now().timestamp() * 1000)
@@ -6087,7 +6264,7 @@ def pagina_conta_debito() -> None:
                 c2.markdown(f"<span style='font-size:1.15rem;font-weight:800;color:{cor_val};font-variant-numeric:tabular-nums'>{sinal} {fmt_moeda(t['valor'])}</span>", unsafe_allow_html=True)
 
                 with c3:
-                    with st.popover(":material/edit:", use_container_width=True):
+                    with st.popover(":material/edit:", width="stretch"):
                         e_tipo = st.selectbox("Tipo", ["Entrada (+)", "Saída (-)"], index=0 if t["tipo"] == "Entrada (+)" else 1, key=f"e_tip_{t['id']}")
                         e_desc = st.text_input("Descrição", value=t["descricao"], key=f"e_d_deb_{t['id']}")
                         e_val = st.number_input("Valor (R$)", value=float(t["valor"]), key=f"e_v_deb_{t['id']}")
@@ -6142,7 +6319,7 @@ def pagina_devedores() -> None:
             prim_venc = d8.date_input("Vencimento da 1ª parcela", value=_add_meses(hoje, 1), format="DD/MM/YYYY",
                                       help="As demais parcelas vencem no mesmo dia dos meses seguintes.")
 
-            if st.form_submit_button("Cadastrar cobrança", use_container_width=True, type="primary"):
+            if st.form_submit_button("Cadastrar cobrança", width="stretch", type="primary"):
                 nome_final = nome_digitado.title() if nome_digitado else (nome_escolhido.strip().title() if nome_escolhido not in ["-- Nenhuma (digitar ao lado) --", "Nenhuma cadastrada"] else None)
                 if not nome_final:
                     st.error("Informe o nome da pessoa.")
@@ -6294,14 +6471,14 @@ def pagina_devedores() -> None:
 
                     with c_abater:
                         if info["status"] != "quitado":
-                            with st.popover("Receber", icon=":material/payments:", use_container_width=True):
+                            with st.popover("Receber", icon=":material/payments:", width="stretch"):
                                 st.markdown("**Registrar recebimento**")
                                 st.caption(f"Parcela: {fmt_moeda(info['v_parc'])} · Falta no total: {fmt_moeda(info['falta_total'])}")
                                 v_abt = st.number_input(
                                     "Valor recebido (R$)", min_value=0.01, max_value=float(max(0.01, info["falta_total"])),
                                     value=float(max(0.01, min(info["v_parc"], info["falta_total"]))), step=10.0, key=f"abt_{dev['id']}")
                                 dt_abt = st.date_input("Data do recebimento", value=hoje, format="DD/MM/YYYY", key=f"dt_abt_{dev['id']}")
-                                if st.button("Confirmar recebimento", key=f"btn_abt_{dev['id']}", type="primary", use_container_width=True):
+                                if st.button("Confirmar recebimento", key=f"btn_abt_{dev['id']}", type="primary", width="stretch"):
                                     novo_p = info["total_pago"] + float(v_abt)
                                     dev["total_pago_reais"] = round(float(novo_p), 2)
                                     dev.setdefault("pagamentos", []).append({"data": dt_abt.strftime("%Y-%m-%d"), "valor": float(v_abt)})
@@ -6314,7 +6491,7 @@ def pagina_devedores() -> None:
                     with c_acoes:
                         col_ed, col_dl = st.columns(2)
                         with col_ed:
-                            with st.popover(":material/edit:", use_container_width=True, help="Editar cobrança"):
+                            with st.popover(":material/edit:", width="stretch", help="Editar cobrança"):
                                 st.markdown("**Editar cobrança**")
                                 ed_n = st.text_input("Nome", value=dev["nome"], key=f"ed_n_{dev['id']}")
                                 ed_d = st.text_input("Descrição", value=dev["descricao"], key=f"ed_d_{dev['id']}")
@@ -6328,7 +6505,7 @@ def pagina_devedores() -> None:
                                 ed_pv = st.date_input("Vencimento da 1ª parcela", value=_pv, format="DD/MM/YYYY", key=f"ed_pv_{dev['id']}")
                                 ed_ini = st.number_input("Recebido antes do cadastro (R$)", min_value=0.0, value=float(valor_inicial), key=f"ed_ini_{dev['id']}",
                                                          help="Valor já recebido antes de começar a registrar aqui. Os recebimentos com data ficam no histórico.")
-                                if st.button("Salvar alterações", key=f"btn_e_dev_{dev['id']}", type="primary", use_container_width=True):
+                                if st.button("Salvar alterações", key=f"btn_e_dev_{dev['id']}", type="primary", width="stretch"):
                                     dev["nome"] = ed_n.strip().title()
                                     dev["descricao"] = ed_d
                                     dev["valor_total"] = float(ed_v)
@@ -6344,10 +6521,10 @@ def pagina_devedores() -> None:
                                     st.toast("Cobrança atualizada.", icon="✅")
                                     st.rerun()
                         with col_dl:
-                            with st.popover(":material/delete:", use_container_width=True, help="Excluir cobrança"):
+                            with st.popover(":material/delete:", width="stretch", help="Excluir cobrança"):
                                 st.markdown("**Excluir esta cobrança?**")
                                 st.caption("Os recebimentos registrados nela também serão removidos.")
-                                if st.button("Sim, excluir", key=f"del_dev_{dev['id']}", type="primary", use_container_width=True):
+                                if st.button("Sim, excluir", key=f"del_dev_{dev['id']}", type="primary", width="stretch"):
                                     db["devedores"] = [x for x in db["devedores"] if x["id"] != dev["id"]]
                                     salvar_dados(db)
                                     st.rerun()
@@ -6366,7 +6543,7 @@ def pagina_devedores() -> None:
                                 h1.markdown(f"<div class='cell-l'>Data</div><div class='cell-v'>{dt_pg_txt}</div>", unsafe_allow_html=True)
                                 h2.markdown(f"<div class='cell-l'>Valor</div><div class='cell-v' style='color:#34D399'>{fmt_moeda(pg['valor'])}</div>", unsafe_allow_html=True)
                                 with h3:
-                                    with st.popover(":material/edit:", use_container_width=True, help="Ajustar data / valor"):
+                                    with st.popover(":material/edit:", width="stretch", help="Ajustar data / valor"):
                                         st.markdown("**Ajustar recebimento**")
                                         try:
                                             _dpg = datetime.strptime(str(pg["data"]), "%Y-%m-%d").date()
@@ -6374,7 +6551,7 @@ def pagina_devedores() -> None:
                                             _dpg = hoje
                                         n_dt = st.date_input("Data", value=_dpg, format="DD/MM/YYYY", key=f"pg_dt_{dev['id']}_{pi}")
                                         n_vl = st.number_input("Valor (R$)", min_value=0.01, value=float(pg["valor"]), step=10.0, key=f"pg_vl_{dev['id']}_{pi}")
-                                        if st.button("Salvar", key=f"pg_sv_{dev['id']}_{pi}", type="primary", use_container_width=True):
+                                        if st.button("Salvar", key=f"pg_sv_{dev['id']}_{pi}", type="primary", width="stretch"):
                                             delta = float(n_vl) - float(pg["valor"])
                                             pg["valor"] = float(n_vl)
                                             pg["data"] = n_dt.strftime("%Y-%m-%d")
@@ -6384,7 +6561,7 @@ def pagina_devedores() -> None:
                                             st.toast("Recebimento ajustado.", icon="✅")
                                             st.rerun()
                                 with h4:
-                                    if st.button(":material/delete:", key=f"pg_del_{dev['id']}_{pi}", help="Remover este recebimento", use_container_width=True):
+                                    if st.button(":material/delete:", key=f"pg_del_{dev['id']}_{pi}", help="Remover este recebimento", width="stretch"):
                                         dev["total_pago_reais"] = round(max(0.0, float(dev.get("total_pago_reais", 0.0)) - float(pg["valor"])), 2)
                                         dev["pagamentos"] = [x for j, x in enumerate(dev["pagamentos"]) if j != pi]
                                         dev["status"] = "quitado" if dev["total_pago_reais"] >= float(dev["valor_total"]) - 0.05 else "pendente"
@@ -6420,7 +6597,7 @@ def pagina_metas() -> None:
         n_patrimonio_str = c1.text_input("Meta de Patrimônio (R$)", value=fmt_num(meta_p, 2), help="Pode digitar com vírgula ou ponto (ex: 100.000,00 ou 100000,50)")
         n_renda_str = c2.text_input("Meta de Renda Mensal Desejada (R$)", value=fmt_num(meta_r, 2), help="Pode digitar com vírgula ou ponto (ex: 1.000,00 ou 1000,00)")
 
-        if st.form_submit_button("Salvar novas metas", use_container_width=True, type="primary"):
+        if st.form_submit_button("Salvar novas metas", width="stretch", type="primary"):
             val_p_calc = parse_valor_moeda(n_patrimonio_str, meta_p)
             val_r_calc = parse_valor_moeda(n_renda_str, meta_r)
             if val_p_calc <= 0:
