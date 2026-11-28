@@ -42,6 +42,9 @@ APP_SLOGAN = "Gestão patrimonial segura, simples e inteligente"
 
 # Link de checkout para quem ainda não é cliente
 LINK_COMPRA = "https://pay.kiwify.com.br/z9ynIE5"
+# False = acesso gratuito: "Adquirir meu acesso" abre o cadastro (cria login e senha no Supabase e já entra).
+# True  = volta a vender: o botão leva para o checkout acima.
+VENDAS_ATIVAS = False
 
 # Foto de apresentação do sistema (mostrada na tela de login).
 # Salve a imagem com UM destes nomes na mesma pasta do app.py (ou dentro de /assets).
@@ -2532,6 +2535,74 @@ hr { border-color: var(--line) !important; }
 /* ---------- Celular e tablet ---------- */
 .st-key-nav_mobile { display: none !important; }
 .dv-wrap { overflow-x: auto !important; -webkit-overflow-scrolling: touch; }
+/* ---------- Grades de indicadores que se ajustam a qualquer tela ---------- */
+/* 4 indicadores: 4 colunas no notebook, 2x2 no tablet/celular (nunca 3+1) */
+.stats:has(> .stat:nth-child(4):last-child) { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+.stats:has(> .stat:nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+.stats:has(> .stat:nth-child(2):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+.stat { min-width: 0; }
+.stat-n { overflow-wrap: anywhere; }
+@media (max-width: 1100px) {
+  .stats:has(> .stat:nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+@media (max-width: 640px) {
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+  /* número ímpar de indicadores: o primeiro vira destaque ocupando a linha toda */
+  .stats > .stat:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
+  .stat { padding: .95rem 1rem !important; }
+}
+
+/* 5 cartões do topo (Visão Geral): quebram em linhas equilibradas em vez de espremer */
+[data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] .kpi) { flex-wrap: wrap !important; row-gap: 12px !important; }
+@media (max-width: 1180px) {
+  [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] .kpi) > [data-testid="stColumn"] {
+    flex: 1 1 calc(33.333% - 1rem) !important; min-width: calc(33.333% - 1rem) !important; width: auto !important;
+  }
+}
+@media (max-width: 640px) {
+  [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] .kpi) { gap: 10px !important; }
+  [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] .kpi) > [data-testid="stColumn"] {
+    flex: 1 1 calc(50% - 5px) !important; min-width: calc(50% - 5px) !important; max-width: 100% !important;
+  }
+  .kpi-ico { display: none !important; }
+  .kpi-l { font-size: .66rem !important; letter-spacing: .06em !important; }
+}
+
+/* destaque do saldo do mês no celular: Recursos e Despesas lado a lado, Sobra embaixo */
+@media (max-width: 640px) {
+  .ehc-metrics { display: grid !important; grid-template-columns: 1fr 1fr; gap: 12px 14px !important; padding: .9rem !important; }
+  .ehc-tile { min-width: 0 !important; }
+  .ehc-tile:last-child { grid-column: 1 / -1; padding-top: 10px; border-top: 1px solid var(--line); }
+  .ehc-tile-v { font-size: clamp(1rem, 4.8vw, 1.2rem) !important; white-space: nowrap; }
+  .ehc-tile-l { font-size: .62rem !important; }
+}
+
+/* ---------- Painel de devedores ---------- */
+.dvp { display: grid; grid-template-columns: 1.35fr 1fr 1fr; gap: 16px; margin-bottom: 1.6rem; }
+.dvp-main, .dvp-side {
+  position: relative; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-lg);
+  padding: 1.2rem 1.35rem; box-shadow: var(--sh-sm); min-width: 0;
+}
+.dvp-main { background: radial-gradient(420px 200px at 100% 0%, rgba(139,92,246,.18), transparent 70%), var(--paper); }
+.dvp-l { color: var(--ink-3); font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.dvp-n { font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 1.75rem; letter-spacing: -.03em; color: var(--ink); margin-top: 6px; font-variant-numeric: tabular-nums; }
+.dvp-s { color: var(--ink-3); font-size: .8rem; margin-top: 4px; }
+.dvp-bar { height: 8px; border-radius: 99px; background: rgba(148,163,184,.14); overflow: hidden; margin: 12px 0 6px; }
+.dvp-bar > div { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #10B981, #22D3EE); box-shadow: 0 0 12px rgba(34,211,238,.45); }
+.dvp-leg { display: flex; justify-content: space-between; gap: 8px; font-size: .76rem; color: var(--ink-3); }
+.dvp-leg b { color: var(--ink); font-weight: 700; }
+.dvp-side .dvp-n { font-size: 1.45rem; }
+.dvp-ico { position: absolute; top: 14px; right: 14px; width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; font-size: .95rem; }
+.dvp-alerta { border-color: rgba(244,63,94,.35); background: radial-gradient(300px 140px at 100% 0%, rgba(244,63,94,.14), transparent 70%), var(--paper); }
+.dvp-ok { border-color: rgba(16,185,129,.30); }
+@media (max-width: 900px) { .dvp { grid-template-columns: 1fr 1fr; } .dvp-main { grid-column: 1 / -1; } }
+@media (max-width: 640px) {
+  .dvp { gap: 10px; }
+  .dvp-main, .dvp-side { padding: 1rem; }
+  .dvp-n { font-size: 1.45rem; } .dvp-side .dvp-n { font-size: clamp(1rem, 5vw, 1.2rem); white-space: nowrap; }
+  .dvp-l { font-size: .64rem; } .dvp-ico { display: none; }
+}
+
 /* scripts auxiliares (molduras invisíveis) não ocupam espaço no layout */
 [class*="st-key-jsaux_"] {
   position: absolute !important; width: 0 !important; height: 0 !important; overflow: hidden !important; margin: 0 !important; padding: 0 !important;
@@ -2754,45 +2825,114 @@ def render_tela_login():
     </div>
     """)
 
-    # --- 3) LOGIN (SOMENTE CLIENTES) + BOTÃO DE COMPRA PARA QUEM NÃO É CLIENTE ---
+    # --- 3) LOGIN + CADASTRO (ou botão de compra, se VENDAS_ATIVAS) ---
+    cadastrando = (not VENDAS_ATIVAS) and st.session_state.get("_modo_cadastro", False)
     c_center = st.columns([1, 1.5, 1])[1]
     with c_center:
-        md("""
+        _sub = "Entre com sua conta ou adquira sua licença" if VENDAS_ATIVAS else "Entre com sua conta ou crie seu acesso gratuito"
+        md(f"""
         <div style="text-align:center;margin-bottom:1rem">
-          <div style="font-size:1.35rem;font-weight:800;color:#E8EBF4;letter-spacing:-.02em">Acesso exclusivo para membros autorizados</div>
-          <div style="font-size:.88rem;color:#8B93A7;margin-top:2px">Entre com sua conta ou adquira sua licença</div>
+          <div style="font-size:1.35rem;font-weight:800;color:#E8EBF4;letter-spacing:-.02em">{'Crie seu acesso' if cadastrando else 'Acesse seu painel financeiro'}</div>
+          <div style="font-size:.88rem;color:#8B93A7;margin-top:2px">{'Leva menos de um minuto' if cadastrando else _sub}</div>
         </div>
         """)
 
         with st.container(border=True):
-            st.markdown("#### Acessar minha conta")
-            with st.form("form_login"):
-                email_login = st.text_input("E-mail cadastrado", placeholder="seu.email@exemplo.com").strip().lower()
-                senha_login = st.text_input("Sua senha", type="password", placeholder="Digite sua senha")
-                btn_entrar = st.form_submit_button("Entrar no painel", width="stretch", type="primary")
+            if cadastrando:
+                _form_cadastro()
+                st.divider()
+                st.markdown("<p style='text-align:center;font-size:0.88rem;color:#8B93A7;margin-bottom:8px'>Já tem uma conta?</p>", unsafe_allow_html=True)
+                if st.button("Entrar com minha conta", width="stretch", key="btn_ir_login"):
+                    st.session_state["_modo_cadastro"] = False
+                    st.rerun()
+            else:
+                st.markdown("#### Acessar minha conta")
+                with st.form("form_login"):
+                    email_login = st.text_input("E-mail cadastrado", placeholder="seu.email@exemplo.com").strip().lower()
+                    senha_login = st.text_input("Sua senha", type="password", placeholder="Digite sua senha")
+                    btn_entrar = st.form_submit_button("Entrar no painel", width="stretch", type="primary")
 
-                if btn_entrar:
-                    if not email_login or not senha_login:
-                        st.error("Preencha o e-mail e a senha.")
-                    else:
-                        try:
-                            res = supabase.auth.sign_in_with_password({"email": email_login, "password": senha_login})
-                            if res.user and res.session:
-                                st.session_state["auth_user"] = res.user
-                                st.session_state["auth_session"] = res.session
-                                st.session_state["_saiu"] = False
-                                supabase.auth.set_session(res.session.access_token, res.session.refresh_token)
-                                st.rerun()
-                        except Exception:
-                            st.error("E-mail ou senha incorretos, ou sua licença ainda não foi ativada.")
+                    if btn_entrar:
+                        if not email_login or not senha_login:
+                            st.error("Preencha o e-mail e a senha.")
+                        else:
+                            try:
+                                res = supabase.auth.sign_in_with_password({"email": email_login, "password": senha_login})
+                                if res.user and res.session:
+                                    _entrar_com_sessao(res)
+                            except Exception as e:
+                                if "confirm" in str(e).lower():
+                                    st.error("Confirme seu e-mail pelo link que enviamos antes de entrar.")
+                                else:
+                                    st.error("E-mail ou senha incorretos.")
 
-            st.divider()
-
-            # Se alguém que não pagou receber o link, ele vê isto:
-            st.markdown("<p style='text-align:center;font-size:0.88rem;color:#8B93A7;margin-bottom:8px'>Ainda não tem sua licença de acesso?</p>", unsafe_allow_html=True)
-            st.link_button("Adquirir meu acesso", LINK_COMPRA, width="stretch", type="primary")
+                st.divider()
+                st.markdown(f"<p style='text-align:center;font-size:0.88rem;color:#8B93A7;margin-bottom:8px'>{'Ainda não tem sua licença de acesso?' if VENDAS_ATIVAS else 'Ainda não tem conta?'}</p>", unsafe_allow_html=True)
+                if VENDAS_ATIVAS:
+                    st.link_button("Adquirir meu acesso", LINK_COMPRA, width="stretch", type="primary")
+                elif st.button("Adquirir meu acesso", width="stretch", type="primary", key="btn_ir_cadastro"):
+                    st.session_state["_modo_cadastro"] = True
+                    st.rerun()
 
         st.markdown("<p style='text-align:center;font-size:0.75rem;color:#7A8299;margin-top:1.2rem'>Ambiente seguro e protegido contra acessos não autorizados.</p>", unsafe_allow_html=True)
+
+def _entrar_com_sessao(res):
+    """Guarda a sessão do Supabase e abre o painel."""
+    st.session_state["auth_user"] = res.user
+    st.session_state["auth_session"] = res.session
+    st.session_state["_saiu"] = False
+    st.session_state["_modo_cadastro"] = False
+    supabase.auth.set_session(res.session.access_token, res.session.refresh_token)
+    st.rerun()
+
+_RE_EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]{2,}$")
+
+def _form_cadastro():
+    """Cria a conta no Supabase (e-mail + senha) e entra direto no painel."""
+    with st.form("form_cadastro"):
+        nome_c = st.text_input("Seu nome", placeholder="Como quer ser chamado(a)", max_chars=60).strip()
+        email_c = st.text_input("E-mail", placeholder="seu.email@exemplo.com", max_chars=120).strip().lower()
+        senha_c = st.text_input("Crie uma senha", type="password", placeholder="8+ caracteres, letras e números", max_chars=72)
+        senha_c2 = st.text_input("Repita a senha", type="password", placeholder="Digite a senha novamente", max_chars=72)
+        enviar = st.form_submit_button("Criar meu acesso e entrar", width="stretch", type="primary")
+    if not enviar:
+        return
+    if not nome_c or not email_c or not senha_c:
+        st.error("Preencha nome, e-mail e senha.")
+    elif not _RE_EMAIL.match(email_c):
+        st.error("Digite um e-mail válido.")
+    elif len(senha_c) < 8 or not re.search(r"[A-Za-z]", senha_c) or not re.search(r"\d", senha_c):
+        st.error("A senha precisa ter pelo menos 8 caracteres, com letras e números.")
+    elif senha_c != senha_c2:
+        st.error("As senhas não coincidem.")
+    else:
+        try:
+            res = supabase.auth.sign_up({"email": email_c, "password": senha_c, "options": {"data": {"nome": nome_c}}})
+        except Exception as e:
+            msg = str(e).lower()
+            if "already" in msg or "registered" in msg or "exists" in msg:
+                st.error("Este e-mail já tem conta. Clique em “Entrar com minha conta”.")
+            elif "not allowed" in msg or "disabled" in msg:
+                st.error("O cadastro de novas contas está temporariamente fechado.")
+            elif "rate" in msg or "too many" in msg or "security purposes" in msg:
+                st.error("Muitas tentativas seguidas. Aguarde um minuto e tente de novo.")
+            elif "password" in msg:
+                st.error("Senha muito fraca. Use uma senha mais longa, misturando letras e números.")
+            else:
+                st.error("Não foi possível criar sua conta agora. Tente novamente em instantes.")
+            return
+        usuario = getattr(res, "user", None)
+        if usuario is not None and getattr(usuario, "identities", None) == []:
+            # o Supabase responde assim quando o e-mail já existe (sem revelar a conta)
+            st.error("Este e-mail já tem conta. Clique em “Entrar com minha conta”.")
+        elif getattr(res, "session", None) is not None and usuario is not None:
+            st.session_state["auth_nome"] = nome_c
+            _entrar_com_sessao(res)
+        elif usuario is not None:
+            st.success("Conta criada! Enviamos um link de confirmação para o seu e-mail. "
+                       "Confirme e depois entre com seu e-mail e senha.")
+        else:
+            st.error("Não foi possível criar sua conta agora. Tente novamente em instantes.")
 
 # --- Sessão persistente: o refresh token fica em um cookie do navegador, assim o
 # --- F5 / recarregar a página não derruba o login. (Requer Streamlit >= 1.37)
@@ -4058,8 +4198,26 @@ def despesas_por_categoria(chave):
             linhas.append(("Débito / PIX", t.get("categoria", "Outros"), float(t["valor"])))
     return pd.DataFrame(linhas, columns=["origem", "categoria", "valor"])
 
+def _brilho(fig, x, y, cor, largura=2.6, forma="linear", **kw):
+    """Linha com halo luminoso (efeito neon): duas camadas largas e translúcidas
+    por baixo da linha principal. As camadas não aparecem na legenda nem no hover."""
+    for w, a in ((largura * 5.5, .06), (largura * 2.6, .14)):
+        fig.add_scatter(x=x, y=y, mode="lines", line=dict(color=_rgba(cor, a), width=w, shape=forma),
+                        hoverinfo="skip", showlegend=False, **kw)
+
+def _degrade(cor, topo=.38, base=0.0):
+    """Preenchimento em degradê vertical (forte em cima, some embaixo)."""
+    return dict(type="vertical", colorscale=[[0, _rgba(cor, base)], [1, _rgba(cor, topo)]])
+
+def _etiqueta(fig, x, y, texto, cor, **kw):
+    """Selo com valor preso a um ponto do gráfico (ex.: último saldo)."""
+    fig.add_annotation(x=x, y=y, text=f"<b>{texto}</b>", showarrow=False, yshift=18,
+                       font=dict(size=11, color="#0B0F1C", family=FONTE_GRAFICO),
+                       bgcolor=cor, bordercolor=cor, borderpad=4, opacity=.96, **kw)
+
 def fig_fluxo_mes(entradas, caixinha, fatura, contas, debito, nome_caixinha="Caixinha"):
-    """Duas barras empilhadas e proporcionais: o que você tem disponível x para onde vai o dinheiro."""
+    """Duas barras empilhadas e proporcionais: o que você tem disponível x para onde vai o dinheiro.
+    Atrás de cada barra há um 'trilho' do tamanho do maior total, para comparar de relance."""
     comp = [
         ("Disponível", "Entradas do mês", entradas, COR_ENTRADA),
         ("Disponível", "Caixinha de fluxo", caixinha, COR_CIANO),
@@ -4069,45 +4227,58 @@ def fig_fluxo_mes(entradas, caixinha, fatura, contas, debito, nome_caixinha="Cai
     ]
     maior = max(entradas + caixinha, fatura + contas + debito, 1.0)
     fig = go.Figure()
+    fig.add_bar(y=["Disponível", "Despesas"], x=[maior, maior], orientation="h", base=0, width=0.62,
+                marker=dict(color=_rgba("#94A3B8", .07), cornerradius=10, line=dict(width=0)),
+                hoverinfo="skip", showlegend=False)
+    acum = {"Disponível": 0.0, "Despesas": 0.0}
     for linha, nome, valor, cor in comp:
         if valor <= 0:
             continue
         mostra_texto = valor / maior >= 0.16
         fig.add_bar(
-            y=[linha], x=[valor], name=f"{nome} · {fmt_moeda(valor)}", orientation="h",
-            marker=dict(color=cor, line=dict(color=COR_SUPERFICIE, width=3), cornerradius=8),
+            y=[linha], x=[valor], base=[acum[linha]], width=0.62, name=f"{nome} · {fmt_moeda(valor)}", orientation="h",
+            marker=dict(color=cor, line=dict(color=COR_SUPERFICIE, width=2), cornerradius=9),
             text=[fmt_moeda(valor, 0)] if mostra_texto else [""], textposition="inside", insidetextanchor="middle", textangle=0,
-            textfont=dict(size=12, color="#0B0F1C" if cor in (COR_CIANO, "#F59E0B") else "#FFFFFF", family=FONTE_GRAFICO),
+            textfont=dict(size=12, color="#0B0F1C" if cor in (COR_CIANO, "#F59E0B", COR_ENTRADA) else "#FFFFFF", family=FONTE_GRAFICO),
+            customdata=[valor / maior * 100],
             hovertemplate=f"<b>{nome}</b><br>R$ %{{x:,.2f}}<extra></extra>")
-    estilizar(fig, ALTURA_CARD, barmode="stack", bargap=0.38, uniformtext=dict(minsize=10, mode="hide"))
-    fig.update_layout(legend=dict(orientation="h", x=0, xanchor="left", y=-0.08, yanchor="top",
+        acum[linha] += valor
+    estilizar(fig, ALTURA_CARD, barmode="overlay", uniformtext=dict(minsize=10, mode="hide"))
+    fig.update_layout(legend=dict(orientation="h", x=0, xanchor="left", y=-0.04, yanchor="top",
                                   font=dict(size=11, color=COR_TEXTO_2), title=None, traceorder="normal"),
                       margin=dict(l=8, r=8, t=8, b=8))
-    fig.update_xaxes(showgrid=True, gridcolor=GRADE_GRAFICO, griddash="dot", tickprefix="R$ ", tickformat=",.0f", showline=False)
+    # sem números no eixo: os valores já estão nas barras e na legenda (evita sobrepor no celular)
+    fig.update_xaxes(showgrid=False, showticklabels=False, showline=False, range=[0, maior * 1.01])
     fig.update_yaxes(showgrid=False, autorange="reversed", tickfont=dict(size=13, color=COR_TEXTO))
     return fig
 
 def fig_evolucao(lista_meses):
     """Entradas x despesas de cada mês (barras lado a lado, como no extrato do banco)
-    e a linha do saldo (entradas - despesas). Linhas retas ligam os valores reais do
-    mês: curvas suavizadas inventariam valores entre os meses."""
+    e a linha luminosa do saldo (entradas - despesas). Linhas retas ligam os valores
+    reais do mês: curvas suavizadas inventariam valores entre os meses."""
     rot, ent, desp, saldo = [], [], [], []
     for a, m in lista_meses:
         r = resumo_mes(f"{a:04d}-{m:02d}")
-        rot.append(rotulo_mes(a, m)); ent.append(r["entradas"]); desp.append(r["despesas"]); saldo.append(r["entradas"] - r["despesas"])
+        # mês em cima e ano embaixo: cabe na tela do celular sem inclinar o texto
+        rot.append(f"{MESES_PT[m - 1][:3]}<br>{a}"); ent.append(r["entradas"]); desp.append(r["despesas"]); saldo.append(r["entradas"] - r["despesas"])
     fig = go.Figure()
     fig.add_bar(x=rot, y=ent, name="Entradas", offsetgroup="e",
-                marker=dict(color=COR_ENTRADA, cornerradius=6, line=dict(width=0)),
+                marker=dict(color=_rgba(COR_ENTRADA, .9), cornerradius=7, line=dict(color=COR_ENTRADA, width=1)),
                 hovertemplate="Entradas: <b>R$ %{y:,.2f}</b><extra></extra>")
     fig.add_bar(x=rot, y=desp, name="Despesas", offsetgroup="d",
-                marker=dict(color=COR_SAIDA, cornerradius=6, line=dict(width=0)),
+                marker=dict(color=_rgba(COR_SAIDA, .9), cornerradius=7, line=dict(color=COR_SAIDA, width=1)),
                 hovertemplate="Despesas: <b>R$ %{y:,.2f}</b><extra></extra>")
-    fig.add_scatter(x=rot, y=saldo, name="Saldo do mês", mode="lines+markers", line=dict(color=COR_CIANO, width=2.5, shape="linear"),
-                    marker=dict(size=9, color=[COR_ENTRADA if v >= 0 else COR_SAIDA for v in saldo],
-                                line=dict(color=COR_SUPERFICIE, width=2)),
+    _brilho(fig, rot, saldo, COR_CIANO)
+    fig.add_scatter(x=rot, y=saldo, name="Saldo do mês", mode="lines+markers", line=dict(color=COR_CIANO, width=2.6),
+                    marker=dict(size=10, color=[COR_ENTRADA if v >= 0 else COR_SAIDA for v in saldo],
+                                line=dict(color=COR_SUPERFICIE, width=2.5)),
                     hovertemplate="Saldo: <b>R$ %{y:,.2f}</b><extra></extra>")
-    estilizar(fig, ALTURA_CARD, barmode="group", bargap=0.38, bargroupgap=0.12, hovermode="x unified")
+    if rot:
+        _etiqueta(fig, rot[-1], saldo[-1], fmt_moeda(saldo[-1], 0), COR_ENTRADA if saldo[-1] >= 0 else "#FB7185")
+    estilizar(fig, ALTURA_CARD, barmode="group", bargap=0.34, bargroupgap=0.1, hovermode="x unified")
     fig.update_yaxes(tickprefix="R$ ", tickformat=",.0f", zeroline=True, zerolinecolor="rgba(148,163,184,.35)", zerolinewidth=1.2)
+    fig.update_xaxes(showspikes=True, spikemode="across", spikethickness=1, spikedash="dot", spikecolor="rgba(148,163,184,.35)")
+    fig.update_xaxes(tickangle=0)
     return fig
 
 def rotulo_curto(txt, n=20):
@@ -4118,25 +4289,37 @@ def rotulo_curto(txt, n=20):
     return t if len(t) <= n else t[: n - 1].rstrip() + "…"
 
 def fig_despesas_top(df, n=6):
-    """Maiores categorias de despesa do mês (barras com valor e % ao lado)."""
+    """Maiores categorias de despesa do mês, como barras de progresso sobre um trilho
+    (o trilho inteiro = 100% das despesas). Valor e % ao lado."""
     if df.empty:
         return None
     d = df.copy()
     d["rot"] = d["categoria"].map(rotulo_curto)
     g = d.groupby("rot")["valor"].sum().sort_values(ascending=False)
+    g = g[g > 0]
+    if g.empty:
+        return None
     top = g.head(n)
     resto = float(g.iloc[n:].sum())
     if resto > 0:
         top = pd.concat([top, pd.Series({"Demais categorias": resto})])
     total = float(g.sum()) or 1.0
     k = max(len(top) - 1, 1)
-    cores = [COR_NEUTRA if r == "Demais categorias" else _rgba(COR_SAIDA, round(1 - 0.55 * i / k, 2)) for i, r in enumerate(top.index)]
+    cores = [COR_NEUTRA if r == "Demais categorias" else _rgba(COR_SAIDA, round(1 - 0.5 * i / k, 2)) for i, r in enumerate(top.index)]
     textos = [f"<b>{fmt_moeda(v)}</b>  {v / total * 100:.0f}%" for v in top.values]
-    fig = go.Figure(go.Bar(x=top.values, y=list(top.index), orientation="h", marker=dict(color=cores, cornerradius=8),
-                           text=textos, textposition="outside", cliponaxis=False, textfont=dict(size=11, color=COR_TEXTO_2),
-                           hovertemplate="<b>%{y}</b><br>R$ %{x:,.2f}<extra></extra>"))
-    estilizar(fig, ALTURA_CARD, legenda=False, margin=dict(l=8, r=130, t=8, b=8), bargap=0.45)
-    fig.update_xaxes(showgrid=False, showticklabels=False, zeroline=False, showline=False)
+    fig = go.Figure()
+    fig.add_bar(x=[total] * len(top), y=list(top.index), orientation="h", width=0.5,
+                marker=dict(color=_rgba("#94A3B8", .08), cornerradius=8, line=dict(width=0)), hoverinfo="skip", showlegend=False)
+    fig.add_bar(x=list(top.values), y=list(top.index), orientation="h", width=0.5,
+                marker=dict(color=cores, cornerradius=8, line=dict(width=0)),
+                customdata=[v / total * 100 for v in top.values],
+                hovertemplate="<b>%{y}</b><br>R$ %{x:,.2f} · %{customdata:.1f}% das despesas<extra></extra>")
+    # rótulos no fim do trilho (não colidem com barras curtas)
+    for rotulo, txt in zip(top.index, textos):
+        fig.add_annotation(x=total, y=rotulo, text=txt, showarrow=False, xanchor="left", xshift=8,
+                           font=dict(size=11, color=COR_TEXTO_2, family=FONTE_GRAFICO))
+    estilizar(fig, ALTURA_CARD, legenda=False, margin=dict(l=8, r=128, t=8, b=8), barmode="overlay")
+    fig.update_xaxes(showgrid=False, showticklabels=False, zeroline=False, showline=False, range=[0, total])
     fig.update_yaxes(showgrid=False, autorange="reversed", tickfont=dict(size=12, color=COR_TEXTO))
     return fig
 
@@ -4147,7 +4330,7 @@ def fig_categorias(df):
     ordem = df.groupby("categoria")["valor"].sum().sort_values().index.tolist()
     fig = px.bar(df.groupby(["categoria", "origem"], as_index=False)["valor"].sum(), x="valor", y="categoria", color="origem",
                  orientation="h", color_discrete_map=CORES_ORIGEM, category_orders={"categoria": ordem})
-    fig.update_traces(marker=dict(cornerradius=6, line=dict(width=0)),
+    fig.update_traces(marker=dict(cornerradius=7, line=dict(color=COR_SUPERFICIE, width=1.5)),
                       hovertemplate="<b>%{y}</b><br>%{fullData.name}: R$ %{x:,.2f}<extra></extra>")
     estilizar(fig, max(280, 38 * len(ordem) + 100), bargap=0.35)
     fig.update_xaxes(tickprefix="R$ ", tickformat=",.0f", showgrid=True, gridcolor=GRADE_GRAFICO, griddash="dot", showline=False)
@@ -4155,12 +4338,17 @@ def fig_categorias(df):
     return fig
 
 def fig_donut(rotulos, valores, cores, centro, altura=300, legenda=False):
-    """Rosca fina com total no centro; com legenda=True a legenda fica à direita."""
-    fig = go.Figure(go.Pie(
-        labels=rotulos, values=valores, hole=0.74, sort=False, direction="clockwise",
-        textinfo="none", marker=dict(colors=cores, line=dict(color=COR_SUPERFICIE, width=4)),
+    """Rosca com fatias separadas, halo interno luminoso e total no centro;
+    com legenda=True a legenda fica à direita."""
+    fig = go.Figure()
+    # halo interno (decorativo): anel translúcido por dentro da rosca
+    fig.add_trace(go.Pie(values=[1], hole=0.64, sort=False, textinfo="none", hoverinfo="skip", showlegend=False,
+                         marker=dict(colors=[_rgba(COR_BRAND, .10)], line=dict(width=0))))
+    fig.add_trace(go.Pie(
+        labels=rotulos, values=valores, hole=0.76, sort=False, direction="clockwise",
+        textinfo="none", marker=dict(colors=cores, line=dict(color=COR_SUPERFICIE, width=5)),
         hovertemplate="<b>%{label}</b><br>R$ %{value:,.2f} · %{percent}<extra></extra>"))
-    fig.add_annotation(text=centro, showarrow=False, align="center", font=dict(size=16, color=COR_TEXTO, family=FONTE_GRAFICO))
+    fig.add_annotation(text=centro, showarrow=False, align="center", font=dict(size=17, color=COR_TEXTO, family=FONTE_GRAFICO))
     estilizar(fig, altura, legenda=legenda, margin=dict(l=8, r=8, t=8, b=8))
     if legenda:
         fig.update_layout(legend=dict(orientation="v", x=1.02, xanchor="left", y=0.5, yanchor="middle",
@@ -4176,24 +4364,29 @@ def legenda_html(rotulos, valores, cores):
     return f"<div class='leg'>{linhas}</div>"
 
 def fig_resultado_ativos(df):
+    """Lucro/prejuízo por ativo em formato 'pirulito': haste fina a partir do zero e
+    um ponto luminoso no valor — mais limpo que barras grossas e fácil de comparar."""
     d = df.copy()
     d["sigla"] = d["ticker"].astype(str).str.strip().str.upper()
     d = d.sort_values("lucro_reais")
     cores = [COR_ENTRADA if v >= 0 else COR_SAIDA for v in d["lucro_reais"]]
     pcts = [fmt_pct(p) for p in d["rentabilidade_pct"]]
-    fig = go.Figure(go.Bar(
-        x=d["lucro_reais"], y=d["sigla"], orientation="h",
-        marker=dict(color=cores, cornerradius=6),
-        text=pcts, textposition="outside", cliponaxis=False, textfont=dict(size=11, color=COR_TEXTO_2),
-        customdata=pcts,
-        hovertemplate="<b>%{y}</b><br>Resultado: R$ %{x:,.2f} (%{customdata})<extra></extra>"
-    ))
-    estilizar(fig, max(ALTURA_CARD, 40 * len(d) + 50), legenda=False, margin=dict(l=70, r=16, t=12, b=24), bargap=0.4)
-    # deixa folga dentro do gráfico para o rótulo de % não encostar nos nomes dos ativos
+    fig = go.Figure()
+    fig.add_bar(x=d["lucro_reais"], y=d["sigla"], orientation="h", width=0.14,
+                marker=dict(color=[_rgba(c, .55) for c in cores], line=dict(width=0)), hoverinfo="skip", showlegend=False)
+    fig.add_scatter(x=d["lucro_reais"], y=d["sigla"], mode="markers", hoverinfo="skip", showlegend=False,
+                    marker=dict(size=24, color=[_rgba(c, .16) for c in cores], line=dict(width=0)))
+    fig.add_scatter(x=d["lucro_reais"], y=d["sigla"], mode="markers+text", showlegend=False,
+                    marker=dict(size=12, color=cores, line=dict(color=COR_SUPERFICIE, width=2)),
+                    text=pcts, textposition=["middle right" if v >= 0 else "middle left" for v in d["lucro_reais"]],
+                    textfont=dict(size=11, color=COR_TEXTO_2), customdata=pcts, cliponaxis=False,
+                    hovertemplate="<b>%{y}</b><br>Resultado: R$ %{x:,.2f} (%{customdata})<extra></extra>")
+    estilizar(fig, max(ALTURA_CARD, 40 * len(d) + 50), legenda=False, margin=dict(l=70, r=16, t=12, b=24))
+    # folga dentro do gráfico para o rótulo de % não encostar nos nomes dos ativos
     v_min, v_max = float(min(d["lucro_reais"].min(), 0)), float(max(d["lucro_reais"].max(), 0))
-    folga = max(v_max - v_min, 1.0) * 0.28
-    fig.update_xaxes(range=[v_min - (folga if v_min < 0 else 0), v_max + folga])
-    fig.update_xaxes(showgrid=True, gridcolor=GRADE_GRAFICO, griddash="dot", zeroline=True, zerolinecolor="rgba(148,163,184,.35)",
+    folga = max(v_max - v_min, 1.0) * 0.30
+    fig.update_xaxes(range=[v_min - (folga if v_min < 0 else folga * .15), v_max + folga],
+                     showgrid=True, gridcolor=GRADE_GRAFICO, griddash="dot", zeroline=True, zerolinecolor="rgba(148,163,184,.40)",
                      zerolinewidth=1.5, tickprefix="R$ ", tickformat=",.0f", showline=False)
     fig.update_yaxes(showgrid=False, type="category", automargin=True, tickfont=dict(size=12, color=COR_TEXTO))
     return fig
@@ -4201,38 +4394,57 @@ def fig_resultado_ativos(df):
 def fig_projecao_faturas(chaves, projecao, chave_sel):
     rot = [rotulo_mes(int(k[:4]), int(k[5:7])) for k in chaves]
     val = [projecao[k] for k in chaves]
-    cores = [COR_BRAND if k == chave_sel else _rgba(COR_BRAND, .30) for k in chaves]
-    fig = go.Figure(go.Bar(x=rot, y=val, marker=dict(color=cores, cornerradius=8), text=[fmt_moeda(v, 0) for v in val],
-                           textposition="outside", cliponaxis=False, textfont=dict(size=11, color=COR_TEXTO_2),
-                           hovertemplate="<b>%{x}</b><br>Fatura: R$ %{y:,.2f}<extra></extra>"))
+    sel = [k == chave_sel for k in chaves]
+    fig = go.Figure()
+    # halo atrás da fatura selecionada
+    fig.add_bar(x=rot, y=[v if s else 0 for v, s in zip(val, sel)], width=0.86, hoverinfo="skip", showlegend=False,
+                marker=dict(color=_rgba(COR_BRAND, .18), cornerradius=10, line=dict(width=0)))
+    fig.add_bar(x=rot, y=val, width=0.62,
+                marker=dict(color=[COR_BRAND if s else _rgba(COR_BRAND, .32) for s in sel], cornerradius=8,
+                            line=dict(color=[_rgba("#C4B5FD", .9) if s else _rgba(COR_BRAND, .5) for s in sel], width=1)),
+                text=[fmt_moeda(v, 0) for v in val], textposition="outside", cliponaxis=False,
+                textfont=dict(size=11, color=COR_TEXTO_2), showlegend=False,
+                hovertemplate="<b>%{x}</b><br>Fatura: R$ %{y:,.2f}<extra></extra>")
     if val:
         media = sum(val) / len(val)
         fig.add_hline(y=media, line=dict(color=COR_CIANO, width=1.5, dash="dot"),
                       annotation_text=f"média {fmt_moeda(media, 0)}", annotation_position="top left",
                       annotation_font=dict(size=10, color=COR_CIANO))
-    estilizar(fig, ALTURA_CARD, legenda=False, margin=dict(l=8, r=8, t=30, b=8), bargap=0.35)
+    estilizar(fig, ALTURA_CARD, legenda=False, margin=dict(l=8, r=8, t=30, b=8), barmode="overlay")
     fig.update_yaxes(tickprefix="R$ ", tickformat=",.0f")
     return fig
 
 def fig_divida_restante(chaves, projecao):
-    """Quanto ainda falta pagar de parcelas, mês a mês."""
+    """Quanto ainda falta pagar de parcelas, mês a mês (área luminosa em degradê)."""
     rot = [rotulo_mes(int(k[:4]), int(k[5:7])) for k in chaves]
     rest = [sum(projecao[k] for k in chaves[i:]) for i in range(len(chaves))]
-    fig = go.Figure(go.Scatter(x=rot, y=rest, mode="lines+markers", fill="tozeroy",
-                               line=dict(color=COR_BRAND, width=2.5, shape="linear"), fillcolor=_rgba(COR_BRAND, .14),
-                               marker=dict(size=7, color=COR_SUPERFICIE, line=dict(color=COR_BRAND, width=2)),
-                               hovertemplate="<b>%{x}</b><br>Ainda a pagar: R$ %{y:,.2f}<extra></extra>"))
-    estilizar(fig, ALTURA_CARD, legenda=False)
+    fig = go.Figure()
+    fig.add_scatter(x=rot, y=rest, mode="lines", fill="tozeroy", fillgradient=_degrade(COR_BRAND, .42),
+                    line=dict(color="rgba(0,0,0,0)", width=0), hoverinfo="skip", showlegend=False)
+    _brilho(fig, rot, rest, COR_BRAND)
+    fig.add_scatter(x=rot, y=rest, mode="lines+markers", showlegend=False,
+                    line=dict(color="#A78BFA", width=2.6),
+                    marker=dict(size=8, color=COR_SUPERFICIE, line=dict(color="#A78BFA", width=2)),
+                    hovertemplate="<b>%{x}</b><br>Ainda a pagar: R$ %{y:,.2f}<extra></extra>")
+    if rot:
+        _etiqueta(fig, rot[0], rest[0], fmt_moeda(rest[0], 0), "#C4B5FD", xanchor="left")
+    estilizar(fig, ALTURA_CARD, legenda=False, hovermode="x")
     fig.update_yaxes(tickprefix="R$ ", tickformat=",.0f", rangemode="tozero")
     return fig
 
 def fig_barras_simples(rotulos, valores, cor=COR_AZUL, altura=280, min_barras=0):
-    fig = go.Figure(go.Bar(x=valores, y=rotulos, orientation="h", marker=dict(color=cor, cornerradius=7),
-                           text=[fmt_moeda(v) for v in valores], textposition="outside", cliponaxis=False,
-                           textfont=dict(size=11, color=COR_TEXTO_2),
-                           hovertemplate="<b>%{y}</b><br>R$ %{x:,.2f}<extra></extra>"))
-    estilizar(fig, altura, legenda=False, margin=dict(l=8, r=95, t=8, b=8), bargap=0.45)
-    fig.update_xaxes(showgrid=False, showticklabels=False, zeroline=False, showline=False)
+    total = max(max(valores) if len(valores) else 0.0, 1.0)
+    fig = go.Figure()
+    fig.add_bar(x=[total] * len(rotulos), y=list(rotulos), orientation="h", width=0.5, hoverinfo="skip", showlegend=False,
+                marker=dict(color=_rgba("#94A3B8", .08), cornerradius=8, line=dict(width=0)))
+    fig.add_bar(x=list(valores), y=list(rotulos), orientation="h", width=0.5, showlegend=False,
+                marker=dict(color=cor, cornerradius=8, line=dict(width=0)),
+                hovertemplate="<b>%{y}</b><br>R$ %{x:,.2f}<extra></extra>")
+    for r, v in zip(rotulos, valores):
+        fig.add_annotation(x=total, y=r, text=f"<b>{fmt_moeda(v)}</b>", showarrow=False, xanchor="left", xshift=8,
+                           font=dict(size=11, color=COR_TEXTO_2, family=FONTE_GRAFICO))
+    estilizar(fig, altura, legenda=False, margin=dict(l=8, r=105, t=8, b=8), barmode="overlay")
+    fig.update_xaxes(showgrid=False, showticklabels=False, zeroline=False, showline=False, range=[0, total])
     fig.update_yaxes(tickfont=dict(size=12, color=COR_TEXTO))
     if len(rotulos) < min_barras:  # poucas barras: mantém espessura padrão, alinhadas ao topo
         fig.update_yaxes(showgrid=False, range=[min_barras - 0.5, -0.5])
@@ -4339,7 +4551,7 @@ def pagina_visao_geral() -> None:
     with col_c1:
         with st.container(border=True):
             md(kpi(f"+{fmt_moeda(total_entradas_mes)}", "Entradas no mês", "#34D399", icone="📥"))
-            with st.popover("Ver detalhes ▾", width="stretch"):
+            with st.popover("Ver detalhes", width="stretch"):
                 st.markdown(f"**Entradas em {nome_mes_vg}/{ano_vg}**")
                 st.write(f"• Conta / Débito: **{fmt_moeda(entradas_conta_mes)}**")
                 st.write(f"• Proventos/Dividendos: **{fmt_moeda(proventos_mes)}**")
@@ -4351,7 +4563,7 @@ def pagina_visao_geral() -> None:
     with col_c2:
         with st.container(border=True):
             md(kpi(f"+{fmt_moeda(saldo_fluxo)}", f"Caixinha ({html.escape(nome_cx_fluxo)})", "#4F46E5", icone="🏦"))
-            with st.popover("Ver detalhes ▾", width="stretch"):
+            with st.popover("Ver detalhes", width="stretch"):
                 st.markdown(f"**Caixinha {html.escape(nome_cx_fluxo)}**")
                 st.write(f"• Saldo disponível: **{fmt_moeda(saldo_fluxo)}**")
                 if cx_fluxo:
@@ -4361,7 +4573,7 @@ def pagina_visao_geral() -> None:
     with col_c3:
         with st.container(border=True):
             md(kpi(f"-{fmt_moeda(fatura_cartao_mes)}", "Fatura do cartão", "#60A5FA", icone="💳"))
-            with st.popover("Ver detalhes ▾", width="stretch"):
+            with st.popover("Ver detalhes", width="stretch"):
                 st.markdown(f"**Compras na fatura de {nome_mes_vg}/{ano_vg}**")
                 faturas_mes_itens = []
                 for c in db.get("cartao_compras", []):
@@ -4387,7 +4599,7 @@ def pagina_visao_geral() -> None:
     with col_c4:
         with st.container(border=True):
             md(kpi(f"-{fmt_moeda(total_contas_fixas_mes)}", "Contas fixas", "#FB7185", icone="📅"))
-            with st.popover("Ver detalhes ▾", width="stretch"):
+            with st.popover("Ver detalhes", width="stretch"):
                 st.markdown(f"**Contas Fixas em {nome_mes_vg}/{ano_vg}**")
                 if not contas_mes:
                     st.caption("Nenhuma conta fixa cadastrada para este mês.")
@@ -4399,7 +4611,7 @@ def pagina_visao_geral() -> None:
     with col_c5:
         with st.container(border=True):
             md(kpi(f"-{fmt_moeda(saidas_debito_mes)}", "Débito & PIX", "#EA580C", icone="💸"))
-            with st.popover("Ver detalhes ▾", width="stretch"):
+            with st.popover("Ver detalhes", width="stretch"):
                 st.markdown(f"**Saídas no Débito em {nome_mes_vg}/{ano_vg}**")
                 if not trans_saidas_mes:
                     st.caption("Nenhuma saída no débito registrada.")
@@ -4505,11 +4717,36 @@ def pagina_visao_geral() -> None:
     total_atraso_devedores = sum(i["valor_atraso"] for i in _infos_dev)
     previsto_dev_mes = previsto_devedores_no_mes(chave_mes_vg)
 
+    if not devedores:
+        vazio("Nenhum devedor cadastrado. Registre em “Devedores” quem está te devendo.", "🤝")
+        return
+    _n_pessoas = len({str(d.get('nome', '')).strip().title() for d in devedores})
+    _contratado = sum(i["total_contratado"] for i in _infos_dev)
+    _recebido = sum(min(i["total_pago"], i["total_contratado"]) for i in _infos_dev)
+    _pct_rec = (_recebido / _contratado * 100) if _contratado > 0 else 0.0
+    _n_atraso = sum(1 for i in _infos_dev if i["status"] == "atrasado")
+    _cls_atraso = "dvp-alerta" if total_atraso_devedores > 0 else "dvp-ok"
+    _sub_atraso = (f"{_n_atraso} cobrança(s) com parcela vencida" if total_atraso_devedores > 0 else "Tudo em dia")
     md(f"""
-    <div class="stats">
-      <div class="stat"><div class="stat-n" style="color:#E8EBF4">{fmt_moeda(total_geral_receber)}</div><div class="stat-l">Total a receber ({len(set(d['nome'].strip().title() for d in devedores))} pessoa(s))</div></div>
-      <div class="stat"><div class="stat-n" style="color:#60A5FA">{fmt_moeda(previsto_dev_mes)}</div><div class="stat-l">Parcelas que vencem em {nome_mes_vg}</div></div>
-      <div class="stat"><div class="stat-n" style="color:#FB7185">{fmt_moeda(total_atraso_devedores)}</div><div class="stat-l">Em atraso</div></div>
+    <div class="dvp">
+      <div class="dvp-main">
+        <div class="dvp-l">Total a receber · {_n_pessoas} pessoa(s)</div>
+        <div class="dvp-n">{fmt_moeda(total_geral_receber)}</div>
+        <div class="dvp-bar"><div style="width:{max(0.0, min(100.0, _pct_rec)):.1f}%"></div></div>
+        <div class="dvp-leg"><span>Recebido <b>{fmt_moeda(_recebido)}</b></span><span><b>{_pct_rec:.0f}%</b> de {fmt_moeda(_contratado)}</span></div>
+      </div>
+      <div class="dvp-side">
+        <div class="dvp-ico" style="background:rgba(96,165,250,.14)">📅</div>
+        <div class="dvp-l">Vencem em {nome_mes_vg}</div>
+        <div class="dvp-n" style="color:#60A5FA">{fmt_moeda(previsto_dev_mes)}</div>
+        <div class="dvp-s">Parcelas previstas no mês</div>
+      </div>
+      <div class="dvp-side {_cls_atraso}">
+        <div class="dvp-ico" style="background:rgba(244,63,94,.14)">⏰</div>
+        <div class="dvp-l">Em atraso</div>
+        <div class="dvp-n" style="color:{'#FB7185' if total_atraso_devedores > 0 else '#34D399'}">{fmt_moeda(total_atraso_devedores)}</div>
+        <div class="dvp-s">{_sub_atraso}</div>
+      </div>
     </div>
     """)
 
