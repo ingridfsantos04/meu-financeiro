@@ -52,9 +52,9 @@ IMAGENS_APRESENTACAO = [
 # ==============================================================================
 st.set_page_config(
     page_title=APP_NOME,
-    page_icon="📈",
+    page_icon="💠",
     layout="wide",
-    initial_sidebar_state="auto"
+    initial_sidebar_state="collapsed"
 )
 
 # ==============================================================================
@@ -128,14 +128,14 @@ CLASSES_INVEST = ["Ações", "FIIs", "Renda Fixa", "Internacional", "Cripto", "D
 CLASSES_BOLSA_FORM = ["Ações", "FIIs", "Renda Fixa", "Internacional"]
 CLASSES_ALT = ["Cripto", "Dólar"]
 CORES_CLASSE = {
-    "Conta corrente": "#4F46E5",
-    "Ações": "#0284C7",
-    "FIIs": "#7C3AED",
-    "Renda Fixa": "#059669",
-    "Caixinhas": "#DB2777",
-    "Internacional": "#D97706",
-    "Cripto": "#EA580C",
-    "Dólar": "#0891B2"
+    "Conta corrente": "#8B5CF6",
+    "Ações": "#3B82F6",
+    "FIIs": "#EC4899",
+    "Renda Fixa": "#10B981",
+    "Caixinhas": "#22D3EE",
+    "Internacional": "#F59E0B",
+    "Cripto": "#FB923C",
+    "Dólar": "#A3E635"
 }
 
 CRIPTO_NOMES = {
@@ -164,17 +164,20 @@ LISTA_CATEGORIAS_CONTAS = [
     "Educação / Cursos", "Saúde / Plano", "Assinaturas / Streaming", "Transporte / Garagem", "Outros"
 ]
 
-# --- Visual dos gráficos (Plotly) ---
+# --- Visual dos gráficos (Plotly) — tema escuro ---
+FONTE_GRAFICO = "Inter, -apple-system, Segoe UI, sans-serif"
 LAYOUT_GRAFICO = {
     "separators": ",.",
-    "margin": dict(l=10, r=10, t=20, b=10),
+    "margin": dict(l=8, r=8, t=16, b=8),
     "paper_bgcolor": "rgba(0,0,0,0)",
     "plot_bgcolor": "rgba(0,0,0,0)",
-    "font": {"family": "Inter, -apple-system, sans-serif", "color": "#475569", "size": 12},
-    "hoverlabel": dict(bgcolor="#0F172A", font_size=12, font_family="Inter, -apple-system, sans-serif", font_color="#FFFFFF", bordercolor="rgba(255,255,255,0.1)"),
+    "font": {"family": FONTE_GRAFICO, "color": "#8B93A7", "size": 12},
+    "hoverlabel": dict(bgcolor="#151B2E", bordercolor="rgba(139,92,246,.55)", align="left",
+                       font=dict(family=FONTE_GRAFICO, size=12, color="#E8EBF4")),
+    "transition": {"duration": 350, "easing": "cubic-in-out"},
 }
-GRADE_GRAFICO = "#F1F5F9"
-CONFIG_PLOTLY = {"displayModeBar": False}
+GRADE_GRAFICO = "rgba(148,163,184,.10)"
+CONFIG_PLOTLY = {"displayModeBar": False, "responsive": True}
 
 # ==============================================================================
 # FUNÇÕES GERAIS E AUXILIARES
@@ -184,19 +187,15 @@ def md(texto):
 
 def hero(titulo, sub):
     d = agora_br()
-    data_txt = f"{DIAS_PT[d.weekday()]}, {d.day} de {MESES_PT[d.month-1].lower()} de {d.year}"
+    data_txt = f"{DIAS_PT[d.weekday()].capitalize()}, {d.day} de {MESES_PT[d.month-1].lower()} de {d.year}"
     md(f"""<div class="page-top-bar">
       <div class="ptb-info">
-        <div class="ptb-eyebrow">
-          <span class="ptb-brand-dot"></span> {APP_NOME} &nbsp;·&nbsp; GESTÃO PATRIMONIAL
-        </div>
+        <div class="ptb-crumb">Painel <span>/</span> <b>{titulo.split(' · ')[0]}</b></div>
         <h1 class="ptb-title">{titulo}</h1>
         <div class="ptb-sub">{sub}</div>
       </div>
       <div class="ptb-action">
-        <div class="ptb-date-badge">
-          <span>📅 {data_txt}</span>
-        </div>
+        <div class="ptb-date-badge"><span class="ptb-dot"></span>{data_txt}</div>
       </div>
     </div>""")
 
@@ -208,7 +207,7 @@ def vazio(msg, icone=None):
     ico = f"<div class='empty-i'>{icone}</div>" if icone else "<div class='empty-i'>📊</div>"
     md(f"<div class='empty'>{ico}<div>{msg}</div></div>")
 
-def kpi(valor, label, cor="#0F172A", tamanho="1.42rem", icone=None):
+def kpi(valor, label, cor="#E8EBF4", tamanho="1.42rem", icone=None):
     ico_html = f"<span class='kpi-ico'>{icone}</span>" if icone else ""
     return f"""<div class='kpi'>
       <div class='kpi-top'>
@@ -518,7 +517,7 @@ h1, h2, h3, h4 {
   letter-spacing: -.025em;
   font-weight: 800 !important;
 }
-::selection { background: rgba(99,102,241,.28); color: #1E1B4B; }
+::selection { background: rgba(99,102,241,.28); color: #EDE9FE; }
 
 /* Remove branding do Streamlit mantendo controle da sidebar */
 #MainMenu, footer, [data-testid="stDecoration"], .stDeployButton,
@@ -644,7 +643,7 @@ h1, h2, h3, h4 {
 }
 .mb-tag-up { color: var(--pos); background: var(--pos-bg); border: 1px solid var(--pos-border); }
 .mb-tag-down { color: var(--neg); background: var(--neg-bg); border: 1px solid var(--neg-border); }
-.mb-tag-flat { color: var(--ink-3); background: #F1F5F9; border: 1px solid #E2E8F0; }
+.mb-tag-flat { color: var(--ink-3); background: #151B2E; border: 1px solid rgba(148,163,184,.12); }
 .mr-right {
   font-size: .75rem;
   font-weight: 600;
@@ -673,7 +672,7 @@ h1, h2, h3, h4 {
   text-transform: uppercase;
   color: var(--brand);
   background: var(--brand-soft);
-  border: 1px solid #E0E7FF;
+  border: 1px solid rgba(139,92,246,.30);
   padding: 3px 12px;
   border-radius: 999px;
   margin-bottom: .5rem;
@@ -767,7 +766,7 @@ h1, h2, h3, h4 {
 .ehc-label {
   font-size: .72rem;
   font-weight: 800;
-  color: #94A3B8;
+  color: #7A8299;
   letter-spacing: .1em;
   text-transform: uppercase;
   margin-top: 4px;
@@ -794,9 +793,9 @@ h1, h2, h3, h4 {
   flex-wrap: wrap;
 }
 .ehc-tile { display: flex; flex-direction: column; gap: 3px; min-width: 135px; }
-.ehc-tile-l { font-size: .7rem; font-weight: 700; text-transform: uppercase; color: #94A3B8; letter-spacing: .06em; }
+.ehc-tile-l { font-size: .7rem; font-weight: 700; text-transform: uppercase; color: #7A8299; letter-spacing: .06em; }
 .ehc-tile-v { font-size: 1.25rem; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
-.ehc-tile-s { font-size: .72rem; color: #64748B; }
+.ehc-tile-s { font-size: .72rem; color: #8B93A7; }
 
 /* ---------- Hero Banner Executivo ---------- */
 .hero-box {
@@ -926,7 +925,7 @@ h1, h2, h3, h4 {
 .stat:hover {
   transform: translateY(-2px);
   box-shadow: var(--sh-md);
-  border-color: #CBD5E1;
+  border-color: rgba(148,163,184,.18);
 }
 .stat::before {
   content: "";
@@ -986,7 +985,7 @@ h1, h2, h3, h4 {
   text-transform: uppercase;
   letter-spacing: .08em;
   color: var(--ink-3);
-  background: #F8FAFC;
+  background: #0F1424;
   padding: .8rem 1.1rem;
   border-bottom: 1px solid var(--line);
   white-space: nowrap;
@@ -999,7 +998,7 @@ h1, h2, h3, h4 {
   font-variant-numeric: tabular-nums;
 }
 .dv-table tbody tr:last-child td { border-bottom: none; }
-.dv-table tbody tr:hover td { background: #F8FAFC; }
+.dv-table tbody tr:hover td { background: #0F1424; }
 .dv-table .num { text-align: right; white-space: nowrap; }
 .dv-nome { display: flex; align-items: center; gap: 10px; font-weight: 800; color: var(--ink); }
 .dv-total { font-weight: 800 !important; color: var(--ink) !important; }
@@ -1007,17 +1006,17 @@ h1, h2, h3, h4 {
 .kpi { padding: 4px 2px 8px; }
 .kpi-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
 .kpi-l { color: var(--ink-3); font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.kpi-ico { width: 30px; height: 30px; border-radius: 9px; background: #F1F5F9; display: flex; align-items: center; justify-content: center; font-size: 1rem; line-height: 1; flex-shrink: 0; }
+.kpi-ico { width: 30px; height: 30px; border-radius: 9px; background: #151B2E; display: flex; align-items: center; justify-content: center; font-size: 1rem; line-height: 1; flex-shrink: 0; }
 .kpi-n { font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.025em; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* Botão de popover dentro de card de KPI */
 [data-testid="stVerticalBlockBorderWrapper"]:has(.kpi) [data-testid="stPopover"] button,
 .block-container [data-testid="stVerticalBlockBorderWrapper"]:has(.kpi) [data-testid="stPopover"] > button {
-  background: #F8FAFC !important;
-  border: 1px solid #E2E8F0 !important;
+  background: #0F1424 !important;
+  border: 1px solid rgba(148,163,184,.12) !important;
   font-size: 0.78rem !important;
   font-weight: 600 !important;
-  color: #64748B !important;
+  color: #8B93A7 !important;
   border-radius: 8px !important;
   min-height: 2.1rem !important;
   padding: 0.35rem 0.65rem !important;
@@ -1081,7 +1080,7 @@ h1, h2, h3, h4 {
 }
 .tk:hover {
   box-shadow: var(--sh-md);
-  border-color: #CBD5E1;
+  border-color: rgba(148,163,184,.18);
   transform: translateY(-2px);
 }
 .tk::before {
@@ -1097,9 +1096,9 @@ h1, h2, h3, h4 {
 .tk-n { font-size: .72rem; color: var(--ink-3); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
 .tk-v { font-size: 1.3rem; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; margin-top: 3px; letter-spacing: -.02em; }
 .tk-p { font-size: .74rem; font-weight: 700; margin-top: 4px; display: inline-block; }
-.tk-up { color: var(--pos); background: #ECFDF5; padding: 2px 8px; border-radius: 999px; border: 1px solid #A7F3D0; }
-.tk-down { color: var(--neg); background: #FFF1F2; padding: 2px 8px; border-radius: 999px; border: 1px solid #FECDD3; }
-.tk-flat { color: var(--ink-3); background: #F1F5F9; padding: 2px 8px; border-radius: 999px; border: 1px solid #E2E8F0; }
+.tk-up { color: var(--pos); background: rgba(16,185,129,.12); padding: 2px 8px; border-radius: 999px; border: 1px solid rgba(16,185,129,.35); }
+.tk-down { color: var(--neg); background: rgba(244,63,94,.10); padding: 2px 8px; border-radius: 999px; border: 1px solid rgba(244,63,94,.35); }
+.tk-flat { color: var(--ink-3); background: #151B2E; padding: 2px 8px; border-radius: 999px; border: 1px solid rgba(148,163,184,.12); }
 .tk-live {
   background: linear-gradient(135deg, #0B0D17, #12142A);
   border: 1px solid rgba(255,255,255,0.09);
@@ -1113,7 +1112,7 @@ h1, h2, h3, h4 {
   box-shadow: var(--sh-sm);
 }
 .tk-live b { font-size: .78rem; color: #FFFFFF; letter-spacing: .06em; display: flex; align-items: center; }
-.tk-live span { color: #94A3B8; font-size: .72rem; margin-top: 3px; }
+.tk-live span { color: #7A8299; font-size: .72rem; margin-top: 3px; }
 .live-dot {
   display: inline-block;
   width: 8px;
@@ -1135,31 +1134,31 @@ h1, h2, h3, h4 {
   display: flex;
   align-items: center;
   gap: 12px;
-  background: #EEF2FF;
-  border: 1px solid #E0E7FF;
+  background: rgba(139,92,246,.12);
+  border: 1px solid rgba(139,92,246,.30);
   border-left: 4px solid var(--brand-2);
   border-radius: 12px;
   padding: .95rem 1.25rem;
   margin: 1rem 0;
-  color: #4F46E5;
+  color: #A78BFA;
   font-size: .88rem;
   font-weight: 500;
   line-height: 1.55;
   box-shadow: 0 1px 2px rgba(15,23,42,.03);
 }
-.insight div { color: #312E81; }
-.insight b { color: #1E1B4B; font-weight: 700; }
-.insight[style*="background:#FEF2F2"],
-.insight[style*="background: #FEF2F2"] {
-  background: #FFF1F2 !important;
-  border-color: #FECDD3 !important;
+.insight div { color: #DDD6FE; }
+.insight b { color: #EDE9FE; font-weight: 700; }
+.insight[style*="background:rgba(244,63,94,.10)"],
+.insight[style*="background: rgba(244,63,94,.10)"] {
+  background: rgba(244,63,94,.10) !important;
+  border-color: rgba(244,63,94,.35) !important;
   border-left: 4px solid #F43F5E !important;
-  color: #BE123C !important;
+  color: #FB7185 !important;
 }
-.insight[style*="background:#FEF2F2"] div,
-.insight[style*="background: #FEF2F2"] div { color: #9F1239 !important; }
-.insight[style*="background:#FEF2F2"] b,
-.insight[style*="background: #FEF2F2"] b { color: #881337 !important; }
+.insight[style*="background:rgba(244,63,94,.10)"] div,
+.insight[style*="background: rgba(244,63,94,.10)"] div { color: #FDA4AF !important; }
+.insight[style*="background:rgba(244,63,94,.10)"] b,
+.insight[style*="background: rgba(244,63,94,.10)"] b { color: #FDA4AF !important; }
 
 /* ---------- Meter Boxes (Renda Comprometida, etc.) ---------- */
 .meter-box {
@@ -1173,7 +1172,7 @@ h1, h2, h3, h4 {
 }
 .meter-box:hover {
   box-shadow: var(--sh-md);
-  border-color: #CBD5E1;
+  border-color: rgba(148,163,184,.18);
 }
 .meter-top {
   display: flex;
@@ -1206,11 +1205,11 @@ h1, h2, h3, h4 {
   color: var(--ink-3);
 }
 .meter-f b { color: var(--ink); font-weight: 700; }
-.prog-wrap { background: #E2E8F0; border-radius: 999px; height: 10px; overflow: hidden; }
-.prog-bar { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #6366F1, #4F46E5); transition: width .4s ease; }
-.seg-bar { display: flex; height: 14px; border-radius: 999px; overflow: hidden; background: #E2E8F0; margin: .4rem 0 .9rem; }
+.prog-wrap { background: #1C2338; border-radius: 999px; height: 10px; overflow: hidden; }
+.prog-bar { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #8B5CF6, #7C3AED); transition: width .4s ease; }
+.seg-bar { display: flex; height: 14px; border-radius: 999px; overflow: hidden; background: #1C2338; margin: .4rem 0 .9rem; }
 .seg-bar > div { height: 100%; transition: width .4s ease; }
-.seg-bar > div + div { border-left: 2px solid #FFFFFF; }
+.seg-bar > div + div { border-left: 2px solid #0F1424; }
 .ex-legenda { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: .82rem; color: var(--ink-3); }
 .ex-leg { display: inline-flex; align-items: center; gap: 7px; }
 .ex-leg i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
@@ -1246,7 +1245,7 @@ h1, h2, h3, h4 {
   font-size: .84rem;
   transition: background .12s ease;
 }
-.leg-row:hover { background: #F1F5F9; }
+.leg-row:hover { background: #151B2E; }
 .leg-dot { width: 10px; height: 10px; border-radius: 3px; }
 .leg-n { color: var(--ink-2); font-weight: 600; }
 .leg-v { color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -1295,7 +1294,7 @@ h1, h2, h3, h4 {
   padding: 9px 4px;
   background: linear-gradient(135deg, #0B132B, #1C2541);
   border-radius: 8px;
-  color: #94A3B8;
+  color: #7A8299;
   letter-spacing: .1em;
   text-transform: uppercase;
   box-shadow: 0 1px 2px rgba(0,0,0,.08);
@@ -1312,19 +1311,19 @@ h1, h2, h3, h4 {
   transition: all .2s ease;
 }
 .cal-cell:hover {
-  border-color: #CBD5E1;
+  border-color: rgba(148,163,184,.18);
   box-shadow: var(--sh-sm);
   transform: translateY(-1px);
 }
 .cal-cell-empty {
   background: rgba(241, 245, 249, 0.4);
-  border: 1px dashed #E2E8F0;
+  border: 1px dashed rgba(148,163,184,.12);
   min-height: 98px;
   border-radius: 12px;
 }
 .cal-day-num { font-size: .82rem; font-weight: 800; color: var(--ink-3); margin-bottom: 6px; }
 .cal-day-hoje {
-  background: #EEF2FF !important;
+  background: rgba(139,92,246,.12) !important;
   border: 2px solid var(--brand) !important;
   box-shadow: 0 0 0 3px rgba(99,102,241,0.12) !important;
 }
@@ -1342,10 +1341,10 @@ h1, h2, h3, h4 {
   transition: transform .12s ease;
 }
 .cal-tag:hover { transform: scale(1.02); }
-.tag-pago { background: #ECFDF5; color: #047857; border-left: 3px solid #10B981; }
-.tag-atraso { background: #FFF1F2; color: #BE123C; border-left: 3px solid #F43F5E; }
-.tag-hoje { background: #FFFBEB; color: #B45309; border-left: 3px solid #F59E0B; }
-.tag-avencer { background: #F0F9FF; color: #0369A1; border-left: 3px solid #0EA5E9; }
+.tag-pago { background: rgba(16,185,129,.12); color: #34D399; border-left: 3px solid #10B981; }
+.tag-atraso { background: rgba(244,63,94,.10); color: #FB7185; border-left: 3px solid #F43F5E; }
+.tag-hoje { background: rgba(245,158,11,.10); color: #FBBF24; border-left: 3px solid #F59E0B; }
+.tag-avencer { background: rgba(56,189,248,.10); color: #7DD3FC; border-left: 3px solid #0EA5E9; }
 
 /* ---------- Sidebar Executiva ---------- */
 section[data-testid="stSidebar"] {
@@ -1381,13 +1380,13 @@ section[data-testid="stSidebar"] label[data-testid="stRadioOption"] > div > div:
   display: none !important;
 }
 section[data-testid="stSidebar"] button {
-  background: linear-gradient(135deg, #6366F1, #4F46E5) !important;
+  background: linear-gradient(135deg, #8B5CF6, #7C3AED) !important;
   border-radius: 10px !important;
   border: none !important;
   box-shadow: 0 4px 14px rgba(99,102,241,.3) !important;
   font-weight: 700 !important;
 }
-section[data-testid="stSidebar"] button p { color: #1E1B4B !important; font-weight: 700 !important; }
+section[data-testid="stSidebar"] button p { color: #EDE9FE !important; font-weight: 700 !important; }
 section[data-testid="stSidebar"] input {
   background: rgba(255,255,255,.07) !important;
   color: #FFFFFF !important;
@@ -1413,7 +1412,7 @@ section[data-testid="stSidebar"] label p { color: #E2E8F0 !important; font-weigh
   width: 44px;
   height: 44px;
   border-radius: 12px;
-  background: linear-gradient(135deg, #6366F1, #4F46E5);
+  background: linear-gradient(135deg, #8B5CF6, #7C3AED);
   display: grid;
   place-items: center;
   font-weight: 900;
@@ -1459,7 +1458,7 @@ section[data-testid="stSidebar"] label p { color: #E2E8F0 !important; font-weigh
 }
 .side-user-info { display: flex; flex-direction: column; }
 .side-user-name { font-size: .86rem; font-weight: 700; color: #FFFFFF !important; line-height: 1.2; }
-.side-user-status { font-size: .7rem; color: #94A3B8 !important; display: flex; align-items: center; gap: 4px; }
+.side-user-status { font-size: .7rem; color: #7A8299 !important; display: flex; align-items: center; gap: 4px; }
 
 .brand {
   display: flex;
@@ -1473,7 +1472,7 @@ section[data-testid="stSidebar"] label p { color: #E2E8F0 !important; font-weigh
   width: 44px;
   height: 44px;
   border-radius: 12px;
-  background: linear-gradient(135deg, #6366F1, #4F46E5);
+  background: linear-gradient(135deg, #8B5CF6, #7C3AED);
   display: grid;
   place-items: center;
   font-weight: 800;
@@ -1483,10 +1482,10 @@ section[data-testid="stSidebar"] label p { color: #E2E8F0 !important; font-weigh
   flex-shrink: 0;
 }
 .brand-name { font-size: 1.1rem; font-weight: 800; color: #fff !important; line-height: 1.2; letter-spacing: -.02em; }
-.brand-sub { font-size: .74rem; color: #94A3B8 !important; }
+.brand-sub { font-size: .74rem; color: #7A8299 !important; }
 .side-label {
   font-size: .7rem;
-  color: #64748B !important;
+  color: #8B93A7 !important;
   margin: 1.5rem 0 .5rem;
   text-transform: uppercase;
   font-weight: 800;
@@ -1494,7 +1493,7 @@ section[data-testid="stSidebar"] label p { color: #E2E8F0 !important; font-weigh
 }
 .side-user {
   font-size: .78rem;
-  color: #94A3B8 !important;
+  color: #7A8299 !important;
   line-height: 1.55;
   background: rgba(255,255,255,.04);
   border: 1px solid rgba(255,255,255,.08);
@@ -1516,17 +1515,17 @@ section[data-testid="stSidebar"] label p { color: #E2E8F0 !important; font-weigh
   letter-spacing: .02em;
   vertical-align: middle;
 }
-.chip-acoes { background: #DBEAFE; color: #1D4ED8; border: 1px solid #BFDBFE; }
-.chip-fiis { background: #EDE9FE; color: #6D28D9; border: 1px solid #DDD6FE; }
-.chip-rendafixa { background: #D1FAE5; color: #047857; border: 1px solid #A7F3D0; }
-.chip-caixinhas { background: #FCE7F3; color: #BE185D; border: 1px solid #FBCFE8; }
-.chip-internacional { background: #FEF3C7; color: #B45309; border: 1px solid #FDE68A; }
-.chip-cripto { background: #FFEDD5; color: #C2410C; border: 1px solid #FED7AA; }
-.chip-dolar { background: #CFFAFE; color: #0E7490; border: 1px solid #A5F3FC; }
-.chip-cartao { background: #E0E7FF; color: #3730A3; border: 1px solid #C7D2FE; }
-.chip-pix { background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; }
-.chip-entrada { background: #DCFCE7; color: #166534; border: 1px solid #BBF7D0; }
-.chip-saida { background: #FEE2E2; color: #991B1B; border: 1px solid #FECACA; }
+.chip-acoes { background: rgba(59,130,246,.14); color: #93C5FD; border: 1px solid rgba(59,130,246,.35); }
+.chip-fiis { background: rgba(139,92,246,.14); color: #C4B5FD; border: 1px solid rgba(139,92,246,.35); }
+.chip-rendafixa { background: rgba(16,185,129,.14); color: #34D399; border: 1px solid rgba(16,185,129,.35); }
+.chip-caixinhas { background: rgba(236,72,153,.14); color: #F9A8D4; border: 1px solid rgba(236,72,153,.35); }
+.chip-internacional { background: rgba(245,158,11,.14); color: #FBBF24; border: 1px solid rgba(245,158,11,.35); }
+.chip-cripto { background: rgba(249,115,22,.14); color: #FDBA74; border: 1px solid rgba(249,115,22,.35); }
+.chip-dolar { background: rgba(34,211,238,.14); color: #67E8F9; border: 1px solid rgba(34,211,238,.35); }
+.chip-cartao { background: rgba(139,92,246,.16); color: #C4B5FD; border: 1px solid rgba(139,92,246,.35); }
+.chip-pix { background: rgba(245,158,11,.14); color: #FCD34D; border: 1px solid rgba(245,158,11,.35); }
+.chip-entrada { background: rgba(16,185,129,.14); color: #34D399; border: 1px solid rgba(16,185,129,.35); }
+.chip-saida { background: rgba(244,63,94,.14); color: #FDA4AF; border: 1px solid rgba(244,63,94,.35); }
 
 .badge-status {
   display: inline-flex;
@@ -1539,11 +1538,11 @@ section[data-testid="stSidebar"] label p { color: #E2E8F0 !important; font-weigh
   white-space: nowrap;
 }
 .badge-status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-.status-alta { background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; }
-.status-baixa { background: #FFF1F2; color: #BE123C; border: 1px solid #FECDD3; }
-.status-atraso { background: #FFF1F2; color: #991B1B; border: 1px solid #FCA5A5; }
-.status-alerta { background: #FFFBEB; color: #B45309; border: 1px solid #FDE68A; }
-.status-neutro { background: #F1F5F9; color: #475569; border: 1px solid #E2E8F0; }
+.status-alta { background: rgba(16,185,129,.12); color: #34D399; border: 1px solid rgba(16,185,129,.35); }
+.status-baixa { background: rgba(244,63,94,.10); color: #FB7185; border: 1px solid rgba(244,63,94,.35); }
+.status-atraso { background: rgba(244,63,94,.10); color: #FDA4AF; border: 1px solid rgba(244,63,94,.45); }
+.status-alerta { background: rgba(245,158,11,.10); color: #FBBF24; border: 1px solid rgba(245,158,11,.35); }
+.status-neutro { background: #151B2E; color: #A3ABBD; border: 1px solid rgba(148,163,184,.12); }
 
 /* ---------- Lista de Ativos & Pessoas ---------- */
 .asset { display: flex; align-items: center; gap: 14px; }
@@ -1604,10 +1603,10 @@ section[data-testid="stSidebar"] label p { color: #E2E8F0 !important; font-weigh
 .empty {
   text-align: center;
   padding: 3rem 1.5rem;
-  border: 1.5px dashed #CBD5E1;
+  border: 1.5px dashed rgba(148,163,184,.18);
   border-radius: var(--r-xl);
   color: var(--ink-3);
-  background: #FFFFFF;
+  background: #0F1424;
   margin: 1.2rem 0;
   font-size: .92rem;
   box-shadow: var(--sh-xs);
@@ -1624,7 +1623,7 @@ section[data-testid="stSidebar"] label p { color: #E2E8F0 !important; font-weigh
 }
 [data-testid="stVerticalBlockBorderWrapper"]:hover {
   box-shadow: 0 10px 24px -4px rgba(15,23,42,0.07) !important;
-  border-color: #CBD5E1 !important;
+  border-color: rgba(148,163,184,.18) !important;
 }
 .block-container > [data-testid="stVerticalBlockBorderWrapper"],
 section[data-testid="stSidebar"] [data-testid="stVerticalBlockBorderWrapper"] {
@@ -1637,7 +1636,7 @@ section[data-testid="stSidebar"] [data-testid="stVerticalBlockBorderWrapper"] {
 .stSelectbox div[data-baseweb="select"] > div, .stTextArea div[data-baseweb="textarea"] {
   border-radius: 12px !important;
   border-color: var(--line) !important;
-  background: #FFFFFF !important;
+  background: #0F1424 !important;
   box-shadow: var(--sh-xs) !important;
   transition: all 0.15s ease !important;
 }
@@ -1662,7 +1661,7 @@ section[data-testid="stSidebar"] [data-testid="stVerticalBlockBorderWrapper"] {
 }
 .stButton > button[kind="primary"], .stFormSubmitButton > button[kind="primary"],
 [data-testid="stBaseButton-primary"], [data-testid="stBaseButton-primaryFormSubmit"] {
-  background: linear-gradient(135deg, #4F46E5 0%, #3730A3 100%) !important;
+  background: linear-gradient(135deg, #7C3AED 0%, #5B21B6 100%) !important;
   border: none !important;
   color: #FFFFFF !important;
   font-weight: 700 !important;
@@ -1674,7 +1673,7 @@ section[data-testid="stSidebar"] [data-testid="stVerticalBlockBorderWrapper"] {
   box-shadow: 0 8px 20px rgba(79,70,229,.35) !important;
 }
 .stButton > button[kind="secondary"], [data-testid="stBaseButton-secondary"] {
-  background: #FFFFFF !important;
+  background: #0F1424 !important;
   border: 1.5px solid var(--line) !important;
   color: var(--ink) !important;
 }
@@ -1708,7 +1707,7 @@ div[data-baseweb="popover"] > div {
   border-radius: 20px !important;
   border: 1px solid var(--line) !important;
   box-shadow: 0 20px 40px -8px rgba(15,23,42,0.18), 0 0 0 1px rgba(15,23,42,0.04) !important;
-  background: #FFFFFF !important;
+  background: #0F1424 !important;
   padding: 1.35rem 1.5rem !important;
 }
 
@@ -1727,8 +1726,8 @@ div[data-testid="stTabs"] {
 .stTabs [data-baseweb="tab-list"],
 div[data-baseweb="tab-list"],
 div[role="tablist"] {
-  background: #F1F5F9 !important;
-  border: 1px solid #E2E8F0 !important;
+  background: #151B2E !important;
+  border: 1px solid rgba(148,163,184,.12) !important;
   border-radius: 9999px !important;
   padding: 6px 8px !important;
   gap: 6px !important;
@@ -1774,7 +1773,7 @@ button[data-baseweb="tab"],
   min-height: 42px !important;
   font-size: 0.9rem !important;
   font-weight: 600 !important;
-  color: #64748B !important;
+  color: #8B93A7 !important;
   white-space: nowrap !important;
   transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1) !important;
   box-shadow: none !important;
@@ -1785,7 +1784,7 @@ button[data-baseweb="tab"],
 [data-testid="stTabs"] button[role="tab"]:hover,
 [data-testid="stTabs"] button[data-baseweb="tab"]:hover,
 button[role="tab"]:hover {
-  color: #0F172A !important;
+  color: #E8EBF4 !important;
   background: rgba(255, 255, 255, 0.75) !important;
   border-radius: 9999px !important;
 }
@@ -1801,7 +1800,7 @@ button[role="tab"][aria-selected="true"],
 button[data-baseweb="tab"][aria-selected="true"],
 [data-testid="stTab"][aria-selected="true"],
 div[role="tab"][aria-selected="true"] {
-  background: linear-gradient(135deg, #4F46E5 0%, #3730A3 100%) !important;
+  background: linear-gradient(135deg, #7C3AED 0%, #5B21B6 100%) !important;
   color: #FFFFFF !important;
   font-weight: 800 !important;
   border-radius: 9999px !important;
@@ -1826,19 +1825,19 @@ button[role="tab"][aria-selected="true"] * {
   margin-bottom: 0.9rem !important;
   border: 1px solid var(--line) !important;
   box-shadow: 0 1px 3px rgba(15,23,42,0.03) !important;
-  background: #FFFFFF !important;
+  background: #0F1424 !important;
 }
 [data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-assistant"]) {
-  background: #F8FAFC !important;
+  background: #0F1424 !important;
   border-left: 4px solid var(--brand) !important;
 }
 [data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-user"]) {
-  background: #F0FDF4 !important;
+  background: rgba(16,185,129,.10) !important;
   border-left: 4px solid #10B981 !important;
 }
 [data-testid="stChatInput"] textarea {
   border-radius: 14px !important;
-  border: 1.5px solid #CBD5E1 !important;
+  border: 1.5px solid rgba(148,163,184,.18) !important;
   font-size: 0.92rem !important;
   box-shadow: 0 2px 8px rgba(15,23,42,0.04) !important;
 }
@@ -1850,12 +1849,12 @@ button[role="tab"][aria-selected="true"] * {
 /* Sugestões de Perguntas Rápidas */
 .st-key-btn_sug_1 button, .st-key-btn_sug_2 button, .st-key-btn_sug_3 button,
 .st-key-btn_sug_4 button, .st-key-btn_sug_5 button, .st-key-btn_sug_6 button {
-  background: #FFFFFF !important;
-  border: 1px solid #E2E8F0 !important;
+  background: #0F1424 !important;
+  border: 1px solid rgba(148,163,184,.12) !important;
   border-radius: 999px !important;
   font-size: 0.82rem !important;
   font-weight: 600 !important;
-  color: #334155 !important;
+  color: #B4BBCC !important;
   padding: 0.45rem 1rem !important;
   box-shadow: 0 1px 2px rgba(15,23,42,0.03) !important;
   transition: all 0.2s cubic-bezier(.16,1,.3,1) !important;
@@ -1864,7 +1863,7 @@ button[role="tab"][aria-selected="true"] * {
 .st-key-btn_sug_4 button:hover, .st-key-btn_sug_5 button:hover, .st-key-btn_sug_6 button:hover {
   border-color: var(--brand) !important;
   color: var(--brand) !important;
-  background: #EEF2FF !important;
+  background: rgba(139,92,246,.12) !important;
   transform: translateY(-1.5px) !important;
   box-shadow: 0 4px 12px rgba(79,70,229,0.18) !important;
 }
@@ -1903,7 +1902,7 @@ button[role="tab"][aria-selected="true"] * {
 .js-plotly-plot .plotly .modebar { display: none !important; }
 
 /* Gráficos dentro de cartões: sem borda duplicada */
-[data-testid="stVerticalBlockBorderWrapper"]:has([data-testid="stPlotlyChart"]) { background: #FFFFFF !important; }
+[data-testid="stVerticalBlockBorderWrapper"]:has([data-testid="stPlotlyChart"]) { background: #0F1424 !important; }
 [data-testid="stVerticalBlockBorderWrapper"] [data-testid="stPlotlyChart"] {
   border: none !important;
   box-shadow: none !important;
@@ -1991,7 +1990,7 @@ h1, h2, h3, h4, .ptb-title, .hero-title, .ehc-big-num, .kpi-n, .stat-n, .banner-
     var(--bg) !important;
 }
 .block-container { max-width: 1400px !important; padding: 1.6rem 2.4rem 4rem !important; }
-::selection { background: rgba(99, 102, 241, .25); color: #1E1B4B; }
+::selection { background: rgba(99, 102, 241, .25); color: #EDE9FE; }
 
 /* scrollbar discreta */
 * { scrollbar-width: thin; scrollbar-color: #CBD1DD transparent; }
@@ -2077,23 +2076,23 @@ section[data-testid="stSidebar"] [data-testid="stVerticalBlockBorderWrapper"] {
   background: var(--grad-brand); opacity: .9;
 }
 .kpi-l { color: var(--ink-3); letter-spacing: .09em; font-size: .7rem; }
-.kpi-ico { background: var(--brand-soft); border: 1px solid #E0E7FF; }
+.kpi-ico { background: var(--brand-soft); border: 1px solid rgba(139,92,246,.30); }
 .kpi-n { letter-spacing: -.03em; }
 
 .stat, .tk, .meter-box, .card-pro, .person, .dv-wrap {
   border-color: var(--line) !important;
   border-radius: 16px !important;
 }
-.stat:hover, .tk:hover, .meter-box:hover { border-color: #C7D2FE !important; box-shadow: var(--sh-md) !important; }
+.stat:hover, .tk:hover, .meter-box:hover { border-color: rgba(139,92,246,.35) !important; box-shadow: var(--sh-md) !important; }
 .prog-bar { background: var(--grad-brand) !important; }
 
 /* Títulos de seção */
 .sec-t::before { background: var(--grad-brand) !important; }
 
 /* Insight / callout */
-.insight { background: #F5F7FF !important; border: 1px solid #E0E7FF !important; border-left: 4px solid var(--brand) !important; border-radius: 12px !important; }
-.insight div { color: #312E81; }
-.insight b { color: #1E1B4B; }
+.insight { background: rgba(139,92,246,.08) !important; border: 1px solid rgba(139,92,246,.30) !important; border-left: 4px solid var(--brand) !important; border-radius: 12px !important; }
+.insight div { color: #DDD6FE; }
+.insight b { color: #EDE9FE; }
 
 /* ---------- Inputs ---------- */
 .stTextInput div[data-baseweb="input"], .stNumberInput div[data-baseweb="input"], .stDateInput div[data-baseweb="input"],
@@ -2135,15 +2134,15 @@ section[data-testid="stSidebar"] [data-testid="stVerticalBlockBorderWrapper"] {
   box-shadow: var(--sh-xs) !important;
 }
 [data-testid="stBaseButton-secondary"]:hover, [data-testid="stBaseButton-secondaryFormSubmit"]:hover {
-  border-color: #C7D2FE !important;
-  background: #FAFBFF !important;
+  border-color: rgba(139,92,246,.35) !important;
+  background: #0F1424 !important;
   color: var(--brand-3) !important;
 }
 button:focus-visible { outline: 2px solid var(--brand-2) !important; outline-offset: 2px; }
 
 /* ---------- Abas ---------- */
 div[role="tablist"] {
-  background: #ECEEF4 !important;
+  background: #151B2E !important;
   border: 1px solid var(--line) !important;
   padding: 4px !important;
   gap: 2px !important;
@@ -2200,7 +2199,7 @@ section[data-testid="stSidebar"] [data-testid="stExpander"] summary * { color: #
 }
 .side-logo-badge { color: #A5B4FC !important; }
 .side-user-card { background: rgba(255, 255, 255, .04) !important; border: 1px solid rgba(255, 255, 255, .07) !important; }
-.side-user-avatar { background: linear-gradient(135deg, #818CF8, #6366F1) !important; color: #FFFFFF !important; }
+.side-user-avatar { background: linear-gradient(135deg, #818CF8, #8B5CF6) !important; color: #FFFFFF !important; }
 .side-label { color: #6B7390 !important; letter-spacing: .14em !important; }
 
 /* ---------- Tabelas, expanders, formulários ---------- */
@@ -2209,7 +2208,7 @@ section[data-testid="stSidebar"] [data-testid="stExpander"] summary * { color: #
   border-color: var(--line) !important;
 }
 [data-testid="stExpander"] summary:hover { color: var(--brand-3) !important; }
-.dv-table th { background: #F7F8FB !important; color: var(--ink-3) !important; }
+.dv-table th { background: #131A2C !important; color: var(--ink-3) !important; }
 .dv-table tbody tr:hover td { background: #F8F9FF !important; }
 
 /* popover */
@@ -2227,14 +2226,269 @@ div[data-baseweb="popover"] > div { border-radius: 14px !important; box-shadow: 
   .ptb-title { font-size: 1.5rem !important; }
   .st-key-nav_mobile div[data-baseweb="select"] > div { background: var(--navy) !important; border: 1px solid #6366F1 !important; }
 }
+
+/* ==========================================================================
+   TEMA ESCURO PREMIUM — "Midnight" (camada final, sobrescreve as anteriores)
+   Marca: violeta #8B5CF6 → ciano #22D3EE · Positivo #34D399 · Negativo #FB7185
+   ========================================================================== */
+:root {
+  --bg: #070A13;
+  --paper: #0F1424;
+  --paper-2: #131A2C;
+  --paper-3: #182036;
+  --ink: #E8EBF4;
+  --ink-2: #B4BBCC;
+  --ink-3: #8B93A7;
+  --ink-4: #6B7389;
+  --line: rgba(148,163,184,.12);
+  --line-2: rgba(148,163,184,.07);
+  --line-3: rgba(148,163,184,.22);
+  --brand: #8B5CF6;
+  --brand-2: #A78BFA;
+  --brand-3: #7C3AED;
+  --brand-soft: rgba(139,92,246,.12);
+  --brand-glow: rgba(139,92,246,.35);
+  --accent: #22D3EE;
+  --grad-brand: linear-gradient(135deg, #7C3AED 0%, #8B5CF6 40%, #22D3EE 100%);
+  --navy: #070A13;
+  --navy-2: #0F1424;
+  --navy-3: #182036;
+  --pos: #34D399; --pos-bg: rgba(16,185,129,.12); --pos-border: rgba(16,185,129,.35);
+  --neg: #FB7185; --neg-bg: rgba(244,63,94,.12); --neg-border: rgba(244,63,94,.35);
+  --warn: #FBBF24; --warn-bg: rgba(245,158,11,.12); --warn-border: rgba(245,158,11,.35);
+  --sh-xs: 0 1px 0 rgba(255,255,255,.03) inset;
+  --sh-sm: 0 1px 0 rgba(255,255,255,.04) inset, 0 10px 30px -18px rgba(0,0,0,.8);
+  --sh-md: 0 1px 0 rgba(255,255,255,.05) inset, 0 18px 40px -20px rgba(0,0,0,.9);
+  --sh-lg: 0 30px 60px -24px rgba(0,0,0,.9);
+}
+
+/* ---------- Base ---------- */
+.stApp {
+  background:
+    radial-gradient(1200px 600px at 110% -10%, rgba(139,92,246,.16), transparent 60%),
+    radial-gradient(900px 520px at -10% 0%, rgba(34,211,238,.08), transparent 60%),
+    #070A13 !important;
+  color: var(--ink) !important;
+}
+.stApp, .stMarkdown, .stMarkdown p, .stMarkdown li { color: var(--ink-2); }
+h1, h2, h3, h4, h5, h6, .stMarkdown h1, .stMarkdown h2, .stMarkdown h3, .stMarkdown h4 { color: var(--ink) !important; }
+.block-container { max-width: 1440px !important; padding: .6rem 2.2rem 4rem !important; }
+::selection { background: rgba(139,92,246,.35); color: #FFFFFF; }
+* { scrollbar-color: #2A3350 transparent; }
+*::-webkit-scrollbar-thumb { background: #2A3350; }
+
+/* sem barra lateral: navegação fica no topo */
+section[data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"], [data-testid="collapsedControl"],
+[data-testid="stExpandSidebarButton"], #mf-open-sidebar { display: none !important; }
+[data-testid="stHeader"] { height: 0 !important; min-height: 0 !important; }
+
+/* ---------- Barra superior ---------- */
+.st-key-topbar {
+  position: sticky; top: 0; z-index: 990;
+  margin: 0 -2.2rem 1.4rem !important;
+  padding: .85rem 2.2rem .35rem !important;
+  background: rgba(7,10,19,.78);
+  backdrop-filter: saturate(160%) blur(18px);
+  -webkit-backdrop-filter: saturate(160%) blur(18px);
+  border-bottom: 1px solid var(--line);
+  gap: .4rem !important;
+}
+.tb-brand { display: flex; align-items: center; gap: 12px; }
+.tb-logo {
+  width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
+  background: var(--grad-brand);
+  box-shadow: 0 10px 26px -10px rgba(139,92,246,.9), inset 0 1px 0 rgba(255,255,255,.25);
+}
+.tb-logo span { color: #FFFFFF; font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 1.15rem; }
+.tb-name { font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 1.08rem; color: var(--ink); letter-spacing: -.02em; display: flex; align-items: center; gap: 8px; }
+.tb-badge { font-size: .6rem; font-weight: 800; letter-spacing: .12em; padding: 2px 7px; border-radius: 6px; color: #0B0F1C; background: linear-gradient(90deg, #A78BFA, #22D3EE); }
+.tb-sub { font-size: .75rem; color: var(--ink-3); display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+.live-dot { width: 7px; height: 7px; border-radius: 50%; background: #34D399; box-shadow: 0 0 0 3px rgba(52,211,153,.18); display: inline-block; }
+
+/* navegação (radio horizontal) */
+.st-key-menu_nav div[role="radiogroup"] { gap: 2px !important; flex-wrap: wrap; }
+.st-key-menu_nav div[role="radiogroup"] label {
+  margin: 0 !important; padding: .48rem .7rem !important; border-radius: 10px !important; flex-shrink: 0;
+  background: transparent !important; transition: background .15s ease, box-shadow .15s ease !important;
+  position: relative;
+}
+.st-key-menu_nav div[role="radiogroup"] label > div:first-child:not(:has(p)),
+.st-key-menu_nav label[data-testid="stRadioOption"] > div > div:first-child:not([data-testid]) { display: none !important; }
+.st-key-menu_nav div[role="radiogroup"] { flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; }
+.st-key-menu_nav div[role="radiogroup"]::-webkit-scrollbar { display: none; }
+.st-key-menu_nav div[role="radiogroup"] p { white-space: nowrap !important; }
+.st-key-menu_nav div[role="radiogroup"] label p { color: var(--ink-3) !important; font-weight: 600 !important; font-size: .86rem !important; }
+.st-key-menu_nav div[role="radiogroup"] label:hover { background: rgba(148,163,184,.07) !important; }
+.st-key-menu_nav div[role="radiogroup"] label:hover p { color: var(--ink) !important; }
+.st-key-menu_nav label[data-selected="true"],
+.st-key-menu_nav div[role="radiogroup"] label:has(input:checked) {
+  background: rgba(139,92,246,.14) !important;
+  box-shadow: inset 0 0 0 1px rgba(139,92,246,.40) !important;
+}
+.st-key-menu_nav label[data-selected="true"] p,
+.st-key-menu_nav div[role="radiogroup"] label:has(input:checked) p { color: #FFFFFF !important; }
+.st-key-menu_nav div[role="radiogroup"] label:has(input:checked)::after {
+  content: ""; position: absolute; left: 14px; right: 14px; bottom: -7px; height: 2px; border-radius: 2px; background: var(--grad-brand);
+}
+
+/* botão de conta (popover) */
+.st-key-topbar [data-testid="stPopover"] button {
+  background: var(--paper-2) !important; border: 1px solid var(--line) !important; border-radius: 12px !important;
+  color: var(--ink) !important; min-height: 2.5rem; box-shadow: none !important;
+}
+.st-key-topbar [data-testid="stPopover"] button:hover { border-color: rgba(139,92,246,.5) !important; }
+.acc-card { display: flex; gap: 12px; align-items: center; padding: .2rem 0 .8rem; border-bottom: 1px solid var(--line); margin-bottom: .6rem; }
+.acc-avatar { width: 42px; height: 42px; border-radius: 12px; background: var(--grad-brand); color: #FFFFFF; display: grid; place-items: center; font-weight: 800; }
+.acc-name { color: var(--ink); font-weight: 700; }
+.acc-mail { color: var(--ink-3); font-size: .78rem; }
+.acc-label { color: var(--ink-4); font-size: .68rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; margin: .9rem 0 .35rem; }
+.acc-sep { height: 1px; background: var(--line); margin: 1rem 0 .7rem; }
+
+/* ---------- Cabeçalho da página ---------- */
+.page-top-bar { padding: .4rem 0 1.1rem; margin-bottom: 1.1rem; border-bottom: none !important; }
+.page-top-bar::after { background: linear-gradient(90deg, rgba(139,92,246,.45), rgba(34,211,238,.18) 40%, transparent 80%) !important; }
+.ptb-crumb { font-size: .78rem; color: var(--ink-4); margin-bottom: .35rem; letter-spacing: .02em; }
+.ptb-crumb span { margin: 0 6px; color: var(--ink-4); }
+.ptb-crumb b { color: var(--brand-2); font-weight: 600; }
+.ptb-title { color: var(--ink) !important; font-size: 2.05rem !important; font-weight: 800 !important; letter-spacing: -.035em !important; }
+.ptb-sub { color: var(--ink-3) !important; }
+.ptb-date-badge { background: var(--paper) !important; border: 1px solid var(--line) !important; color: var(--ink-2) !important; box-shadow: none !important; gap: 8px; }
+.ptb-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+
+/* ---------- Fita de mercado ---------- */
+.market-ribbon { background: rgba(15,20,36,.72) !important; border: 1px solid var(--line) !important; box-shadow: var(--sh-sm) !important; }
+.mr-left { color: var(--brand-2) !important; }
+.mb-pill { background: var(--paper-2) !important; border: 1px solid var(--line) !important; }
+.mb-sym { color: var(--ink-3) !important; }
+.mb-val { color: var(--ink) !important; }
+.mr-right { color: var(--ink-4) !important; }
+
+/* ---------- Cartões ---------- */
+[data-testid="stVerticalBlockBorderWrapper"] {
+  background: linear-gradient(180deg, rgba(255,255,255,.025), rgba(255,255,255,0) 40%), var(--paper) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 18px !important;
+  box-shadow: var(--sh-sm) !important;
+}
+[data-testid="stVerticalBlockBorderWrapper"]:hover { border-color: var(--line-3) !important; box-shadow: var(--sh-md) !important; }
+.block-container > [data-testid="stVerticalBlockBorderWrapper"],
+.st-key-topbar [data-testid="stVerticalBlockBorderWrapper"] { background: transparent !important; border: none !important; box-shadow: none !important; }
+[data-testid="stVerticalBlockBorderWrapper"]:has(.kpi)::before { background: var(--grad-brand) !important; height: 2px !important; }
+.kpi-l { color: var(--ink-3) !important; }
+.kpi-ico { background: rgba(139,92,246,.12) !important; border: 1px solid rgba(139,92,246,.25) !important; }
+
+.stat, .tk, .meter-box, .card-pro, .person, .dv-wrap, .lg-card, .cal-cell, .empty {
+  background: var(--paper) !important; border-color: var(--line) !important; box-shadow: var(--sh-sm) !important;
+}
+.stat:hover, .tk:hover, .meter-box:hover { border-color: rgba(139,92,246,.4) !important; }
+.stat-n, .tk-v, .meter-v, .cell-v, .cell-big, .asset-tk, .dv-nome, .dv-total, .leg-v, .ex-leg b { color: var(--ink) !important; }
+.prog-wrap, .seg-bar { background: #1C2338 !important; }
+.seg-bar > div + div { border-left-color: var(--paper) !important; }
+.cal-head { color: var(--ink-3) !important; }
+.cal-cell-empty { background: transparent !important; }
+.cal-day-hoje { box-shadow: inset 0 0 0 1px rgba(139,92,246,.6) !important; background: rgba(139,92,246,.08) !important; }
+.dv-table th { background: var(--paper-2) !important; color: var(--ink-3) !important; border-color: var(--line) !important; }
+.dv-table td { border-color: var(--line) !important; color: var(--ink-2); }
+.dv-table tbody tr:hover td { background: rgba(139,92,246,.06) !important; }
+.leg-row:hover { background: rgba(148,163,184,.06) !important; }
+.chart-t { color: var(--ink) !important; }
+.chart-s, .sec-sub, .asset-sub, .cell-l { color: var(--ink-3) !important; }
+.sec-t { color: var(--ink) !important; }
+.sec-t::before { background: var(--grad-brand) !important; }
+
+/* Destaques escuros (saldo do mês, banners) */
+.exec-hero-card, .hero-box {
+  background:
+    radial-gradient(520px 260px at 100% 0%, rgba(139,92,246,.40), transparent 65%),
+    radial-gradient(420px 240px at 0% 120%, rgba(34,211,238,.20), transparent 65%),
+    linear-gradient(135deg, #140F2E 0%, #0F1424 55%, #0B1A2A 100%) !important;
+  border: 1px solid rgba(139,92,246,.28) !important;
+  box-shadow: 0 30px 60px -30px rgba(124,58,237,.55), inset 0 1px 0 rgba(255,255,255,.06) !important;
+}
+.ehc-metrics { background: rgba(7,10,19,.45) !important; border: 1px solid var(--line) !important; }
+.banner { background: var(--paper) !important; border-color: var(--line) !important; }
+.banner-d { color: var(--ink-2) !important; }
+.insight { background: rgba(139,92,246,.07) !important; border: 1px solid rgba(139,92,246,.22) !important; border-left: 3px solid var(--brand) !important; }
+.insight div { color: var(--ink-2) !important; }
+.insight b { color: var(--ink) !important; }
+
+/* ---------- Gráficos ---------- */
+[data-testid="stPlotlyChart"] { background: transparent !important; border: none !important; box-shadow: none !important; }
+.block-container > div [data-testid="stPlotlyChart"] { border-radius: 14px; }
+
+/* ---------- Inputs ---------- */
+.stTextInput div[data-baseweb="input"], .stNumberInput div[data-baseweb="input"], .stDateInput div[data-baseweb="input"],
+.stSelectbox div[data-baseweb="select"] > div, .stTextArea div[data-baseweb="textarea"], .stMultiSelect div[data-baseweb="select"] > div {
+  background: var(--paper-2) !important; border: 1px solid var(--line) !important; color: var(--ink) !important; box-shadow: none !important;
+}
+.stTextInput input, .stNumberInput input, .stDateInput input, .stTextArea textarea { color: var(--ink) !important; -webkit-text-fill-color: var(--ink) !important; }
+.stApp label p, [data-testid="stWidgetLabel"] p { color: var(--ink-2) !important; }
+
+/* ---------- Botões ---------- */
+[data-testid="stBaseButton-primary"], [data-testid="stBaseButton-primaryFormSubmit"], .stButton > button[kind="primary"] {
+  background: var(--grad-brand) !important; border: none !important; color: #FFFFFF !important;
+  box-shadow: 0 10px 24px -12px rgba(139,92,246,.9), inset 0 1px 0 rgba(255,255,255,.2) !important;
+}
+[data-testid="stBaseButton-secondary"], [data-testid="stBaseButton-secondaryFormSubmit"], .stButton > button[kind="secondary"],
+[data-testid="stPopover"] button, [data-testid="stBaseButton-tertiary"] {
+  background: var(--paper-2) !important; border: 1px solid var(--line) !important; color: var(--ink) !important; box-shadow: none !important;
+}
+[data-testid="stBaseButton-secondary"]:hover, [data-testid="stBaseButton-secondaryFormSubmit"]:hover, [data-testid="stPopover"] button:hover {
+  border-color: rgba(139,92,246,.55) !important; background: rgba(139,92,246,.10) !important; color: #FFFFFF !important;
+}
+[data-testid="stBaseButton-secondary"] *, [data-testid="stPopover"] button * { color: inherit !important; }
+
+/* ---------- Abas ---------- */
+div[role="tablist"] { background: var(--paper) !important; border: 1px solid var(--line) !important; box-shadow: none !important; }
+[data-testid="stTabs"] button[role="tab"], button[role="tab"] { color: var(--ink-3) !important; }
+[data-testid="stTabs"] button[role="tab"]:hover, button[role="tab"]:hover { background: rgba(148,163,184,.08) !important; color: var(--ink) !important; }
+[data-testid="stTabs"] button[role="tab"][aria-selected="true"], button[role="tab"][aria-selected="true"] {
+  background: var(--grad-brand) !important; color: #FFFFFF !important; box-shadow: 0 8px 20px -10px rgba(139,92,246,.9) !important;
+}
+
+/* ---------- Popover, expander, formulário, tabela, toast ---------- */
+div[data-baseweb="popover"] > div, div[data-baseweb="popover"] [data-testid="stPopoverBody"] {
+  background: var(--paper-2) !important; border: 1px solid var(--line-3) !important; border-radius: 16px !important; box-shadow: var(--sh-lg) !important;
+}
+[data-testid="stExpander"], [data-testid="stExpander"] details { background: var(--paper) !important; border-color: var(--line) !important; }
+[data-testid="stExpander"] summary, [data-testid="stExpander"] summary * { color: var(--ink) !important; }
+[data-testid="stForm"] { background: var(--paper) !important; border-color: var(--line) !important; }
+[data-testid="stDataFrame"] { border: 1px solid var(--line) !important; }
+[data-testid="stToast"] { background: var(--paper-2) !important; border: 1px solid var(--line-3) !important; color: var(--ink) !important; }
+[data-testid="stAlert"] { border-radius: 12px !important; }
+hr { border-color: var(--line) !important; }
+
+/* chips e status ficam translúcidos no escuro */
+.chip, .badge-status, .mb-tag, .tk-p { backdrop-filter: none; }
+
+/* ---------- Rodapé ---------- */
+.app-footer { color: var(--ink-4) !important; border-top: 1px solid var(--line) !important; }
+
+/* ---------- Celular ---------- */
+@media (max-width: 900px) {
+  .st-key-menu_nav { display: none !important; }
+  .st-key-nav_mobile { display: block !important; }
+}
+@media (max-width: 768px) {
+  .block-container { padding: .4rem .9rem 4rem !important; }
+  .st-key-topbar { margin: 0 -.9rem 1rem !important; padding: .7rem .9rem .5rem !important; }
+  .ptb-title { font-size: 1.5rem !important; }
+  .st-key-nav_mobile div[data-baseweb="select"] > div { background: var(--paper-2) !important; border: 1px solid rgba(139,92,246,.5) !important; }
+}
 """
 
 CSS_LOGIN = r"""
 .stApp {
-  background: radial-gradient(1000px 500px at 10% 0%, #EEF2FF 0%, rgba(230,246,244,0) 65%),
-              radial-gradient(900px 500px at 90% 100%, #E0F2FE 0%, rgba(224,242,254,0) 65%),
-              #F8FAFC !important;
+  background: radial-gradient(1000px 520px at 10% -5%, rgba(139,92,246,.28) 0%, transparent 65%),
+              radial-gradient(900px 520px at 95% 105%, rgba(34,211,238,.14) 0%, transparent 65%),
+              #070A13 !important;
 }
+.st-key-topbar, .st-key-nav_mobile { display: none !important; }
+.lg-card { background: rgba(15,20,36,.8) !important; border: 1px solid rgba(148,163,184,.12) !important; }
+.lg-badge { background: rgba(139,92,246,.14) !important; color: #C4B5FD !important; border-color: rgba(139,92,246,.35) !important; }
+.lg-h span { background: linear-gradient(120deg, #A78BFA, #22D3EE) !important; -webkit-background-clip: text !important; background-clip: text !important; color: transparent !important; }
+.lg-p, .lg-fd { color: #A3ABBD !important; }
+.lg-logo { background: linear-gradient(135deg, #7C3AED, #8B5CF6 45%, #22D3EE) !important; }
 .block-container { max-width: 1080px !important; padding-top: 2.5rem !important; }
 section[data-testid="stSidebar"], [data-testid="collapsedControl"], [data-testid="stSidebarCollapsedControl"],
 [data-testid="stExpandSidebarButton"] { display: none !important; }
@@ -2243,13 +2497,13 @@ section[data-testid="stSidebar"], [data-testid="collapsedControl"], [data-testid
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: #FFFFFF;
-  border: 1px solid #E0E7FF;
+  background: #0F1424;
+  border: 1px solid rgba(139,92,246,.30);
   border-radius: 999px;
   padding: 6px 18px;
   font-size: .78rem;
   font-weight: 800;
-  color: #4F46E5;
+  color: #A78BFA;
   letter-spacing: .08em;
   text-transform: uppercase;
   box-shadow: 0 2px 6px rgba(79,70,229,.08);
@@ -2259,18 +2513,18 @@ section[data-testid="stSidebar"], [data-testid="collapsedControl"], [data-testid
   font-weight: 900;
   letter-spacing: -.04em;
   line-height: 1.15;
-  color: #0B1220;
+  color: #E8EBF4;
   margin: 1.2rem 0 .8rem;
 }
 .lg-h span {
-  background: linear-gradient(120deg, #4F46E5, #6366F1);
+  background: linear-gradient(120deg, #7C3AED, #8B5CF6);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 .lg-p {
   font-size: 1.05rem;
-  color: #475569;
+  color: #A3ABBD;
   line-height: 1.65;
   max-width: 660px;
   margin: 0 auto;
@@ -2282,8 +2536,8 @@ section[data-testid="stSidebar"], [data-testid="collapsedControl"], [data-testid
   margin: 2rem 0 2.4rem;
 }
 .lg-card {
-  background: #FFFFFF;
-  border: 1px solid #E2E8F0;
+  background: #0F1424;
+  border: 1px solid rgba(148,163,184,.12);
   border-radius: 16px;
   padding: 1.25rem 1.35rem;
   box-shadow: 0 2px 8px rgba(11,18,32,.04);
@@ -2292,26 +2546,26 @@ section[data-testid="stSidebar"], [data-testid="collapsedControl"], [data-testid
 .lg-card:hover {
   transform: translateY(-2px);
   box-shadow: 0 12px 24px -6px rgba(15,23,42,.08);
-  border-color: #CBD5E1;
+  border-color: rgba(148,163,184,.18);
 }
 .lg-ic {
   width: 42px;
   height: 42px;
   border-radius: 12px;
-  background: #EEF2FF;
-  border: 1px solid #E0E7FF;
+  background: rgba(139,92,246,.12);
+  border: 1px solid rgba(139,92,246,.30);
   display: grid;
   place-items: center;
   font-size: 1.2rem;
   margin-bottom: .8rem;
 }
-.lg-ft { font-weight: 800; color: #0B1220; font-size: .98rem; }
-.lg-fd { color: #64748B; font-size: .85rem; margin-top: 4px; line-height: 1.5; }
+.lg-ft { font-weight: 800; color: #E8EBF4; font-size: .98rem; }
+.lg-fd { color: #8B93A7; font-size: .85rem; margin-top: 4px; line-height: 1.5; }
 .lg-logo {
   width: 56px;
   height: 56px;
   border-radius: 16px;
-  background: linear-gradient(135deg, #6366F1, #4F46E5);
+  background: linear-gradient(135deg, #8B5CF6, #7C3AED);
   display: grid;
   place-items: center;
   font-size: 1.25rem;
@@ -2362,7 +2616,7 @@ def render_tela_login():
         md(f"""
         <div class="lg-top">
           <div class="lg-logo">INV</div>
-          <div style="font-size:1.6rem;font-weight:900;color:#0B1220;letter-spacing:-.03em">{APP_NOME}</div>
+          <div style="font-size:1.6rem;font-weight:900;color:#E8EBF4;letter-spacing:-.03em">{APP_NOME}</div>
         </div>
         """)
 
@@ -2386,8 +2640,8 @@ def render_tela_login():
     with c_center:
         md("""
         <div style="text-align:center;margin-bottom:1rem">
-          <div style="font-size:1.35rem;font-weight:800;color:#0B1220;letter-spacing:-.02em">Acesso exclusivo para membros autorizados</div>
-          <div style="font-size:.88rem;color:#64748B;margin-top:2px">Entre com sua conta ou adquira sua licença</div>
+          <div style="font-size:1.35rem;font-weight:800;color:#E8EBF4;letter-spacing:-.02em">Acesso exclusivo para membros autorizados</div>
+          <div style="font-size:.88rem;color:#8B93A7;margin-top:2px">Entre com sua conta ou adquira sua licença</div>
         </div>
         """)
 
@@ -2416,10 +2670,10 @@ def render_tela_login():
             st.divider()
 
             # Se alguém que não pagou receber o link, ele vê isto:
-            st.markdown("<p style='text-align:center;font-size:0.88rem;color:#64748B;margin-bottom:8px'>Ainda não tem sua licença de acesso?</p>", unsafe_allow_html=True)
+            st.markdown("<p style='text-align:center;font-size:0.88rem;color:#8B93A7;margin-bottom:8px'>Ainda não tem sua licença de acesso?</p>", unsafe_allow_html=True)
             st.link_button("Adquirir meu acesso", LINK_COMPRA, use_container_width=True, type="primary")
 
-        st.markdown("<p style='text-align:center;font-size:0.75rem;color:#94A3B8;margin-top:1.2rem'>Ambiente seguro e protegido contra acessos não autorizados.</p>", unsafe_allow_html=True)
+        st.markdown("<p style='text-align:center;font-size:0.75rem;color:#7A8299;margin-top:1.2rem'>Ambiente seguro e protegido contra acessos não autorizados.</p>", unsafe_allow_html=True)
 
 # --- Sessão persistente: o refresh token fica em um cookie do navegador, assim o
 # --- F5 / recarregar a página não derruba o login. (Requer Streamlit >= 1.37)
@@ -2647,68 +2901,6 @@ if hasattr(st, "fragment"):
 
 iniciais = "".join([part[0] for part in NOME_USUARIO_LOGADO.split()[:2]]).upper() or "UF"
 
-# ==============================================================================
-# BOTÃO FLUTUANTE DE REABRIR A BARRA LATERAL (reforço contra a "setinha" sumir)
-# Se a sidebar estiver recolhida e o botão nativo do Streamlit não estiver
-# visível, cria um botão "☰" fixo no canto da tela que reabre o menu.
-# ==============================================================================
-components.html("""
-<script>
-(function () {
-  var doc;
-  try { doc = window.parent.document; } catch (e) { return; }
-  if (!doc) return;
-  if (window.parent.__mfSidebarFix) return;
-  window.parent.__mfSidebarFix = true;
-
-  function nativeBtn() {
-    return doc.querySelector('[data-testid="stExpandSidebarButton"]')
-        || doc.querySelector('[data-testid="stSidebarCollapsedControl"] button')
-        || doc.querySelector('[data-testid="collapsedControl"] button');
-  }
-  function visivel(el) {
-    if (!el) return false;
-    var r = el.getBoundingClientRect();
-    var cs = window.parent.getComputedStyle(el);
-    return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' && cs.opacity !== '0';
-  }
-  function sidebarRecolhida() {
-    var sb = doc.querySelector('section[data-testid="stSidebar"]');
-    if (!sb) return true;
-    var exp = sb.getAttribute('aria-expanded');
-    if (exp === 'false') return true;
-    var r = sb.getBoundingClientRect();
-    return r.width < 40;
-  }
-  function criar() {
-    var b = doc.getElementById('mf-open-sidebar');
-    if (b) return b;
-    b = doc.createElement('button');
-    b.id = 'mf-open-sidebar';
-    b.type = 'button';
-    b.title = 'Abrir menu';
-    b.innerHTML = '&#9776;';
-    b.style.cssText = 'position:fixed;top:12px;left:12px;z-index:2147483000;width:42px;height:42px;' +
-      'border-radius:12px;border:1.5px solid #6366F1;background:#0B0D17;color:#fff;font-size:20px;' +
-      'cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.28);display:none;align-items:center;justify-content:center;';
-    b.addEventListener('click', function () {
-      var n = nativeBtn();
-      if (n) { n.click(); }
-    });
-    doc.body.appendChild(b);
-    return b;
-  }
-  function ciclo() {
-    var b = criar();
-    var n = nativeBtn();
-    var precisa = sidebarRecolhida() && !visivel(n);
-    b.style.display = (precisa && n) ? 'flex' : 'none';
-  }
-  ciclo();
-  setInterval(ciclo, 1500);
-})();
-</script>
-""", height=0)
 
 # ==============================================================================
 # FUNÇÕES DE CÁLCULO FINANCEIRO
@@ -3123,52 +3315,110 @@ def _sincronizar_menu(origem):
         st.session_state["menu_nav"] = v
         st.session_state["menu_nav_m"] = v
 
-with st.sidebar:
-    md(f"""
-    <div class="side-brand-box">
-      <div class="side-logo-wrap">
-        <div class="side-logo-icon">INV</div>
-        <div>
-          <div class="side-logo-title">INVESTIMENTOS</div>
-          <div class="side-logo-badge">PATRIMONIAL PRO</div>
-        </div>
-      </div>
-      <div class="side-user-card">
-        <div class="side-user-avatar">{html.escape(iniciais)}</div>
-        <div class="side-user-info">
-          <div class="side-user-name">{html.escape(NOME_USUARIO_LOGADO)}</div>
-          <div class="side-user-status"><span class="live-dot"></span>Base Online Ativa</div>
-        </div>
-      </div>
-    </div>
-    <div class="side-label" style="margin-top:0">Navegação Principal</div>
-    """)
+_SLUGS = {m: "".join(ch for ch in unicodedata.normalize("NFKD", m.lower()) if not unicodedata.combining(ch)).replace(" & ", "-").replace(" ", "-") for m in MENU_ITENS}
+try:
+    _p_atual = st.query_params.get("p")
+except Exception:
+    _p_atual = None
+_idx_menu = next((i for i, m in enumerate(MENU_ITENS) if _SLUGS[m] == _p_atual), 0)
 
-    _SLUGS = {m: "".join(ch for ch in unicodedata.normalize("NFKD", m.lower()) if not unicodedata.combining(ch)).replace(" & ", "-").replace(" ", "-") for m in MENU_ITENS}
-    try:
-        _p_atual = st.query_params.get("p")
-    except Exception:
-        _p_atual = None
-    _idx_menu = next((i for i, m in enumerate(MENU_ITENS) if _SLUGS[m] == _p_atual), 0)
+ICONES_MENU = {
+    "Visão Geral": ":material/space_dashboard: Visão Geral",
+    "Resumo": ":material/insights: Resumo",
+    "Contas Fixas": ":material/event_repeat: Contas",
+    "Minha Carteira": ":material/account_balance_wallet: Carteira",
+    "Dividendos": ":material/payments: Dividendos",
+    "Cartão de Crédito": ":material/credit_card: Cartão",
+    "Dívida Parcelada": ":material/receipt_long: Dívidas",
+    "Movimentações": ":material/swap_horiz: Movimentações",
+    "Devedores": ":material/handshake: Devedores",
+    "Metas": ":material/flag: Metas",
+}
 
-    ICONES_MENU = {
-        "Visão Geral": "📊  Visão Geral",
-        "Resumo": "🧭  Resumo Executivo",
-        "Contas Fixas": "📅  Contas Fixas",
-        "Minha Carteira": "💼  Minha Carteira",
-        "Dividendos": "💰  Agenda de Dividendos",
-        "Cartão de Crédito": "💳  Cartão de Crédito",
-        "Dívida Parcelada": "🧾  Dívida Parcelada",
-        "Movimentações": "🏦  Movimentações",
-        "Devedores": "🤝  Devedores",
-        "Metas": "🎯  Metas Financeiras"
-    }
+# ------------------------------------------------------------------------------
+# BARRA SUPERIOR: marca + conta (configurações) + navegação
+# ------------------------------------------------------------------------------
+with st.container(key="topbar"):
+    c_marca, c_conta = st.columns([5, 1.25], vertical_alignment="center")
+    with c_marca:
+        _status_base = "Base local" if MODO_LOCAL else "Nuvem sincronizada"
+        md(f"""
+        <div class="tb-brand">
+          <div class="tb-logo"><span>{html.escape(APP_NOME[:1].upper())}</span></div>
+          <div class="tb-txt">
+            <div class="tb-name">{html.escape(APP_NOME)}<span class="tb-badge">PRO</span></div>
+            <div class="tb-sub"><span class="live-dot"></span>{_status_base} · Gestão patrimonial</div>
+          </div>
+        </div>
+        """)
+    with c_conta:
+        _primeiro_nome = (NOME_USUARIO_LOGADO.split() or ["Conta"])[0]
+        with st.popover(f":material/account_circle: {_primeiro_nome}", use_container_width=True):
+            md(f"""
+            <div class="acc-card">
+              <div class="acc-avatar">{html.escape(iniciais)}</div>
+              <div>
+                <div class="acc-name">{html.escape(NOME_USUARIO_LOGADO)}</div>
+                <div class="acc-mail">{html.escape(EMAIL_USUARIO_LOGADO or '')}</div>
+              </div>
+            </div>
+            """)
+            md("<div class='acc-label'>Mercado</div>")
+            auto_tempo_real = st.toggle("Cotações em tempo real", value=True, key="tg_tempo_real",
+                                        help="Atualiza dólar, Bitcoin, ações e FIIs automaticamente.")
+            if st.button(":material/refresh: Atualizar cotações agora", type="primary", use_container_width=True):
+                CACHE.clear()
+                n_mudou = atualizar_precos(db)
+                st.toast(f"{n_mudou} cotações atualizadas!" if n_mudou else "Cotações já estavam em dia.", icon="📈")
+                st.rerun()
+
+            md("<div class='acc-label'>Token brapi.dev (opcional)</div>")
+            tk_in = st.text_input("Token brapi", value=db.get("config", {}).get("brapi_token", ""), type="password",
+                                  label_visibility="collapsed", placeholder="Cole aqui seu token")
+            if tk_in.strip() != db.get("config", {}).get("brapi_token", ""):
+                db.setdefault("config", {})["brapi_token"] = tk_in.strip()
+                salvar_dados(db)
+                st.rerun()
+
+            if not MODO_LOCAL:
+                md("<div class='acc-label'>Alterar minha senha</div>")
+                with st.form("form_alt_senha", clear_on_submit=True, border=False):
+                    nova_senha = st.text_input("Nova senha (mínimo 6 caracteres)", type="password", placeholder="Digite a nova senha")
+                    conf_senha = st.text_input("Confirme a nova senha", type="password", placeholder="Repita a nova senha")
+                    if st.form_submit_button("Atualizar senha", use_container_width=True):
+                        if len(nova_senha) < 6:
+                            st.error("A senha precisa ter pelo menos 6 caracteres.")
+                        elif nova_senha != conf_senha:
+                            st.error("As senhas não coincidem.")
+                        else:
+                            try:
+                                sess = st.session_state.get("auth_session")
+                                if sess:
+                                    supabase.auth.set_session(sess.access_token, sess.refresh_token)
+                                supabase.auth.update_user({"password": nova_senha})
+                                st.success("Senha alterada com sucesso! Use ela nos próximos logins.")
+                            except Exception:
+                                st.error("Erro ao alterar senha. Tente novamente ou saia e entre de novo na conta.")
+
+            md("<div class='acc-sep'></div>")
+            if st.button(":material/logout: Sair da conta", use_container_width=True):
+                try:
+                    supabase.auth.sign_out()
+                except Exception:
+                    pass
+                st.session_state["auth_user"] = None
+                st.session_state["auth_session"] = None
+                st.session_state["db_invest"] = None
+                st.session_state["_saiu"] = True
+                st.session_state["_apagar_cookie"] = True
+                st.rerun()
 
     menu = st.radio(
         "Navegação",
         MENU_ITENS,
         index=_idx_menu,
         key="menu_nav",
+        horizontal=True,
         on_change=_sincronizar_menu,
         args=("menu_nav",),
         format_func=lambda x: ICONES_MENU.get(x, x),
@@ -3179,66 +3429,6 @@ with st.sidebar:
             st.query_params["p"] = _SLUGS[menu]
     except Exception:
         pass
-
-    md("<div class='side-label'>Mercado</div>")
-    auto_tempo_real = st.toggle("Tempo real (atualiza a cada 30s)", value=True, help="Atualiza dólar, Bitcoin, ações e FIIs automaticamente.")
-
-    if st.button("Atualizar cotações agora", type="primary", use_container_width=True):
-        CACHE.clear()
-        n_mudou = atualizar_precos(db)
-        st.toast(f"{n_mudou} cotações atualizadas!" if n_mudou else "Cotações já estavam em dia.", icon="📈")
-        st.rerun()
-
-    md("<div class='side-label'>Token brapi.dev (opcional)</div>")
-    tk_in = st.text_input("Token brapi", value=db.get("config", {}).get("brapi_token", ""), type="password", label_visibility="collapsed", placeholder="Cole aqui seu token")
-    if tk_in.strip() != db.get("config", {}).get("brapi_token", ""):
-        db.setdefault("config", {})["brapi_token"] = tk_in.strip()
-        salvar_dados(db)
-        st.rerun()
-
-    st.markdown("<hr style='border:none;border-top:1px solid rgba(255,255,255,.1);margin:1.5rem 0 1rem 0'>", unsafe_allow_html=True)
-    if MODO_LOCAL:
-        st.markdown(f"<div class='side-user'>Ambiente Local<br><b>{html.escape(NOME_USUARIO_LOGADO)}</b><br><span style='color:#34D399 !important'>● Base Local Ativa (JSON)</span></div>", unsafe_allow_html=True)
-    else:
-        st.markdown(f"<div class='side-user'>Conectado como<br><b>{html.escape(EMAIL_USUARIO_LOGADO)}</b><br><span style='color:#34D399 !important'>● Banco online sincronizado</span></div>", unsafe_allow_html=True)
-
-    # --------------------------------------------------------------------------
-    # ALTERAR MINHA SENHA (o cliente troca a própria senha pelo painel)
-    # --------------------------------------------------------------------------
-    with st.expander("Alterar minha senha"):
-        with st.form("form_alt_senha", clear_on_submit=True):
-            nova_senha = st.text_input("Nova senha (mínimo 6 caracteres)", type="password", placeholder="Digite a nova senha")
-            conf_senha = st.text_input("Confirme a nova senha", type="password", placeholder="Repita a nova senha")
-            btn_salvar_senha = st.form_submit_button("Atualizar senha", use_container_width=True)
-
-            if btn_salvar_senha:
-                if len(nova_senha) < 6:
-                    st.error("A senha precisa ter pelo menos 6 caracteres.")
-                elif nova_senha != conf_senha:
-                    st.error("As senhas não coincidem.")
-                else:
-                    try:
-                        # Garante que a sessão ativa do usuário está carregada antes de atualizar
-                        sess = st.session_state.get("auth_session")
-                        if sess:
-                            supabase.auth.set_session(sess.access_token, sess.refresh_token)
-                        # Atualiza a senha usando a sessão ativa do usuário no Supabase
-                        supabase.auth.update_user({"password": nova_senha})
-                        st.success("Senha alterada com sucesso! Use ela nos próximos logins.")
-                    except Exception:
-                        st.error("Erro ao alterar senha. Tente novamente ou saia e entre de novo na conta.")
-
-    if st.button("Sair da conta", use_container_width=True):
-        try:
-            supabase.auth.sign_out()
-        except Exception:
-            pass
-        st.session_state["auth_user"] = None
-        st.session_state["auth_session"] = None
-        st.session_state["db_invest"] = None
-        st.session_state["_saiu"] = True
-        st.session_state["_apagar_cookie"] = True
-        st.rerun()
 
 with st.container(key="nav_mobile"):
     st.selectbox(
@@ -3365,7 +3555,7 @@ def listar_ativos(df_view):
         else:
             rot_pm, rot_cot = "Preço pago", "Cotação"
 
-        cor_cl = CORES_CLASSE.get(cl, "#2563EB")
+        cor_cl = CORES_CLASSE.get(cl, "#60A5FA")
 
         extra = ""
         _corr = row.get("corretora")
@@ -3387,8 +3577,8 @@ def listar_ativos(df_view):
 
             with c_compra:
                 md(f"""<div><div class="cell-l">Você tem</div><div class="cell-v">{txt_qtd(row)}</div>
-                <div class="cell-l" style="margin-top:4px">{rot_pm}: <b style="color:#0B1220">{fmt_moeda(row['pm'], casas_preco)}</b></div>
-                <div class="cell-l">Investido: <b style="color:#0B1220">{fmt_moeda(row['valor_investido'])}</b></div></div>""")
+                <div class="cell-l" style="margin-top:4px">{rot_pm}: <b style="color:#E8EBF4">{fmt_moeda(row['pm'], casas_preco)}</b></div>
+                <div class="cell-l">Investido: <b style="color:#E8EBF4">{fmt_moeda(row['valor_investido'])}</b></div></div>""")
 
             with c_atual:
                 ao_vivo = " <span class='live-dot'></span>" if (auto_tempo_real and cl != "Renda Fixa") else ""
@@ -3457,24 +3647,39 @@ def listar_ativos(df_view):
 # VISUALIZAÇÕES (gráficos e componentes visuais reutilizáveis)
 # ==============================================================================
 ALTURA_CARD = 340  # altura padrão dos gráficos que ficam lado a lado
-COR_ENTRADA = "#059669"
-COR_SAIDA = "#E11D48"
-COR_BRAND = "#4F46E5"
-COR_AZUL = "#0284C7"
-COR_NEUTRA = "#CBD5E1"
-CORES_ORIGEM = {"Cartão": "#4F46E5", "Contas fixas": "#E11D48", "Débito / PIX": "#F59E0B"}
-SEQ_CORES = ["#4F46E5", "#0284C7", "#7C3AED", "#D97706", "#E11D48", "#0891B2", "#059669", "#DB2777", "#64748B"]
+COR_ENTRADA = "#10B981"
+COR_SAIDA = "#F43F5E"
+COR_BRAND = "#8B5CF6"
+COR_CIANO = "#22D3EE"
+COR_AZUL = "#3B82F6"
+COR_NEUTRA = "#2A3350"
+COR_SUPERFICIE = "#0F1424"
+COR_TEXTO = "#E8EBF4"
+COR_TEXTO_2 = "#A3ABBD"
+COR_TEXTO_3 = "#7A8299"
+CORES_ORIGEM = {"Cartão": "#8B5CF6", "Contas fixas": "#F43F5E", "Débito / PIX": "#F59E0B"}
+SEQ_CORES = ["#8B5CF6", "#22D3EE", "#10B981", "#F59E0B", "#F43F5E", "#3B82F6", "#EC4899", "#A3E635", "#94A3B8"]
+
+def _rgba(hex_cor, alpha):
+    h = hex_cor.lstrip("#")
+    r, g, b = int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
+    return f"rgba({r},{g},{b},{alpha})"
 
 def estilizar(fig, altura=320, legenda=True, **extra):
-    """Aplica o visual padrão do sistema a qualquer gráfico Plotly."""
+    """Aplica o visual padrão (tema escuro) a qualquer gráfico Plotly."""
     layout = dict(LAYOUT_GRAFICO)
     layout.update(height=altura, showlegend=legenda)
     if legenda:
-        layout["legend"] = dict(orientation="h", yanchor="top", y=-0.14, xanchor="center", x=0.5, font=dict(size=11), title=None)
+        layout["legend"] = dict(orientation="h", yanchor="bottom", y=1.0, xanchor="left", x=0,
+                                font=dict(size=11, color=COR_TEXTO_2), title=None, bgcolor="rgba(0,0,0,0)",
+                                itemsizing="constant")
+        layout["margin"] = dict(l=8, r=8, t=40, b=8)
     layout.update(extra)
     fig.update_layout(**layout)
-    fig.update_xaxes(showgrid=False, linecolor="#E5E9F0", tickfont=dict(size=11, color="#64748B"), title=None)
-    fig.update_yaxes(gridcolor=GRADE_GRAFICO, zeroline=False, tickfont=dict(size=11, color="#64748B"), title=None)
+    fig.update_xaxes(showgrid=False, showline=True, linecolor="rgba(148,163,184,.16)", ticks="",
+                     tickfont=dict(size=11, color=COR_TEXTO_3), title=None, zeroline=False)
+    fig.update_yaxes(showgrid=True, gridcolor=GRADE_GRAFICO, griddash="dot", zeroline=False, showline=False,
+                     tickfont=dict(size=11, color=COR_TEXTO_3), title=None)
     return fig
 
 def mostrar(fig):
@@ -3529,13 +3734,12 @@ def despesas_por_categoria(chave):
     return pd.DataFrame(linhas, columns=["origem", "categoria", "valor"])
 
 def fig_fluxo_mes(entradas, caixinha, fatura, contas, debito, nome_caixinha="Caixinha"):
-    """Duas barras empilhadas e proporcionais: o que você tem disponível x para onde vai o dinheiro.
-    Muito mais legível que uma cascata quando um dos valores (ex.: caixinha) é bem maior que os outros."""
+    """Duas barras empilhadas e proporcionais: o que você tem disponível x para onde vai o dinheiro."""
     comp = [
-        ("Disponível", "Entradas do mês", entradas, "#059669"),
-        ("Disponível", "Caixinha de fluxo", caixinha, "#A5B4FC"),
-        ("Despesas", "Cartão", fatura, "#2563EB"),
-        ("Despesas", "Contas fixas", contas, "#E11D48"),
+        ("Disponível", "Entradas do mês", entradas, COR_ENTRADA),
+        ("Disponível", "Caixinha de fluxo", caixinha, COR_CIANO),
+        ("Despesas", "Cartão", fatura, COR_BRAND),
+        ("Despesas", "Contas fixas", contas, COR_SAIDA),
         ("Despesas", "Débito / PIX", debito, "#F59E0B"),
     ]
     maior = max(entradas + caixinha, fatura + contas + debito, 1.0)
@@ -3545,33 +3749,39 @@ def fig_fluxo_mes(entradas, caixinha, fatura, contas, debito, nome_caixinha="Cai
             continue
         mostra_texto = valor / maior >= 0.16
         fig.add_bar(
-            y=[linha], x=[valor], name=f"{nome} · {fmt_moeda(valor)}", orientation="h", marker=dict(color=cor, line=dict(color="#FFFFFF", width=2)),
+            y=[linha], x=[valor], name=f"{nome} · {fmt_moeda(valor)}", orientation="h",
+            marker=dict(color=cor, line=dict(color=COR_SUPERFICIE, width=3), cornerradius=8),
             text=[fmt_moeda(valor, 0)] if mostra_texto else [""], textposition="inside", insidetextanchor="middle", textangle=0,
-            textfont=dict(size=12, color="#FFFFFF" if cor != "#A5B4FC" else "#0B4F4A"),
+            textfont=dict(size=12, color="#0B0F1C" if cor in (COR_CIANO, "#F59E0B") else "#FFFFFF", family=FONTE_GRAFICO),
             hovertemplate=f"<b>{nome}</b><br>R$ %{{x:,.2f}}<extra></extra>")
-    estilizar(fig, ALTURA_CARD, barmode="stack", bargap=0.3, margin=dict(l=10, r=10, t=10, b=10),
-              uniformtext=dict(minsize=10, mode="hide"))
-    fig.update_layout(legend=dict(orientation="h", x=0, xanchor="left", y=-0.1, yanchor="top", font=dict(size=11), title=None, traceorder="normal"))
-    fig.update_xaxes(showgrid=True, gridcolor=GRADE_GRAFICO, tickprefix="R$ ", tickformat=",.0f", zeroline=False, showline=False)
-    fig.update_yaxes(showgrid=False, autorange="reversed", tickfont=dict(size=13, color="#0B1220"), showline=False)
+    estilizar(fig, ALTURA_CARD, barmode="stack", bargap=0.38, uniformtext=dict(minsize=10, mode="hide"))
+    fig.update_layout(legend=dict(orientation="h", x=0, xanchor="left", y=-0.08, yanchor="top",
+                                  font=dict(size=11, color=COR_TEXTO_2), title=None, traceorder="normal"),
+                      margin=dict(l=8, r=8, t=8, b=8))
+    fig.update_xaxes(showgrid=True, gridcolor=GRADE_GRAFICO, griddash="dot", tickprefix="R$ ", tickformat=",.0f", showline=False)
+    fig.update_yaxes(showgrid=False, autorange="reversed", tickfont=dict(size=13, color=COR_TEXTO))
     return fig
 
 def fig_evolucao(lista_meses):
-    """Entradas x despesas dos últimos meses, com a linha do saldo."""
+    """Entradas x despesas (áreas) com o saldo de cada mês (barras verdes/vermelhas)."""
     rot, ent, desp, saldo = [], [], [], []
     for a, m in lista_meses:
         r = resumo_mes(f"{a:04d}-{m:02d}")
         rot.append(rotulo_mes(a, m)); ent.append(r["entradas"]); desp.append(r["despesas"]); saldo.append(r["entradas"] - r["despesas"])
     fig = go.Figure()
-    fig.add_bar(x=rot, y=ent, name="Entradas", marker=dict(color=COR_ENTRADA, cornerradius=5),
-                hovertemplate="<b>%{x}</b><br>Entradas: R$ %{y:,.2f}<extra></extra>")
-    fig.add_bar(x=rot, y=desp, name="Despesas", marker=dict(color=COR_SAIDA, cornerradius=5),
-                hovertemplate="<b>%{x}</b><br>Despesas: R$ %{y:,.2f}<extra></extra>")
-    fig.add_scatter(x=rot, y=saldo, name="Saldo do mês", mode="lines+markers",
-                    line=dict(color="#0B1220", width=2.5), marker=dict(size=8, color="#FFFFFF", line=dict(color="#0B1220", width=2)),
-                    hovertemplate="<b>%{x}</b><br>Saldo: R$ %{y:,.2f}<extra></extra>")
-    estilizar(fig, ALTURA_CARD, barmode="group", bargap=0.35, bargroupgap=0.08)
-    fig.update_yaxes(tickprefix="R$ ", tickformat=",.0f")
+    fig.add_bar(x=rot, y=saldo, name="Saldo do mês",
+                marker=dict(color=[_rgba(COR_ENTRADA, .55) if s >= 0 else _rgba(COR_SAIDA, .55) for s in saldo], cornerradius=6),
+                hovertemplate="Saldo: <b>R$ %{y:,.2f}</b><extra></extra>")
+    fig.add_scatter(x=rot, y=ent, name="Entradas", mode="lines+markers", line=dict(color=COR_ENTRADA, width=3, shape="spline"),
+                    fill="tozeroy", fillcolor=_rgba(COR_ENTRADA, .10),
+                    marker=dict(size=7, color=COR_SUPERFICIE, line=dict(color=COR_ENTRADA, width=2)),
+                    hovertemplate="Entradas: <b>R$ %{y:,.2f}</b><extra></extra>")
+    fig.add_scatter(x=rot, y=desp, name="Despesas", mode="lines+markers", line=dict(color=COR_SAIDA, width=3, shape="spline"),
+                    fill="tozeroy", fillcolor=_rgba(COR_SAIDA, .08),
+                    marker=dict(size=7, color=COR_SUPERFICIE, line=dict(color=COR_SAIDA, width=2)),
+                    hovertemplate="Despesas: <b>R$ %{y:,.2f}</b><extra></extra>")
+    estilizar(fig, ALTURA_CARD, bargap=0.55, hovermode="x unified")
+    fig.update_yaxes(tickprefix="R$ ", tickformat=",.0f", zeroline=True, zerolinecolor="rgba(148,163,184,.25)")
     return fig
 
 def rotulo_curto(txt, n=20):
@@ -3582,7 +3792,7 @@ def rotulo_curto(txt, n=20):
     return t if len(t) <= n else t[: n - 1].rstrip() + "…"
 
 def fig_despesas_top(df, n=6):
-    """Maiores categorias de despesa do mês (barras limpas, com valor e % ao lado)."""
+    """Maiores categorias de despesa do mês (barras com valor e % ao lado)."""
     if df.empty:
         return None
     d = df.copy()
@@ -3593,14 +3803,15 @@ def fig_despesas_top(df, n=6):
     if resto > 0:
         top = pd.concat([top, pd.Series({"Demais categorias": resto})])
     total = float(g.sum()) or 1.0
-    cores = [COR_NEUTRA if r == "Demais categorias" else "#F43F5E" for r in top.index]
-    textos = [f"{fmt_moeda(v)}  ·  {v / total * 100:.0f}%" for v in top.values]
-    fig = go.Figure(go.Bar(x=top.values, y=list(top.index), orientation="h", marker=dict(color=cores, cornerradius=6),
-                           text=textos, textposition="outside", cliponaxis=False, textfont=dict(size=11, color="#334155"),
+    k = max(len(top) - 1, 1)
+    cores = [COR_NEUTRA if r == "Demais categorias" else _rgba(COR_SAIDA, round(1 - 0.55 * i / k, 2)) for i, r in enumerate(top.index)]
+    textos = [f"<b>{fmt_moeda(v)}</b>  {v / total * 100:.0f}%" for v in top.values]
+    fig = go.Figure(go.Bar(x=top.values, y=list(top.index), orientation="h", marker=dict(color=cores, cornerradius=8),
+                           text=textos, textposition="outside", cliponaxis=False, textfont=dict(size=11, color=COR_TEXTO_2),
                            hovertemplate="<b>%{y}</b><br>R$ %{x:,.2f}<extra></extra>"))
-    estilizar(fig, ALTURA_CARD, legenda=False, margin=dict(l=10, r=125, t=10, b=10), bargap=0.42)
+    estilizar(fig, ALTURA_CARD, legenda=False, margin=dict(l=8, r=130, t=8, b=8), bargap=0.45)
     fig.update_xaxes(showgrid=False, showticklabels=False, zeroline=False, showline=False)
-    fig.update_yaxes(showgrid=False, autorange="reversed", tickfont=dict(size=12, color="#334155"), showline=False)
+    fig.update_yaxes(showgrid=False, autorange="reversed", tickfont=dict(size=12, color=COR_TEXTO))
     return fig
 
 def fig_categorias(df):
@@ -3610,22 +3821,24 @@ def fig_categorias(df):
     ordem = df.groupby("categoria")["valor"].sum().sort_values().index.tolist()
     fig = px.bar(df.groupby(["categoria", "origem"], as_index=False)["valor"].sum(), x="valor", y="categoria", color="origem",
                  orientation="h", color_discrete_map=CORES_ORIGEM, category_orders={"categoria": ordem})
-    fig.update_traces(marker=dict(cornerradius=4), hovertemplate="<b>%{y}</b><br>%{fullData.name}: R$ %{x:,.2f}<extra></extra>")
-    estilizar(fig, max(280, 38 * len(ordem) + 100), bargap=0.3)
-    fig.update_xaxes(tickprefix="R$ ", tickformat=",.0f", showgrid=True, gridcolor=GRADE_GRAFICO)
-    fig.update_yaxes(showgrid=False)
+    fig.update_traces(marker=dict(cornerradius=6, line=dict(width=0)),
+                      hovertemplate="<b>%{y}</b><br>%{fullData.name}: R$ %{x:,.2f}<extra></extra>")
+    estilizar(fig, max(280, 38 * len(ordem) + 100), bargap=0.35)
+    fig.update_xaxes(tickprefix="R$ ", tickformat=",.0f", showgrid=True, gridcolor=GRADE_GRAFICO, griddash="dot", showline=False)
+    fig.update_yaxes(showgrid=False, tickfont=dict(size=12, color=COR_TEXTO))
     return fig
 
 def fig_donut(rotulos, valores, cores, centro, altura=300, legenda=False):
-    """Rosca. Com legenda=True a legenda fica dentro do próprio gráfico (altura previsível, alinha com outros cartões)."""
+    """Rosca fina com total no centro; com legenda=True a legenda fica à direita."""
     fig = go.Figure(go.Pie(
-        labels=rotulos, values=valores, hole=0.66, sort=False, direction="clockwise",
-        textinfo="percent" if legenda else "none", textposition="inside", insidetextorientation="horizontal",
-        textfont=dict(size=11, color="#FFFFFF"),
-        marker=dict(colors=cores, line=dict(color="#FFFFFF", width=3)),
-        hovertemplate="<b>%{label}</b><br>R$ %{value:,.2f} (%{percent})<extra></extra>"))
-    fig.add_annotation(text=centro, showarrow=False, align="center", font=dict(size=15, color="#0B1220"))
-    estilizar(fig, altura, legenda=legenda, margin=dict(l=10, r=10, t=10, b=10), uniformtext=dict(minsize=10, mode="hide"))
+        labels=rotulos, values=valores, hole=0.74, sort=False, direction="clockwise",
+        textinfo="none", marker=dict(colors=cores, line=dict(color=COR_SUPERFICIE, width=4)),
+        hovertemplate="<b>%{label}</b><br>R$ %{value:,.2f} · %{percent}<extra></extra>"))
+    fig.add_annotation(text=centro, showarrow=False, align="center", font=dict(size=16, color=COR_TEXTO, family=FONTE_GRAFICO))
+    estilizar(fig, altura, legenda=legenda, margin=dict(l=8, r=8, t=8, b=8))
+    if legenda:
+        fig.update_layout(legend=dict(orientation="v", x=1.02, xanchor="left", y=0.5, yanchor="middle",
+                                      font=dict(size=12, color=COR_TEXTO_2), bgcolor="rgba(0,0,0,0)"))
     return fig
 
 def legenda_html(rotulos, valores, cores):
@@ -3641,45 +3854,33 @@ def fig_resultado_ativos(df):
     d["sigla"] = d["ticker"].astype(str).str.strip().str.upper()
     d = d.sort_values("lucro_reais")
     cores = [COR_ENTRADA if v >= 0 else COR_SAIDA for v in d["lucro_reais"]]
-    custom_d = [fmt_pct(p) for p in d["rentabilidade_pct"]]
-
+    pcts = [fmt_pct(p) for p in d["rentabilidade_pct"]]
     fig = go.Figure(go.Bar(
-        x=d["lucro_reais"],
-        y=d["sigla"],
-        orientation="h",
+        x=d["lucro_reais"], y=d["sigla"], orientation="h",
         marker=dict(color=cores, cornerradius=6),
-        customdata=custom_d,
+        text=pcts, textposition="outside", cliponaxis=False, textfont=dict(size=11, color=COR_TEXTO_2),
+        customdata=pcts,
         hovertemplate="<b>%{y}</b><br>Resultado: R$ %{x:,.2f} (%{customdata})<extra></extra>"
     ))
-    estilizar(fig, max(ALTURA_CARD, 40 * len(d) + 50), legenda=False, margin=dict(l=75, r=25, t=15, b=25), bargap=0.35)
-    fig.update_xaxes(
-        showgrid=True,
-        gridcolor=GRADE_GRAFICO,
-        zeroline=True,
-        zerolinecolor="#94A3B8",
-        zerolinewidth=1.5,
-        tickprefix="R$ ",
-        tickformat=",.0f",
-        tickfont=dict(size=11, color="#64748B", family="Plus Jakarta Sans, sans-serif")
-    )
-    fig.update_yaxes(
-        showgrid=False,
-        type="category",
-        automargin=True,
-        tickfont=dict(size=12, color="#0F172A", family="Plus Jakarta Sans, sans-serif")
-    )
+    estilizar(fig, max(ALTURA_CARD, 40 * len(d) + 50), legenda=False, margin=dict(l=70, r=60, t=12, b=24), bargap=0.4)
+    fig.update_xaxes(showgrid=True, gridcolor=GRADE_GRAFICO, griddash="dot", zeroline=True, zerolinecolor="rgba(148,163,184,.35)",
+                     zerolinewidth=1.5, tickprefix="R$ ", tickformat=",.0f", showline=False)
+    fig.update_yaxes(showgrid=False, type="category", automargin=True, tickfont=dict(size=12, color=COR_TEXTO))
     return fig
 
 def fig_projecao_faturas(chaves, projecao, chave_sel):
     rot = [rotulo_mes(int(k[:4]), int(k[5:7])) for k in chaves]
     val = [projecao[k] for k in chaves]
-    cores = [COR_BRAND if k == chave_sel else "#99D5CE" for k in chaves]
-    fig = go.Figure(go.Bar(x=rot, y=val, marker=dict(color=cores, cornerradius=7), text=[fmt_moeda(v, 0) for v in val],
-                           textposition="outside", cliponaxis=False,
+    cores = [COR_BRAND if k == chave_sel else _rgba(COR_BRAND, .30) for k in chaves]
+    fig = go.Figure(go.Bar(x=rot, y=val, marker=dict(color=cores, cornerradius=8), text=[fmt_moeda(v, 0) for v in val],
+                           textposition="outside", cliponaxis=False, textfont=dict(size=11, color=COR_TEXTO_2),
                            hovertemplate="<b>%{x}</b><br>Fatura: R$ %{y:,.2f}<extra></extra>"))
     if val:
-        fig.add_hline(y=sum(val) / len(val), line=dict(color="#94A3B8", width=1.5, dash="dash"))
-    estilizar(fig, ALTURA_CARD, legenda=False, margin=dict(l=10, r=10, t=30, b=10), bargap=0.3)
+        media = sum(val) / len(val)
+        fig.add_hline(y=media, line=dict(color=COR_CIANO, width=1.5, dash="dot"),
+                      annotation_text=f"média {fmt_moeda(media, 0)}", annotation_position="top left",
+                      annotation_font=dict(size=10, color=COR_CIANO))
+    estilizar(fig, ALTURA_CARD, legenda=False, margin=dict(l=8, r=8, t=30, b=8), bargap=0.35)
     fig.update_yaxes(tickprefix="R$ ", tickformat=",.0f")
     return fig
 
@@ -3688,19 +3889,21 @@ def fig_divida_restante(chaves, projecao):
     rot = [rotulo_mes(int(k[:4]), int(k[5:7])) for k in chaves]
     rest = [sum(projecao[k] for k in chaves[i:]) for i in range(len(chaves))]
     fig = go.Figure(go.Scatter(x=rot, y=rest, mode="lines+markers", fill="tozeroy",
-                               line=dict(color=COR_BRAND, width=3, shape="spline"), fillcolor="rgba(79,70,229,.12)",
-                               marker=dict(size=7, color="#FFFFFF", line=dict(color=COR_BRAND, width=2)),
+                               line=dict(color=COR_BRAND, width=3, shape="spline"), fillcolor=_rgba(COR_BRAND, .16),
+                               marker=dict(size=7, color=COR_SUPERFICIE, line=dict(color=COR_BRAND, width=2)),
                                hovertemplate="<b>%{x}</b><br>Ainda a pagar: R$ %{y:,.2f}<extra></extra>"))
     estilizar(fig, ALTURA_CARD, legenda=False)
     fig.update_yaxes(tickprefix="R$ ", tickformat=",.0f", rangemode="tozero")
     return fig
 
 def fig_barras_simples(rotulos, valores, cor=COR_AZUL, altura=280, min_barras=0):
-    fig = go.Figure(go.Bar(x=valores, y=rotulos, orientation="h", marker=dict(color=cor, cornerradius=5),
+    fig = go.Figure(go.Bar(x=valores, y=rotulos, orientation="h", marker=dict(color=cor, cornerradius=7),
                            text=[fmt_moeda(v) for v in valores], textposition="outside", cliponaxis=False,
+                           textfont=dict(size=11, color=COR_TEXTO_2),
                            hovertemplate="<b>%{y}</b><br>R$ %{x:,.2f}<extra></extra>"))
-    estilizar(fig, altura, legenda=False, margin=dict(l=10, r=90, t=10, b=10), bargap=0.4)
+    estilizar(fig, altura, legenda=False, margin=dict(l=8, r=95, t=8, b=8), bargap=0.45)
     fig.update_xaxes(showgrid=False, showticklabels=False, zeroline=False, showline=False)
+    fig.update_yaxes(tickfont=dict(size=12, color=COR_TEXTO))
     if len(rotulos) < min_barras:  # poucas barras: mantém espessura padrão, alinhadas ao topo
         fig.update_yaxes(showgrid=False, range=[min_barras - 0.5, -0.5])
     else:
@@ -3710,7 +3913,7 @@ def fig_barras_simples(rotulos, valores, cor=COR_AZUL, altura=280, min_barras=0)
 def barra_progresso(pct, cor=None, altura=10):
     """Barra de progresso em HTML (pct de 0 a 100)."""
     pct = max(0.0, min(100.0, float(pct)))
-    fundo = cor or "linear-gradient(90deg,#6366F1,#4F46E5)"
+    fundo = cor or "linear-gradient(90deg,#7C3AED,#8B5CF6 45%,#22D3EE)"
     return f"<div class='prog-wrap' style='height:{altura}px'><div class='prog-bar' style='width:{pct:.1f}%;background:{fundo}'></div></div>"
 
 # ==============================================================================
@@ -3763,7 +3966,7 @@ def pagina_visao_geral() -> None:
     esta_positivo = saldo_livre_consolidado >= 0
 
     cor_borda = "#10B981" if esta_positivo else "#EF4444"
-    cor_txt = "#047857" if esta_positivo else "#B91C1C"
+    cor_txt = "#34D399" if esta_positivo else "#FB7185"
     cls_status = "status-positivo" if esta_positivo else "status-negativo"
     status_label = "Financeiro Saudável & Positivo" if esta_positivo else "Atenção: Saldo Negativo no Mês"
 
@@ -3805,7 +4008,7 @@ def pagina_visao_geral() -> None:
 
     with col_c1:
         with st.container(border=True):
-            md(kpi(f"+{fmt_moeda(total_entradas_mes)}", "Entradas no mês", "#15803D", icone="📥"))
+            md(kpi(f"+{fmt_moeda(total_entradas_mes)}", "Entradas no mês", "#34D399", icone="📥"))
             with st.popover("Ver detalhes ▾", use_container_width=True):
                 st.markdown(f"**Entradas em {nome_mes_vg}/{ano_vg}**")
                 st.write(f"• Conta / Débito: **{fmt_moeda(entradas_conta_mes)}**")
@@ -3827,7 +4030,7 @@ def pagina_visao_geral() -> None:
 
     with col_c3:
         with st.container(border=True):
-            md(kpi(f"-{fmt_moeda(fatura_cartao_mes)}", "Fatura do cartão", "#2563EB", icone="💳"))
+            md(kpi(f"-{fmt_moeda(fatura_cartao_mes)}", "Fatura do cartão", "#60A5FA", icone="💳"))
             with st.popover("Ver detalhes ▾", use_container_width=True):
                 st.markdown(f"**Compras na fatura de {nome_mes_vg}/{ano_vg}**")
                 faturas_mes_itens = []
@@ -3853,7 +4056,7 @@ def pagina_visao_geral() -> None:
 
     with col_c4:
         with st.container(border=True):
-            md(kpi(f"-{fmt_moeda(total_contas_fixas_mes)}", "Contas fixas", "#B91C1C", icone="📅"))
+            md(kpi(f"-{fmt_moeda(total_contas_fixas_mes)}", "Contas fixas", "#FB7185", icone="📅"))
             with st.popover("Ver detalhes ▾", use_container_width=True):
                 st.markdown(f"**Contas Fixas em {nome_mes_vg}/{ano_vg}**")
                 if not contas_mes:
@@ -3881,7 +4084,7 @@ def pagina_visao_geral() -> None:
         with st.container(border=True):
             titulo_grafico("Disponível x despesas", "O que você tem para o mês e para onde o dinheiro vai")
             mostrar(fig_fluxo_mes(total_entradas_mes, saldo_fluxo, fatura_cartao_mes, total_contas_fixas_mes, saidas_debito_mes))
-            _cls_s = "" if saldo_livre_consolidado >= 0 else "style='background:#FEF2F2;border-color:#FECACA;color:#991B1B;margin:.2rem 0 0'"
+            _cls_s = "" if saldo_livre_consolidado >= 0 else "style='background:rgba(244,63,94,.10);border-color:rgba(244,63,94,.35);color:#FDA4AF;margin:.2rem 0 0'"
             _cls_s = _cls_s or "style='margin:.2rem 0 0'"
             md(f"<div class='insight' {_cls_s}><div>Saldo livre do mês: <b>{fmt_moeda(saldo_livre_consolidado)}</b></div></div>")
     with col_f2:
@@ -3919,15 +4122,15 @@ def pagina_visao_geral() -> None:
     qtd_total_dolar = float(df_dolar["qtd"].sum()) if not df_dolar.empty else 0.0
     total_investido_ativos = float(df_ativos["valor_investido"].sum()) if not df_ativos.empty else 0.0
     resultado_ativos = patrimonio_investido_bolsa - total_investido_ativos
-    cor_res = "#15803D" if resultado_ativos >= 0 else "#B91C1C"
+    cor_res = "#34D399" if resultado_ativos >= 0 else "#FB7185"
     pct_geral_invest = (resultado_ativos / total_investido_ativos * 100) if total_investido_ativos > 0 else 0.0
 
     md(f"""
     <div class="stats">
-      <div class="stat"><div class="stat-n" style="color:#0B1220">{fmt_moeda(patrimonio_total)}</div><div class="stat-l">Patrimônio total</div></div>
-      <div class="stat"><div class="stat-n" style="color:#2563EB">{fmt_moeda(total_investido_ativos)}</div><div class="stat-l">Total investido em ativos</div></div>
+      <div class="stat"><div class="stat-n" style="color:#E8EBF4">{fmt_moeda(patrimonio_total)}</div><div class="stat-l">Patrimônio total</div></div>
+      <div class="stat"><div class="stat-n" style="color:#60A5FA">{fmt_moeda(total_investido_ativos)}</div><div class="stat-l">Total investido em ativos</div></div>
       <div class="stat"><div class="stat-n" style="color:{cor_res}">{fmt_moeda(resultado_ativos)}</div><div class="stat-l">Lucro / prejuízo ({fmt_pct(pct_geral_invest)})</div></div>
-      <div class="stat"><div class="stat-n" style="color:#DB2777">{fmt_moeda(total_em_caixinhas)}</div><div class="stat-l">Total nas caixinhas</div></div>
+      <div class="stat"><div class="stat-n" style="color:#F472B6">{fmt_moeda(total_em_caixinhas)}</div><div class="stat-l">Total nas caixinhas</div></div>
     </div>
     """)
 
@@ -3948,8 +4151,8 @@ def pagina_visao_geral() -> None:
                 if _itens:
                     _rot = [i[0] for i in _itens]
                     _val = [i[1] for i in _itens]
-                    _cor = [CORES_CLASSE.get(r, "#64748B") for r in _rot]
-                    mostrar(fig_donut(_rot, _val, _cor, f"<b>{fmt_moeda(patrimonio_total, 0)}</b><br><span style='font-size:11px;color:#64748B'>patrimônio</span>", ALTURA_CARD, legenda=True))
+                    _cor = [CORES_CLASSE.get(r, "#8B93A7") for r in _rot]
+                    mostrar(fig_donut(_rot, _val, _cor, f"<b>{fmt_moeda(patrimonio_total, 0)}</b><br><span style='font-size:11px;color:#8B93A7'>patrimônio</span>", ALTURA_CARD, legenda=True))
                 else:
                     vazio("Sem valores para exibir.")
         with col_b:
@@ -3957,7 +4160,7 @@ def pagina_visao_geral() -> None:
                 titulo_grafico("Resultado por ativo", "Lucro ou prejuízo e rentabilidade")
                 mostrar(fig_resultado_ativos(df_ativos))
 
-        _cls = "" if resultado_ativos >= 0 else "style='background:#FEF2F2;border-color:#FECACA;color:#991B1B'"
+        _cls = "" if resultado_ativos >= 0 else "style='background:rgba(244,63,94,.10);border-color:rgba(244,63,94,.35);color:#FDA4AF'"
         _usd = f" Você também tem <b>{fmt_dolar(qtd_total_dolar)}</b> em dólar." if qtd_total_dolar > 0 else ""
         _txt = (f"Você investiu <b>{fmt_moeda(total_investido_ativos)}</b> e hoje a carteira vale <b>{fmt_moeda(patrimonio_investido_bolsa)}</b>. "
                 f"Resultado consolidado: <b>{'+' if resultado_ativos >= 0 else ''}{fmt_moeda(resultado_ativos)} ({fmt_pct(pct_geral_invest)})</b>.{_usd}")
@@ -3974,9 +4177,9 @@ def pagina_visao_geral() -> None:
 
     md(f"""
     <div class="stats">
-      <div class="stat"><div class="stat-n" style="color:#0B1220">{fmt_moeda(total_geral_receber)}</div><div class="stat-l">Total a receber ({len(set(d['nome'].strip().title() for d in devedores))} pessoa(s))</div></div>
-      <div class="stat"><div class="stat-n" style="color:#2563EB">{fmt_moeda(previsto_dev_mes)}</div><div class="stat-l">Parcelas que vencem em {nome_mes_vg}</div></div>
-      <div class="stat"><div class="stat-n" style="color:#B91C1C">{fmt_moeda(total_atraso_devedores)}</div><div class="stat-l">Em atraso</div></div>
+      <div class="stat"><div class="stat-n" style="color:#E8EBF4">{fmt_moeda(total_geral_receber)}</div><div class="stat-l">Total a receber ({len(set(d['nome'].strip().title() for d in devedores))} pessoa(s))</div></div>
+      <div class="stat"><div class="stat-n" style="color:#60A5FA">{fmt_moeda(previsto_dev_mes)}</div><div class="stat-l">Parcelas que vencem em {nome_mes_vg}</div></div>
+      <div class="stat"><div class="stat-n" style="color:#FB7185">{fmt_moeda(total_atraso_devedores)}</div><div class="stat-l">Em atraso</div></div>
     </div>
     """)
 
@@ -4048,11 +4251,11 @@ def pagina_resumo_diagnostico() -> None:
     _comprometido = fat_card + tot_cfix + sai_deb
     _pct_comp = (_comprometido / ent_m * 100) if ent_m > 0 else (100.0 if _comprometido > 0 else 0.0)
     _txt_m = "Saudável" if _pct_comp < 60 else ("Atenção" if _pct_comp < 85 else "Crítico")
-    _cor_txt_m = "#047857" if _pct_comp < 60 else ("#B45309" if _pct_comp < 85 else "#BE123C")
+    _cor_txt_m = "#34D399" if _pct_comp < 60 else ("#FBBF24" if _pct_comp < 85 else "#FB7185")
     _excedente = max(0.0, _comprometido - ent_m)
     _sobra = max(0.0, ent_m - _comprometido)
     _base_barra = max(ent_m, _comprometido, 1.0)
-    _segs = [("Cartão", fat_card, "#2563EB"), ("Contas fixas", tot_cfix, "#E11D48"), ("Débito/PIX", sai_deb, "#F59E0B"), ("Livre", _sobra, "#059669")]
+    _segs = [("Cartão", fat_card, "#60A5FA"), ("Contas fixas", tot_cfix, "#FB7185"), ("Débito/PIX", sai_deb, "#F59E0B"), ("Livre", _sobra, "#34D399")]
     _barra_seg = "".join(
         f"<div title='{n}: {fmt_moeda(v)}' style='width:{v / _base_barra * 100:.2f}%;height:100%;background:{c}'></div>"
         for n, v, c in _segs if v > 0
@@ -4088,11 +4291,11 @@ def pagina_resumo_diagnostico() -> None:
     secao("Situação financeira do mês", "Os quatro números que definem o seu mês.")
     md(f"""
     <div class="stats">
-      <div class="stat ex-card ex-devo"><div class="stat-n" style="color:#B91C1C">{fmt_moeda(_comprometido)}</div><div class="stat-l">Quanto devo no mês</div><div class="ex-desc">Cartão, contas fixas e débito/PIX deste mês</div></div>
-      <div class="stat ex-card ex-invest"><div class="stat-n" style="color:#0B1220">{fmt_moeda(patrimonio_geral)}</div><div class="stat-l">Quanto tenho investido</div><div class="ex-desc">Bolsa, FIIs, cripto, dólar e caixinhas</div></div>
-      <div class="stat ex-card ex-pode"><div class="stat-n" style="color:#15803D">{fmt_moeda(pode_gastar_seguro)}</div><div class="stat-l">Posso gastar</div><div class="ex-desc">{desc_pode}</div></div>
-      <div class="stat ex-card ex-nao"><div class="stat-n" style="color:#B91C1C">{fmt_moeda(nao_deve_gastar)}</div><div class="stat-l">Não posso gastar</div><div class="ex-desc">Cartão e contas fixas já reservados para pagar</div></div>
-      <div class="stat ex-card ex-saldo"><div class="stat-n" style="color:#4F46E5">{valor_saldo_txt}</div><div class="stat-l">Saldo em conta</div><div class="ex-desc">{desc_saldo}</div></div>
+      <div class="stat ex-card ex-devo"><div class="stat-n" style="color:#FB7185">{fmt_moeda(_comprometido)}</div><div class="stat-l">Quanto devo no mês</div><div class="ex-desc">Cartão, contas fixas e débito/PIX deste mês</div></div>
+      <div class="stat ex-card ex-invest"><div class="stat-n" style="color:#E8EBF4">{fmt_moeda(patrimonio_geral)}</div><div class="stat-l">Quanto tenho investido</div><div class="ex-desc">Bolsa, FIIs, cripto, dólar e caixinhas</div></div>
+      <div class="stat ex-card ex-pode"><div class="stat-n" style="color:#34D399">{fmt_moeda(pode_gastar_seguro)}</div><div class="stat-l">Posso gastar</div><div class="ex-desc">{desc_pode}</div></div>
+      <div class="stat ex-card ex-nao"><div class="stat-n" style="color:#FB7185">{fmt_moeda(nao_deve_gastar)}</div><div class="stat-l">Não posso gastar</div><div class="ex-desc">Cartão e contas fixas já reservados para pagar</div></div>
+      <div class="stat ex-card ex-saldo"><div class="stat-n" style="color:#A78BFA">{valor_saldo_txt}</div><div class="stat-l">Saldo em conta</div><div class="ex-desc">{desc_saldo}</div></div>
     </div>
     """)
 
@@ -4116,8 +4319,8 @@ def pagina_resumo_diagnostico() -> None:
             if ent_m > 0 or _comprometido > 0:
                 _rot = ["Cartão", "Contas fixas", "Débito/PIX", "Livre"]
                 _val = [fat_card, tot_cfix, sai_deb, max(0.0, ent_m - _comprometido)]
-                _cor = ["#2563EB", "#E11D48", "#F59E0B", "#059669"]
-                mostrar(fig_donut(_rot, _val, _cor, f"<b>{fmt_moeda(ent_m, 0)}</b><br><span style='font-size:11px;color:#64748B'>entradas</span>", ALTURA_CARD, legenda=True))
+                _cor = ["#60A5FA", "#FB7185", "#F59E0B", "#34D399"]
+                mostrar(fig_donut(_rot, _val, _cor, f"<b>{fmt_moeda(ent_m, 0)}</b><br><span style='font-size:11px;color:#8B93A7'>entradas</span>", ALTURA_CARD, legenda=True))
             else:
                 vazio("Sem entradas nem despesas neste mês.")
     with col_r2:
@@ -4204,10 +4407,10 @@ def pagina_contas_fixas() -> None:
 
     md(f"""
     <div class="stats">
-      <div class="stat"><div class="stat-n" style="color:#0B1220">{fmt_moeda(total_mes_contas)}</div><div class="stat-l">Total de obrigações em {nome_mes_contas}</div></div>
-      <div class="stat"><div class="stat-n" style="color:#15803D">{fmt_moeda(pago_contas)}</div><div class="stat-l">Já pago no mês</div></div>
+      <div class="stat"><div class="stat-n" style="color:#E8EBF4">{fmt_moeda(total_mes_contas)}</div><div class="stat-l">Total de obrigações em {nome_mes_contas}</div></div>
+      <div class="stat"><div class="stat-n" style="color:#34D399">{fmt_moeda(pago_contas)}</div><div class="stat-l">Já pago no mês</div></div>
       <div class="stat"><div class="stat-n" style="color:#3B82F6">{fmt_moeda(pendente_contas)}</div><div class="stat-l">Pendente a pagar</div></div>
-      <div class="stat"><div class="stat-n" style="color:#B91C1C">{fmt_moeda(tot_atrasado)}</div><div class="stat-l">Em atraso ({qtd_atrasadas})</div></div>
+      <div class="stat"><div class="stat-n" style="color:#FB7185">{fmt_moeda(tot_atrasado)}</div><div class="stat-l">Em atraso ({qtd_atrasadas})</div></div>
     </div>
     """)
 
@@ -4216,7 +4419,7 @@ def pagina_contas_fixas() -> None:
     <div class="meter-box">
       <div class="meter-top">
         <div><div class="meter-l">Contas pagas em {nome_mes_contas}</div><div class="meter-v">{_pct_pago:.0f}%</div></div>
-        <div style="text-align:right"><div class="meter-l">Falta pagar</div><div class="meter-v" style="color:#B91C1C;font-size:1.2rem">{fmt_moeda(pendente_contas)}</div></div>
+        <div style="text-align:right"><div class="meter-l">Falta pagar</div><div class="meter-v" style="color:#FB7185;font-size:1.2rem">{fmt_moeda(pendente_contas)}</div></div>
       </div>
       {barra_progresso(_pct_pago, None, 10)}
     </div>
@@ -4290,7 +4493,7 @@ def pagina_contas_fixas() -> None:
             c_d, c_i, c_v, c_ac, _e1, _e2 = st.columns([1.0, 2.2, 1.3, 1.4, 0.45, 0.45], vertical_alignment="center")
             c_d.markdown(f"<div class='cell-big'>Dia {DIA_VENCIMENTO_CARTAO}</div><div class='cell-l'>{dt_venc_c.strftime('%d/%m/%Y')}</div>", unsafe_allow_html=True)
             c_i.markdown(f"<div class='asset-tk'>Fatura do cartão de crédito <span class='chip chip-cartao'>Automático</span></div><div class='asset-sub'>Valor calculado a partir das compras de {nome_mes_contas}</div>", unsafe_allow_html=True)
-            cor_v_c = "#15803D" if cartao_pago_neste_mes else ("#B91C1C" if atrasada_c else "#4F46E5")
+            cor_v_c = "#34D399" if cartao_pago_neste_mes else ("#FB7185" if atrasada_c else "#4F46E5")
             st_badge = "<span class='badge-status status-alta'>Fatura paga</span>" if cartao_pago_neste_mes else ("<span class='badge-status status-atraso'>Fatura atrasada</span>" if atrasada_c else "<span class='badge-status status-neutro'>A vencer</span>")
             c_v.markdown(f"<span style='font-size:1.15rem;font-weight:900;color:{cor_v_c}'>{fmt_moeda(fatura_cartao_dinamica)}</span><br>{st_badge}", unsafe_allow_html=True)
 
@@ -4334,7 +4537,7 @@ def pagina_contas_fixas() -> None:
                 <div class='asset-sub'>{html.escape(c['categoria'])}</div></div>""")
 
             with col_val:
-                cor_v = "#15803D" if pago else ("#B91C1C" if atrasada else "#0B1220")
+                cor_v = "#34D399" if pago else ("#FB7185" if atrasada else "#E8EBF4")
                 md(f"""<div><div style='font-size:1.1rem;font-weight:800;color:{cor_v};font-variant-numeric:tabular-nums'>{fmt_moeda(c['valor'])}</div>
                 <div>{badge_st}</div></div>""")
 
@@ -4407,7 +4610,7 @@ def pagina_carteira() -> None:
     div[data-baseweb="tab-list"],
     div[role="tablist"] {
       background: #EEF2F6 !important;
-      border: 1px solid #E2E8F0 !important;
+      border: 1px solid rgba(148,163,184,.12) !important;
       border-radius: 9999px !important;
       padding: 5px 6px !important;
       gap: 5px !important;
@@ -4434,7 +4637,7 @@ def pagina_carteira() -> None:
       border: none !important;
       padding: 9px 20px !important;
       background: transparent !important;
-      color: #64748B !important;
+      color: #8B93A7 !important;
       font-weight: 600 !important;
       height: auto !important;
       min-height: 38px !important;
@@ -4444,7 +4647,7 @@ def pagina_carteira() -> None:
     [data-testid="stTabs"] button[data-baseweb="tab"]:hover,
     button[data-baseweb="tab"]:hover {
       background: rgba(255, 255, 255, 0.75) !important;
-      color: #0F172A !important;
+      color: #E8EBF4 !important;
       border-radius: 9999px !important;
     }
     [data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"],
@@ -4452,7 +4655,7 @@ def pagina_carteira() -> None:
     [data-testid="stTabs"] [aria-selected="true"],
     button[data-baseweb="tab"][aria-selected="true"],
     button[role="tab"][aria-selected="true"] {
-      background: linear-gradient(135deg, #4F46E5 0%, #3730A3 100%) !important;
+      background: linear-gradient(135deg, #7C3AED 0%, #5B21B6 100%) !important;
       color: #FFFFFF !important;
       font-weight: 800 !important;
       border-radius: 9999px !important;
@@ -4511,11 +4714,11 @@ def pagina_carteira() -> None:
             _atu1 = float(df_t1["valor_atual"].sum())
             _res1 = _atu1 - _inv1
             _pct1 = (_res1 / _inv1 * 100) if _inv1 > 0 else 0.0
-            _cor1 = "#15803D" if _res1 >= 0 else "#B91C1C"
+            _cor1 = "#34D399" if _res1 >= 0 else "#FB7185"
             md(f"""
             <div class="stats">
               <div class="stat"><div class="stat-n">{fmt_moeda(_inv1)}</div><div class="stat-l">Total investido</div></div>
-              <div class="stat"><div class="stat-n" style="color:#2563EB">{fmt_moeda(_atu1)}</div><div class="stat-l">Valor atual</div></div>
+              <div class="stat"><div class="stat-n" style="color:#60A5FA">{fmt_moeda(_atu1)}</div><div class="stat-l">Valor atual</div></div>
               <div class="stat"><div class="stat-n" style="color:{_cor1}">{fmt_moeda(_res1)}</div><div class="stat-l">Resultado ({fmt_pct(_pct1)})</div></div>
             </div>
             """)
@@ -4526,7 +4729,7 @@ def pagina_carteira() -> None:
                     _g = df_t1.groupby("classe")["valor_atual"].sum()
                     _g = _g[_g > 0].sort_values(ascending=False)
                     _rotg, _valg = list(_g.index), [float(v) for v in _g.values]
-                    _corg = [CORES_CLASSE.get(r, "#64748B") for r in _rotg]
+                    _corg = [CORES_CLASSE.get(r, "#8B93A7") for r in _rotg]
                     mostrar(fig_donut(_rotg, _valg, _corg, f"<b>{fmt_moeda(_atu1, 0)}</b>", ALTURA_CARD, legenda=True))
             with col_s2:
                 with st.container(border=True):
@@ -4556,35 +4759,35 @@ def pagina_carteira() -> None:
                     badge_radar = f"<span class='badge-status status-alta'>Bom valor para comprar ({fmt_pct(diff)})</span>"
                     msg_radar = f"A cotação está <b>{fmt_pct(abs(diff))} mais barata</b> que o seu Preço Médio. Ótima oportunidade de comprar mais cotas e <b>baixar seu preço médio</b>!"
                     cor_borda = "#86EFAC"
-                    bg_card = "#F0FDF4"
+                    bg_card = "rgba(16,185,129,.10)"
                 elif -2.0 <= diff <= 3.0:
                     badge_radar = f"<span class='badge-status status-alerta'>Preço em linha ({fmt_pct(diff)})</span>"
                     msg_radar = "A cotação está praticamente idêntica ao que você pagou. Bom para aportes regulares."
                     cor_borda = "#FCD34D"
-                    bg_card = "#FFFBEB"
+                    bg_card = "rgba(245,158,11,.10)"
                 else:
-                    badge_radar = f"<span class='badge-status status-neutro' style='background:#DBEAFE;color:#1E40AF'>Valorizado ({fmt_pct(diff)})</span>"
+                    badge_radar = f"<span class='badge-status status-neutro' style='background:rgba(59,130,246,.14);color:#93C5FD'>Valorizado ({fmt_pct(diff)})</span>"
                     msg_radar = f"O ativo já valorizou <b>{fmt_pct(diff)}</b> em relação ao que você pagou. Se quiser comprar mais, priorize ativos com desconto na carteira."
                     cor_borda = "#93C5FD"
-                    bg_card = "#EFF6FF"
+                    bg_card = "rgba(59,130,246,.10)"
 
                 with st.container():
                     md(f"""
                     <div style="background:{bg_card};border:1px solid {cor_borda};border-radius:16px;padding:16px 20px;margin-bottom:12px;box-shadow:0 1px 3px rgba(11,18,32,.05)">
                       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
                         <div>
-                          <span style="font-size:1.15rem;font-weight:800;color:#0B1220">{ticker}</span>
-                          <span style="font-size:.85rem;color:#475569;margin-left:6px">· {nome}</span>
+                          <span style="font-size:1.15rem;font-weight:800;color:#E8EBF4">{ticker}</span>
+                          <span style="font-size:.85rem;color:#A3ABBD;margin-left:6px">· {nome}</span>
                           {chip_classe(cl)}
                         </div>
                         <div>{badge_radar}</div>
                       </div>
                       <div style="display:flex;gap:34px;margin-top:12px;flex-wrap:wrap">
-                        <div><span class="cell-l">SEU PREÇO MÉDIO</span><br><b style="font-size:1.05rem;color:#0B1220">{fmt_moeda(pm)}</b></div>
-                        <div><span class="cell-l">COTAÇÃO AGORA (BOLSA)</span><br><b style="font-size:1.05rem;color:#2563EB">{fmt_moeda(atual)}</b></div>
-                        <div><span class="cell-l">VOCÊ TEM</span><br><b style="font-size:1.05rem;color:#0B1220">{int(row['qtd'])} cotas</b></div>
+                        <div><span class="cell-l">SEU PREÇO MÉDIO</span><br><b style="font-size:1.05rem;color:#E8EBF4">{fmt_moeda(pm)}</b></div>
+                        <div><span class="cell-l">COTAÇÃO AGORA (BOLSA)</span><br><b style="font-size:1.05rem;color:#60A5FA">{fmt_moeda(atual)}</b></div>
+                        <div><span class="cell-l">VOCÊ TEM</span><br><b style="font-size:1.05rem;color:#E8EBF4">{int(row['qtd'])} cotas</b></div>
                       </div>
-                      <div style="font-size:.86rem;color:#334155;margin-top:12px;padding-top:10px;border-top:1px dashed #CBD5E1;line-height:1.5">
+                      <div style="font-size:.86rem;color:#B4BBCC;margin-top:12px;padding-top:10px;border-top:1px dashed rgba(148,163,184,.18);line-height:1.5">
                         💡 {msg_radar}
                       </div>
                     </div>
@@ -4632,17 +4835,17 @@ def pagina_carteira() -> None:
                 live_p = preco_por_chave(op["classe"], op["ticker"])
                 preco_exibir = live_p if live_p else op["preco_ref"]
                 casas_p = 4 if op["classe"] == "Dólar" else 2
-                cor_op = CORES_CLASSE.get(op["classe"], "#2563EB")
+                cor_op = CORES_CLASSE.get(op["classe"], "#60A5FA")
 
                 with st.container(border=True):
                     c_r1, c_r2, c_r3 = st.columns([2.5, 1.2, 1], vertical_alignment="center")
                     with c_r1:
                         md(f"""<div class="asset" style="align-items:flex-start"><div class="avatar" style="background:{cor_op}1A;color:{cor_op}">{op['ticker'][:3]}</div>
-                        <div><div class="asset-tk">{op['ticker']} <span style='font-size:.85rem;color:#475569;font-weight:500'>· {op['nome']}</span> <span class='badge-status status-alta'>{op['destaque']}</span></div>
-                        <div style='font-size:.83rem;color:#475569;margin-top:4px;line-height:1.5'>{op['motivo']}</div></div></div>""")
+                        <div><div class="asset-tk">{op['ticker']} <span style='font-size:.85rem;color:#A3ABBD;font-weight:500'>· {op['nome']}</span> <span class='badge-status status-alta'>{op['destaque']}</span></div>
+                        <div style='font-size:.83rem;color:#A3ABBD;margin-top:4px;line-height:1.5'>{op['motivo']}</div></div></div>""")
 
                     with c_r2:
-                        md(f"<div><span class='cell-l'>COTAÇÃO ESTIMADA</span><br><b style='font-size:1.15rem;color:#2563EB;font-variant-numeric:tabular-nums'>{fmt_moeda(preco_exibir, casas_p)}</b></div>")
+                        md(f"<div><span class='cell-l'>COTAÇÃO ESTIMADA</span><br><b style='font-size:1.15rem;color:#60A5FA;font-variant-numeric:tabular-nums'>{fmt_moeda(preco_exibir, casas_p)}</b></div>")
 
                     with c_r3:
                         with st.popover("Adicionar", use_container_width=True):
@@ -4675,12 +4878,12 @@ def pagina_carteira() -> None:
         atu_alt = float(df_alt["valor_atual"].sum()) if not df_alt.empty else 0.0
         luc_alt = atu_alt - inv_alt
         pct_alt = (luc_alt / inv_alt * 100) if inv_alt > 0 else 0.0
-        cor_alt = "#15803D" if luc_alt >= 0 else "#B91C1C"
+        cor_alt = "#34D399" if luc_alt >= 0 else "#FB7185"
 
         md(f"""
         <div class="stats">
-          <div class="stat"><div class="stat-n" style="color:#0B1220">{fmt_moeda(inv_alt)}</div><div class="stat-l">Total que investi (Cripto + Dólar)</div></div>
-          <div class="stat"><div class="stat-n" style="color:#2563EB">{fmt_moeda(atu_alt)}</div><div class="stat-l">Valor hoje (tempo real)</div></div>
+          <div class="stat"><div class="stat-n" style="color:#E8EBF4">{fmt_moeda(inv_alt)}</div><div class="stat-l">Total que investi (Cripto + Dólar)</div></div>
+          <div class="stat"><div class="stat-n" style="color:#60A5FA">{fmt_moeda(atu_alt)}</div><div class="stat-l">Valor hoje (tempo real)</div></div>
           <div class="stat"><div class="stat-n" style="color:{cor_alt}">{fmt_moeda(luc_alt)}</div><div class="stat-l">Lucro / prejuízo</div></div>
           <div class="stat"><div class="stat-n" style="color:{cor_alt}">{fmt_pct(pct_alt)}</div><div class="stat-l">Rentabilidade</div></div>
         </div>
@@ -4694,7 +4897,7 @@ def pagina_carteira() -> None:
             q_usd = cotacao_dolar()
             cot_agora = float(q_usd["preco"]) if q_usd else float(df_usd["preco_atual"].iloc[0])
             res_usd = usd_total * cot_agora - inv_usd
-            cor_usd = "#15803D" if res_usd >= 0 else "#B91C1C"
+            cor_usd = "#34D399" if res_usd >= 0 else "#FB7185"
             md(f"""
             <div class="exec-hero-card" style="margin-bottom:1.5rem;border-left:5px solid #0891B2 !important">
               <div class="ehc-main">
@@ -4833,7 +5036,7 @@ def pagina_carteira() -> None:
         # Botão para calcular e sincronizar rendimento diário de todas as caixinhas
         c_sync1, c_sync2 = st.columns([3, 1], vertical_alignment="center")
         with c_sync1:
-            md("<div style='font-size:.88rem;color:#475569'><b>Atualização Automática do CDI:</b> Acumula o rendimento diário por dias úteis no saldo da sua Caixinha conforme o percentual que você definiu.</div>")
+            md("<div style='font-size:.88rem;color:#A3ABBD'><b>Atualização Automática do CDI:</b> Acumula o rendimento diário por dias úteis no saldo da sua Caixinha conforme o percentual que você definiu.</div>")
         with c_sync2:
             if st.button("⚡ Atualizar Rendimentos CDI", type="primary", use_container_width=True, help="Calcula e soma os rendimentos dos dias úteis decorridos"):
                 qtd_at, tot_rend_novo = atualizar_rendimentos_caixinhas_cdi(salvar=True)
@@ -4910,18 +5113,18 @@ def pagina_carteira() -> None:
                           <div class="asset-tk">
                             📦 {html.escape(cx['nome'])} 
                             <span class="chip chip-caixinhas">{html.escape(cx.get('banco', 'Nubank'))}</span>
-                            <span class="chip" style="background:#EDE9FE;color:#6D28D9;border:1px solid #DDD6FE;font-weight:700">⚡ {pct_cx:.0f}% do CDI ({taxa_anual_cx:.2f}% a.a.)</span>
+                            <span class="chip" style="background:rgba(139,92,246,.14);color:#C4B5FD;border:1px solid rgba(139,92,246,.35);font-weight:700">⚡ {pct_cx:.0f}% do CDI ({taxa_anual_cx:.2f}% a.a.)</span>
                           </div>
-                          <div style="font-size:1.7rem;font-weight:900;color:#15803D;margin:4px 0;letter-spacing:-.03em;font-variant-numeric:tabular-nums">{fmt_moeda(saldo_cx)}</div>
-                          <div style="display:flex;gap:18px;font-size:.8rem;color:#475569;flex-wrap:wrap;margin-bottom:6px">
+                          <div style="font-size:1.7rem;font-weight:900;color:#34D399;margin:4px 0;letter-spacing:-.03em;font-variant-numeric:tabular-nums">{fmt_moeda(saldo_cx)}</div>
+                          <div style="display:flex;gap:18px;font-size:.8rem;color:#A3ABBD;flex-wrap:wrap;margin-bottom:6px">
                             <span>⬆️ Guardei: <b>{fmt_moeda(tot_g)}</b></span>
                             <span>⬇️ Retirei: <b>{fmt_moeda(tot_r)}</b></span>
-                            <span>📈 Rendimento Bruto: <b style="color:#15803D">+{fmt_moeda(tot_rend)}</b></span>
+                            <span>📈 Rendimento Bruto: <b style="color:#34D399">+{fmt_moeda(tot_rend)}</b></span>
                           </div>
-                          <div style="display:flex;gap:14px;font-size:.76rem;color:#64748B;flex-wrap:wrap;background:#F8FAFC;padding:6px 10px;border-radius:8px;border:1px solid #E2E8F0">
+                          <div style="display:flex;gap:14px;font-size:.76rem;color:#8B93A7;flex-wrap:wrap;background:#0F1424;padding:6px 10px;border-radius:8px;border:1px solid rgba(148,163,184,.12)">
                             <span>🏛️ IR ({impostos_info['aliquota_ir']:.1f}%): <b>-{fmt_moeda(impostos_info['ir'])}</b></span>
                             <span>📉 IOF: <b>-{fmt_moeda(impostos_info['iof'])}</b></span>
-                            <span>💵 Líquido: <b style="color:#4F46E5">+{fmt_moeda(rend_liq_acum)}</b></span>
+                            <span>💵 Líquido: <b style="color:#A78BFA">+{fmt_moeda(rend_liq_acum)}</b></span>
                             <span>📊 Saldo Líquido: <b>{fmt_moeda(saldo_liq_est)}</b></span>
                             <span>⚡ Rende hoje: <b>+{fmt_moeda(ganho_dia_est)}/dia útil</b> (~{fmt_moeda(ganho_mes_est)}/mês)</span>
                           </div>
@@ -5093,9 +5296,9 @@ def pagina_dividendos() -> None:
 
     md(f"""
     <div class="stats" style="margin-top:1.2rem">
-      <div class="stat"><div class="stat-n" style="color:#2563EB">{fmt_moeda(tot_previsto + tot_recebido)}</div><div class="stat-l">Total previsto em {MESES_PT[m_p-1]}</div></div>
-      <div class="stat"><div class="stat-n" style="color:#D97706">{fmt_moeda(tot_previsto)}</div><div class="stat-l">A receber no mês</div></div>
-      <div class="stat"><div class="stat-n" style="color:#15803D">{fmt_moeda(tot_recebido)}</div><div class="stat-l">Já recebido na conta</div></div>
+      <div class="stat"><div class="stat-n" style="color:#60A5FA">{fmt_moeda(tot_previsto + tot_recebido)}</div><div class="stat-l">Total previsto em {MESES_PT[m_p-1]}</div></div>
+      <div class="stat"><div class="stat-n" style="color:#FBBF24">{fmt_moeda(tot_previsto)}</div><div class="stat-l">A receber no mês</div></div>
+      <div class="stat"><div class="stat-n" style="color:#34D399">{fmt_moeda(tot_recebido)}</div><div class="stat-l">Já recebido na conta</div></div>
     </div>
     """)
 
@@ -5107,9 +5310,9 @@ def pagina_dividendos() -> None:
         _prev_m.append(sum(float(p["valor"]) for p in db.get("proventos", []) if p["data"].startswith(_ch) and p.get("status") == "previsto"))
     _rot_m = [MESES_PT[i][:3] for i in range(12)]
     fig_prov = go.Figure()
-    fig_prov.add_bar(x=_rot_m, y=_rec_m, name="Recebido", marker=dict(color=[COR_ENTRADA if i == m_p - 1 else "#6EE7B7" for i in range(12)], cornerradius=5),
+    fig_prov.add_bar(x=_rot_m, y=_rec_m, name="Recebido", marker=dict(color=[COR_ENTRADA if i == m_p - 1 else "rgba(16,185,129,.35)" for i in range(12)], cornerradius=5),
                      hovertemplate="<b>%{x}</b><br>Recebido: R$ %{y:,.2f}<extra></extra>")
-    fig_prov.add_bar(x=_rot_m, y=_prev_m, name="Previsto", marker=dict(color=[COR_AZUL if i == m_p - 1 else "#93C5FD" for i in range(12)], cornerradius=5),
+    fig_prov.add_bar(x=_rot_m, y=_prev_m, name="Previsto", marker=dict(color=[COR_AZUL if i == m_p - 1 else "rgba(56,189,248,.35)" for i in range(12)], cornerradius=5),
                      hovertemplate="<b>%{x}</b><br>Previsto: R$ %{y:,.2f}<extra></extra>")
     estilizar(fig_prov, 300, barmode="stack", bargap=0.3)
     fig_prov.update_yaxes(tickprefix="R$ ", tickformat=",.0f")
@@ -5124,7 +5327,7 @@ def pagina_dividendos() -> None:
             with st.container(border=True):
                 c1, c2, c3, c4 = st.columns([1.5, 1.4, 1.3, 0.4], vertical_alignment="center")
                 c1.markdown(f"<div class='asset-tk'>{r['ticker']}</div><div class='asset-sub'>🗓️ {datetime.strptime(r['data'], '%Y-%m-%d').strftime('%d/%m/%Y')} · {r['tipo']}</div>", unsafe_allow_html=True)
-                c2.markdown(f"<span style='font-size:1.2rem;font-weight:800;color:#0B1220;font-variant-numeric:tabular-nums'>{fmt_moeda(r['valor'])}</span>", unsafe_allow_html=True)
+                c2.markdown(f"<span style='font-size:1.2rem;font-weight:800;color:#E8EBF4;font-variant-numeric:tabular-nums'>{fmt_moeda(r['valor'])}</span>", unsafe_allow_html=True)
 
                 with c3:
                     if r["status"] == "recebido":
@@ -5213,9 +5416,9 @@ def pagina_cartao() -> None:
         col_inf, col_acao_paga = st.columns([3.2, 1.2], vertical_alignment="center")
         with col_inf:
             if status_paga:
-                md(f"<div class='insight' style='background:#F0FDF4;border-color:#BBF7D0;margin-top:.4rem'><div>✅ <b>Fatura de {mes_fat_nome}/{ano_sel} (Mês Passado):</b> Marcada como <b>PAGA</b>.</div></div>")
+                md(f"<div class='insight' style='background:rgba(16,185,129,.10);border-color:rgba(16,185,129,.35);margin-top:.4rem'><div>✅ <b>Fatura de {mes_fat_nome}/{ano_sel} (Mês Passado):</b> Marcada como <b>PAGA</b>.</div></div>")
             else:
-                md(f"<div class='insight' style='background:#FFFBEB;border-color:#FDE68A;margin-top:.4rem'><div>⏳ <b>Fatura de {mes_fat_nome}/{ano_sel} (Mês Passado):</b> Consta como <b>Pendente</b>.</div></div>")
+                md(f"<div class='insight' style='background:rgba(245,158,11,.10);border-color:rgba(245,158,11,.35);margin-top:.4rem'><div>⏳ <b>Fatura de {mes_fat_nome}/{ano_sel} (Mês Passado):</b> Consta como <b>Pendente</b>.</div></div>")
         with col_acao_paga:
             if status_paga:
                 if st.button("Marcar como Pendente", key=f"btn_alt_paga_{fatura_chave_sel}", use_container_width=True):
@@ -5328,14 +5531,14 @@ def pagina_cartao() -> None:
 
     total_divida_que_falta = sum(it["saldo_restante"] for it in compras_do_mes if not it["eh_reembolso"])
 
-    stat_reemb_html = f"<div class='stat'><div class='stat-n' style='color:#059669'>-{fmt_moeda(total_reembolso_mes_sel)}</div><div class='stat-l'>Reembolsos abatidos</div></div>" if total_reembolso_mes_sel > 0 else ""
+    stat_reemb_html = f"<div class='stat'><div class='stat-n' style='color:#34D399'>-{fmt_moeda(total_reembolso_mes_sel)}</div><div class='stat-l'>Reembolsos abatidos</div></div>" if total_reembolso_mes_sel > 0 else ""
 
     md(f"""
     <div class="stats" style="margin-top:1.2rem">
-      <div class="stat"><div class="stat-n" style="color:#2563EB">{fmt_moeda(max(0.0, total_fatura_mes_sel))}</div><div class="stat-l">Fatura em {mes_fat_nome}/{ano_sel}</div></div>
-      <div class="stat"><div class="stat-n" style="color:#15803D">+{fmt_moeda(total_cashback_mes_sel)}</div><div class="stat-l">Cashback no mês</div></div>
+      <div class="stat"><div class="stat-n" style="color:#60A5FA">{fmt_moeda(max(0.0, total_fatura_mes_sel))}</div><div class="stat-l">Fatura em {mes_fat_nome}/{ano_sel}</div></div>
+      <div class="stat"><div class="stat-n" style="color:#34D399">+{fmt_moeda(total_cashback_mes_sel)}</div><div class="stat-l">Cashback no mês</div></div>
       {stat_reemb_html}
-      <div class="stat"><div class="stat-n" style="color:#B91C1C">{fmt_moeda(total_divida_que_falta)}</div><div class="stat-l">Dívida parcelada restante</div></div>
+      <div class="stat"><div class="stat-n" style="color:#FB7185">{fmt_moeda(total_divida_que_falta)}</div><div class="stat-l">Dívida parcelada restante</div></div>
       <div class="stat"><div class="stat-n">{len(compras_do_mes)}</div><div class="stat-l">Lançamentos nesta fatura</div></div>
     </div>
     """)
@@ -5365,7 +5568,7 @@ def pagina_cartao() -> None:
                         _rot = [k for k, _ in _cat_ord]
                         _val = [v for _, v in _cat_ord]
                         _cor = [SEQ_CORES[i % len(SEQ_CORES)] for i in range(len(_rot))]
-                        mostrar(fig_donut(_rot, _val, _cor, f"<b>{fmt_moeda(max(0.0, total_fatura_mes_sel), 0)}</b><br><span style='font-size:11px;color:#64748B'>fatura</span>", ALTURA_CARD, legenda=True))
+                        mostrar(fig_donut(_rot, _val, _cor, f"<b>{fmt_moeda(max(0.0, total_fatura_mes_sel), 0)}</b><br><span style='font-size:11px;color:#8B93A7'>fatura</span>", ALTURA_CARD, legenda=True))
                     else:
                         vazio("Reembolsos cobriram todos os gastos nesta fatura.")
                 else:
@@ -5424,15 +5627,15 @@ def pagina_cartao() -> None:
             eh_reemb = item.get("eh_reembolso", False)
             with st.container(border=True):
                 c_nom, c_parc, c_sal, c_cash, c_ed, c_del = st.columns([1.6, 1.4, 1.3, 1.1, 0.4, 0.4], vertical_alignment="center")
-                tag_reemb = "<span class='chip' style='background:#DCFCE7;color:#15803D;border:1px solid #BBF7D0;font-weight:700'>↩️ Reembolso</span>" if eh_reemb else ""
+                tag_reemb = "<span class='chip' style='background:rgba(16,185,129,.14);color:#34D399;border:1px solid rgba(16,185,129,.35);font-weight:700'>↩️ Reembolso</span>" if eh_reemb else ""
                 c_nom.markdown(f"<div class='asset-tk'>{html.escape(item['descricao'])} <span class='chip chip-cartao'>{html.escape(item['cartao'])}</span> {tag_reemb}</div><div class='asset-sub'>{html.escape(item['categoria'])} · {datetime.strptime(item['data_compra'], '%Y-%m-%d').strftime('%d/%m/%Y')}</div>", unsafe_allow_html=True)
                 if eh_reemb:
-                    c_parc.markdown(f"<div class='cell-l'>Abatimento da fatura</div><div class='cell-big' style='color:#15803D'>-{fmt_moeda(item['valor_parcela'])}</div>", unsafe_allow_html=True)
-                    c_sal.markdown("<div style='color:#15803D;font-weight:700;font-size:.92rem'>Descontado</div><div class='asset-sub'>Retirado da fatura</div>", unsafe_allow_html=True)
+                    c_parc.markdown(f"<div class='cell-l'>Abatimento da fatura</div><div class='cell-big' style='color:#34D399'>-{fmt_moeda(item['valor_parcela'])}</div>", unsafe_allow_html=True)
+                    c_sal.markdown("<div style='color:#34D399;font-weight:700;font-size:.92rem'>Descontado</div><div class='asset-sub'>Retirado da fatura</div>", unsafe_allow_html=True)
                 else:
                     c_parc.markdown(f"<div class='cell-l'>Parcela {item['parcela_atual']} de {item['parcelas_total']}</div><div class='cell-big'>{fmt_moeda(item['valor_parcela'])}</div>", unsafe_allow_html=True)
-                    c_sal.markdown(f"<div style='color:#B91C1C;font-weight:700;font-size:.92rem'>Falta: {fmt_moeda(item['saldo_restante'])}</div><div class='asset-sub'>Restam {item['parcelas_restantes']} parcelas</div>", unsafe_allow_html=True)
-                c_cash.markdown(f"<span class='badge-status status-alta'>+{fmt_moeda(item['cashback'])}</span>" if item["cashback"] > 0 else "<span style='font-size:.78rem;color:#94A3B8'>Sem cashback</span>", unsafe_allow_html=True)
+                    c_sal.markdown(f"<div style='color:#FB7185;font-weight:700;font-size:.92rem'>Falta: {fmt_moeda(item['saldo_restante'])}</div><div class='asset-sub'>Restam {item['parcelas_restantes']} parcelas</div>", unsafe_allow_html=True)
+                c_cash.markdown(f"<span class='badge-status status-alta'>+{fmt_moeda(item['cashback'])}</span>" if item["cashback"] > 0 else "<span style='font-size:.78rem;color:#7A8299'>Sem cashback</span>", unsafe_allow_html=True)
 
                 with c_ed:
                     with st.popover(":material/edit:", use_container_width=True):
@@ -5508,7 +5711,7 @@ def pagina_divida_parcelada() -> None:
 
     md(f"""
     <div class="stats" style="margin-top:1.2rem">
-      <div class="stat"><div class="stat-n" style="color:#B91C1C">{fmt_moeda(total_falta)}</div><div class="stat-l">Falta pagar no total</div></div>
+      <div class="stat"><div class="stat-n" style="color:#FB7185">{fmt_moeda(total_falta)}</div><div class="stat-l">Falta pagar no total</div></div>
       <div class="stat"><div class="stat-n">{len(itens)}</div><div class="stat-l">Compras parceladas</div></div>
       <div class="stat"><div class="stat-n">{total_parcelas}</div><div class="stat-l">Parcelas restantes</div></div>
       <div class="stat"><div class="stat-n">{ate_geral_txt}</div><div class="stat-l">Última parcela</div></div>
@@ -5526,7 +5729,7 @@ def pagina_divida_parcelada() -> None:
                 c_prox.markdown(f"<div class='cell-l'>Próxima parcela</div><div class='cell-big'>{it['proxima']} de {it['parcelas_total']}</div>", unsafe_allow_html=True)
                 c_val.markdown(f"<div class='cell-l'>Valor da parcela</div><div class='cell-big'>{fmt_moeda(it['valor_parcela'])}</div>", unsafe_allow_html=True)
                 c_rest.markdown(f"<div class='cell-l'>Faltam</div><div class='cell-big'>{it['restantes']} parcelas</div>", unsafe_allow_html=True)
-                c_falta.markdown(f"<div class='cell-l'>Total que falta</div><div class='cell-big' style='color:#B91C1C'>{fmt_moeda(it['falta'])}</div>", unsafe_allow_html=True)
+                c_falta.markdown(f"<div class='cell-l'>Total que falta</div><div class='cell-big' style='color:#FB7185'>{fmt_moeda(it['falta'])}</div>", unsafe_allow_html=True)
                 c_ate.markdown(f"<div class='cell-l'>Até quando</div><div class='cell-big'>{MESES_PT[it['ate'][1] - 1]} de {it['ate'][0]}</div>", unsafe_allow_html=True)
 
 def pagina_conta_debito() -> None:
@@ -5620,13 +5823,13 @@ def pagina_conta_debito() -> None:
     total_nota_sai = sum(float(t["valor"]) for t in transacoes_mes if t["tipo"] == "Saída (-)" and (t.get("meio") == "Dinheiro em Nota" or t.get("categoria") == "Dinheiro em Nota"))
     total_nota_mov = total_nota_ent + total_nota_sai
 
-    stat_nota_html = f"<div class='stat'><div class='stat-n' style='color:#D97706'>{fmt_moeda(total_nota_mov)}</div><div class='stat-l'>Dinheiro em nota ({'+' if total_nota_ent>=total_nota_sai else ''}{fmt_moeda(total_nota_ent - total_nota_sai)})</div></div>" if total_nota_mov > 0 else ""
+    stat_nota_html = f"<div class='stat'><div class='stat-n' style='color:#FBBF24'>{fmt_moeda(total_nota_mov)}</div><div class='stat-l'>Dinheiro em nota ({'+' if total_nota_ent>=total_nota_sai else ''}{fmt_moeda(total_nota_ent - total_nota_sai)})</div></div>" if total_nota_mov > 0 else ""
 
     md(f"""
     <div class="stats" style="margin-top:1.2rem">
-      <div class="stat"><div class="stat-n" style="color:#15803D">+{fmt_moeda(total_ent)}</div><div class="stat-l">Total de entradas em {nome_mes_deb}</div></div>
-      <div class="stat"><div class="stat-n" style="color:#B91C1C">-{fmt_moeda(total_sai)}</div><div class="stat-l">Total de saídas em {nome_mes_deb}</div></div>
-      <div class="stat"><div class="stat-n" style="color:{'#15803D' if saldo_conta_mes >= 0 else '#B91C1C'}">{fmt_moeda(saldo_conta_mes)}</div><div class="stat-l">Saldo da conta em {nome_mes_deb}</div></div>
+      <div class="stat"><div class="stat-n" style="color:#34D399">+{fmt_moeda(total_ent)}</div><div class="stat-l">Total de entradas em {nome_mes_deb}</div></div>
+      <div class="stat"><div class="stat-n" style="color:#FB7185">-{fmt_moeda(total_sai)}</div><div class="stat-l">Total de saídas em {nome_mes_deb}</div></div>
+      <div class="stat"><div class="stat-n" style="color:{'#34D399' if saldo_conta_mes >= 0 else '#FB7185'}">{fmt_moeda(saldo_conta_mes)}</div><div class="stat-l">Saldo da conta em {nome_mes_deb}</div></div>
       {stat_nota_html}
     </div>
     """)
@@ -5656,12 +5859,12 @@ def pagina_conta_debito() -> None:
                     _dias = list(range(1, _ate + 1))
                     _vals = [_saidas_dia.get(d, 0.0) for d in _dias]
                     _pico = max(_vals)
-                    _cores = ["#BE123C" if v == _pico else "#F43F5E" for v in _vals]
+                    _cores = ["#F43F5E" if v == _pico else "rgba(244,63,94,.45)" for v in _vals]
                     fig_dia = go.Figure(go.Bar(
                         x=[date(ano_deb, mes_deb, d) for d in _dias], y=_vals, marker=dict(color=_cores, cornerradius=4),
                         customdata=[_qtd_dia.get(d, 0) for d in _dias],
                         hovertemplate="<b>%{x|%d/%m}</b><br>Saiu: R$ %{y:,.2f}<br>%{customdata} lançamento(s)<extra></extra>"))
-                    fig_dia.add_hline(y=_media_dia, line=dict(color="#64748B", width=1.5, dash="dash"))
+                    fig_dia.add_hline(y=_media_dia, line=dict(color="#8B93A7", width=1.5, dash="dash"))
                     estilizar(fig_dia, ALTURA_CARD, legenda=False, margin=dict(l=10, r=10, t=10, b=10), bargap=0.25)
                     fig_dia.update_xaxes(tickformat="%d/%m", nticks=8)
                     fig_dia.update_yaxes(tickprefix="R$ ", tickformat=",.0f")
@@ -5702,11 +5905,11 @@ def pagina_conta_debito() -> None:
     else:
         for t in sorted(transacoes_exibidas, key=lambda x: (x["data"], x["id"]), reverse=True):
             eh_ent = t["tipo"] == "Entrada (+)"
-            cor_val = "#15803D" if eh_ent else "#B91C1C"
+            cor_val = "#34D399" if eh_ent else "#FB7185"
             sinal = "+" if eh_ent else "-"
             chip_t = "chip-entrada" if eh_ent else "chip-saida"
             eh_nota = t.get("meio") == "Dinheiro em Nota" or t.get("categoria") == "Dinheiro em Nota"
-            chip_nota = "<span class='chip' style='background:#FEF3C7;color:#B45309;border:1px solid #FDE68A;font-weight:700'>💵 Dinheiro em Nota</span>" if eh_nota else ""
+            chip_nota = "<span class='chip' style='background:rgba(245,158,11,.14);color:#FBBF24;border:1px solid rgba(245,158,11,.35);font-weight:700'>💵 Dinheiro em Nota</span>" if eh_nota else ""
 
             with st.container(border=True):
                 c1, c2, c3, c4 = st.columns([1.8, 1.1, 0.55, 0.45], vertical_alignment="center")
@@ -5802,10 +6005,10 @@ def pagina_devedores() -> None:
         chave_hoje = hoje.strftime("%Y-%m")
         md(f"""
         <div class="stats">
-          <div class="stat"><div class="stat-n" style="color:#0B1220">{fmt_moeda(tot_receber)}</div><div class="stat-l">Total a receber</div></div>
-          <div class="stat"><div class="stat-n" style="color:#B91C1C">{fmt_moeda(tot_atrasado)}</div><div class="stat-l">Em atraso (parcelas vencidas)</div></div>
-          <div class="stat"><div class="stat-n" style="color:#2563EB">{fmt_moeda(previsto_devedores_no_mes(chave_hoje))}</div><div class="stat-l">Parcelas que vencem em {MESES_PT[hoje.month-1]}</div></div>
-          <div class="stat"><div class="stat-n" style="color:#15803D">{fmt_moeda(recebido_devedores_no_mes(chave_hoje))}</div><div class="stat-l">Recebido em {MESES_PT[hoje.month-1]}</div></div>
+          <div class="stat"><div class="stat-n" style="color:#E8EBF4">{fmt_moeda(tot_receber)}</div><div class="stat-l">Total a receber</div></div>
+          <div class="stat"><div class="stat-n" style="color:#FB7185">{fmt_moeda(tot_atrasado)}</div><div class="stat-l">Em atraso (parcelas vencidas)</div></div>
+          <div class="stat"><div class="stat-n" style="color:#60A5FA">{fmt_moeda(previsto_devedores_no_mes(chave_hoje))}</div><div class="stat-l">Parcelas que vencem em {MESES_PT[hoje.month-1]}</div></div>
+          <div class="stat"><div class="stat-n" style="color:#34D399">{fmt_moeda(recebido_devedores_no_mes(chave_hoje))}</div><div class="stat-l">Recebido em {MESES_PT[hoje.month-1]}</div></div>
         </div>
         """)
 
@@ -5826,12 +6029,12 @@ def pagina_devedores() -> None:
         linhas_pessoas = []
         for nome_p, rp in sorted(resumo_pessoas.items(), key=lambda kv: -kv[1]["falta"]):
             ainda_mes = max(0.0, rp["previsto"] - rp["recebido"])
-            cor_atr = "#B91C1C" if rp["atraso"] > 0.005 else "#94A3B8"
+            cor_atr = "#FB7185" if rp["atraso"] > 0.005 else "#7A8299"
             linhas_pessoas.append(
-                f"<tr><td><div class='dv-nome'><span class='avatar' style='width:34px;height:34px;font-size:.74rem;background:#EEF2FF;color:#4F46E5'>{html.escape(nome_p[:2].upper())}</span>{html.escape(nome_p)}</div></td>"
+                f"<tr><td><div class='dv-nome'><span class='avatar' style='width:34px;height:34px;font-size:.74rem;background:rgba(139,92,246,.12);color:#A78BFA'>{html.escape(nome_p[:2].upper())}</span>{html.escape(nome_p)}</div></td>"
                 f"<td class='num'>{fmt_moeda(rp['previsto'])}</td>"
-                f"<td class='num' style='color:#15803D'>{fmt_moeda(rp['recebido'])}</td>"
-                f"<td class='num' style='color:#2563EB'>{fmt_moeda(ainda_mes)}</td>"
+                f"<td class='num' style='color:#34D399'>{fmt_moeda(rp['recebido'])}</td>"
+                f"<td class='num' style='color:#60A5FA'>{fmt_moeda(ainda_mes)}</td>"
                 f"<td class='num' style='color:{cor_atr}'>{fmt_moeda(rp['atraso'])}</td>"
                 f"<td class='num dv-total'>{fmt_moeda(rp['falta'])}</td></tr>"
             )
@@ -5854,14 +6057,14 @@ def pagina_devedores() -> None:
         for nome_pessoa, dividas in sorted(pessoas_agrupadas.items()):
             tot_falta = sum(calcular_atraso_real_divida(it)["falta_total"] for it in dividas)
             tot_atraso = sum(calcular_atraso_real_divida(it)["valor_atraso"] for it in dividas)
-            cor_topo = "#B91C1C" if tot_atraso > 0 else ("#2563EB" if tot_falta > 0 else "#15803D")
+            cor_topo = "#FB7185" if tot_atraso > 0 else ("#60A5FA" if tot_falta > 0 else "#34D399")
             md(f"""
             <div class="person">
               <div style="display:flex;align-items:center;gap:12px">
-                <div class="avatar" style="background:#EEF2FF;color:#4F46E5">{html.escape(nome_pessoa[:2].upper())}</div>
-                <div style="font-size:1.05rem;font-weight:800;color:#0B1220;letter-spacing:-.01em">{html.escape(nome_pessoa)}</div>
+                <div class="avatar" style="background:rgba(139,92,246,.12);color:#A78BFA">{html.escape(nome_pessoa[:2].upper())}</div>
+                <div style="font-size:1.05rem;font-weight:800;color:#E8EBF4;letter-spacing:-.01em">{html.escape(nome_pessoa)}</div>
               </div>
-              <div style="font-size:.88rem;font-weight:600;color:#64748B">Total que deve: <b style="color:{cor_topo};font-size:1.02rem">{fmt_moeda(tot_falta)}</b></div>
+              <div style="font-size:.88rem;font-weight:600;color:#8B93A7">Total que deve: <b style="color:{cor_topo};font-size:1.02rem">{fmt_moeda(tot_falta)}</b></div>
             </div>
             """)
 
@@ -5889,25 +6092,25 @@ def pagina_devedores() -> None:
 
                     with c_parc:
                         if info["status"] == "quitado":
-                            md(f"<div class='cell-l'>Total recebido</div><div class='cell-big' style='color:#15803D'>{fmt_moeda(info['total_pago'])}</div>")
+                            md(f"<div class='cell-l'>Total recebido</div><div class='cell-big' style='color:#34D399'>{fmt_moeda(info['total_pago'])}</div>")
                         else:
                             md(f"""
                             <div>
                               <div class="cell-l">{dev['parcelas_total']}x de</div>
                               <div class="cell-big">{fmt_moeda(info['v_parc'])}</div>
-                              <div class="cell-l" style="margin-top:3px">Recebido: <b style="color:#15803D">{fmt_moeda(info['total_pago'])}</b></div>
+                              <div class="cell-l" style="margin-top:3px">Recebido: <b style="color:#34D399">{fmt_moeda(info['total_pago'])}</b></div>
                             </div>
                             """)
 
                     with c_val:
                         if info["status"] == "quitado":
-                            md("<div class='cell-l'>Situação</div><div class='cell-big' style='color:#15803D'>Quitado</div>")
+                            md("<div class='cell-l'>Situação</div><div class='cell-big' style='color:#34D399'>Quitado</div>")
                         elif info["valor_atraso"] > 0:
                             md(f"""
                             <div>
                               <div class="cell-l">Em atraso</div>
-                              <div class="cell-big" style="color:#B91C1C">{fmt_moeda(info['valor_atraso'])}</div>
-                              <div class="cell-l" style="margin-top:3px">Falta no total: <b style="color:#0B1220">{fmt_moeda(info['falta_total'])}</b></div>
+                              <div class="cell-big" style="color:#FB7185">{fmt_moeda(info['valor_atraso'])}</div>
+                              <div class="cell-l" style="margin-top:3px">Falta no total: <b style="color:#E8EBF4">{fmt_moeda(info['falta_total'])}</b></div>
                             </div>
                             """)
                         else:
@@ -5915,7 +6118,7 @@ def pagina_devedores() -> None:
                             <div>
                               <div class="cell-l">Próxima parcela</div>
                               <div class="cell-big">{fmt_moeda(min(info['v_parc'], info['falta_total']))}</div>
-                              <div class="cell-l" style="margin-top:3px">Vence em <b style="color:#0B1220">{info['proximo_venc'].strftime('%d/%m/%Y') if info['proximo_venc'] else '—'}</b></div>
+                              <div class="cell-l" style="margin-top:3px">Vence em <b style="color:#E8EBF4">{info['proximo_venc'].strftime('%d/%m/%Y') if info['proximo_venc'] else '—'}</b></div>
                             </div>
                             """)
 
@@ -5991,7 +6194,7 @@ def pagina_devedores() -> None:
                                     dt_pg_txt = str(pg.get("data", ""))
                                 h1, h2, h3, h4 = st.columns([1.2, 1.2, 0.6, 0.6], vertical_alignment="center")
                                 h1.markdown(f"<div class='cell-l'>Data</div><div class='cell-v'>{dt_pg_txt}</div>", unsafe_allow_html=True)
-                                h2.markdown(f"<div class='cell-l'>Valor</div><div class='cell-v' style='color:#15803D'>{fmt_moeda(pg['valor'])}</div>", unsafe_allow_html=True)
+                                h2.markdown(f"<div class='cell-l'>Valor</div><div class='cell-v' style='color:#34D399'>{fmt_moeda(pg['valor'])}</div>", unsafe_allow_html=True)
                                 with h3:
                                     with st.popover(":material/edit:", use_container_width=True, help="Ajustar data / valor"):
                                         st.markdown("**Ajustar recebimento**")
@@ -6030,7 +6233,7 @@ def pagina_devedores() -> None:
                 with st.container(border=True):
                     h_nome, h_tot, h_ult = st.columns([2.2, 1.4, 1.4], vertical_alignment="center")
                     h_nome.markdown(f"<div class='asset-tk'>{html.escape(dev['nome'].strip().title())}</div><div class='asset-sub'>{html.escape(dev['descricao'])} · {dev['parcelas_total']}x de {fmt_moeda(float(dev['valor_parcela']))}</div>", unsafe_allow_html=True)
-                    h_tot.markdown(f"<div class='cell-l'>Total recebido</div><div class='cell-big' style='color:#15803D'>{fmt_moeda(tot_rec)}</div>", unsafe_allow_html=True)
+                    h_tot.markdown(f"<div class='cell-l'>Total recebido</div><div class='cell-big' style='color:#34D399'>{fmt_moeda(tot_rec)}</div>", unsafe_allow_html=True)
                     h_ult.markdown(f"<div class='cell-l'>Último recebimento</div><div class='cell-big'>{ult_txt}</div>", unsafe_allow_html=True)
 
 # ==============================================================================
@@ -6072,7 +6275,7 @@ def pagina_metas() -> None:
         <div class="meter-box">
           <div class="meter-top">
             <div><div class="meter-l">Patrimônio atual</div><div class="meter-v">{fmt_moeda(patrimonio_total)}</div></div>
-            <div style="text-align:right"><div class="meter-l">Meta de patrimônio</div><div class="meter-v" style="color:#4F46E5;font-size:1.2rem">{fmt_moeda(meta_p)}</div></div>
+            <div style="text-align:right"><div class="meter-l">Meta de patrimônio</div><div class="meter-v" style="color:#A78BFA;font-size:1.2rem">{fmt_moeda(meta_p)}</div></div>
           </div>
           {barra_progresso(pct, None, 12)}
           <div class="meter-f"><span><b>{pct}%</b> atingido</span><span>Faltam <b>{fmt_moeda(falta_meta)}</b></span></div>
@@ -6083,7 +6286,7 @@ def pagina_metas() -> None:
         <div class="meter-box">
           <div class="meter-top">
             <div><div class="meter-l">Renda passiva média (12 meses)</div><div class="meter-v">{fmt_moeda(_media12)}</div></div>
-            <div style="text-align:right"><div class="meter-l">Meta de renda mensal</div><div class="meter-v" style="color:#4F46E5;font-size:1.2rem">{fmt_moeda(meta_r)}</div></div>
+            <div style="text-align:right"><div class="meter-l">Meta de renda mensal</div><div class="meter-v" style="color:#A78BFA;font-size:1.2rem">{fmt_moeda(meta_r)}</div></div>
           </div>
           {barra_progresso(_pct_renda, None, 12)}
           <div class="meter-f"><span><b>{min(_pct_renda, 999):.0f}%</b> da meta</span><span>Faltam <b>{fmt_moeda(max(0.0, meta_r - _media12))}</b> por mês</span></div>
