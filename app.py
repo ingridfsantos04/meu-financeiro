@@ -5662,9 +5662,6 @@ def pagina_cartao() -> None:
             dt_compra_obj = hoje
         mes_compra_chave = f"{dt_compra_obj.year:04d}-{dt_compra_obj.month:02d}"
 
-        if mes_compra_chave == fatura_chave_sel and not eh_reemb:
-            total_cashback_mes_sel += float(c.get("cashback_reais", 0.0))
-
         ano_ini, mes_ini = inicio_fatura_compra(c)
 
         for p_idx in range(1, p_tot + 1):
@@ -5684,6 +5681,8 @@ def pagina_cartao() -> None:
             if fat_chave == fatura_chave_sel:
                 parc_restantes_depois = max(0, p_tot - p_idx)
                 saldo_devedor_depois = parc_restantes_depois * v_parc
+                if p_idx == 1 and not eh_reemb:
+                    total_cashback_mes_sel += float(c.get("cashback_reais", 0.0))
                 if eh_reemb:
                     total_fatura_mes_sel -= v_parc
                     total_reembolso_mes_sel += v_parc
@@ -5695,7 +5694,8 @@ def pagina_cartao() -> None:
                     "descricao": c["descricao"], "cartao": c["cartao"], "categoria": c["categoria"],
                     "valor_total": v_tot, "parcela_atual": p_idx, "parcelas_total": p_tot, "valor_parcela": v_parc,
                     "parcelas_restantes": parc_restantes_depois, "saldo_restante": saldo_devedor_depois,
-                    "cashback": float(c.get("cashback_reais", 0.0)) if mes_compra_chave == fatura_chave_sel and not eh_reemb else 0.0,
+                    "cashback": float(c.get("cashback_reais", 0.0)) if (p_idx == 1 and not eh_reemb) else 0.0,
+                    "cashback_total": float(c.get("cashback_reais", 0.0)),
                     "data_compra": c["data_compra"], "ano_inicio": ano_ini, "mes_inicio": mes_ini
                 })
 
@@ -5816,7 +5816,7 @@ def pagina_cartao() -> None:
                         e_tot = st.number_input("Total (R$)", value=float(item["valor_total"]), key=f"ed_tot_{item['id']}")
                         e_parc = st.number_input("Parcelas", min_value=1, value=int(item["parcelas_total"]), key=f"ed_parc_{item['id']}")
                         e_vparc = st.number_input("Valor Parcela (R$)", value=float(item["valor_parcela"]), key=f"ed_vp_{item['id']}")
-                        e_cash = st.number_input("Cashback (R$)", value=float(item["cashback"]), key=f"ed_cb_{item['id']}")
+                        e_cash = st.number_input("Cashback (R$)", value=float(item["cashback_total"]), key=f"ed_cb_{item['id']}")
                         if st.button("Salvar Edição", key=f"btn_e_{item['id']}", type="primary"):
                             for cp in db["cartao_compras"]:
                                 if cp["id"] == item["id"]:
