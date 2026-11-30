@@ -2581,6 +2581,25 @@ hr { border-color: var(--line) !important; }
   .ehc-tile-l { font-size: .62rem !important; }
 }
 
+/* ---------- Somador de parcelas (Dívida Parcelada) ---------- */
+[class*="st-key-somador_"] { position: sticky; top: .5rem; z-index: 50; }
+[class*="st-key-somador_"] [data-testid="stVerticalBlockBorderWrapper"], [class*="st-key-somador_"] {
+  background: radial-gradient(420px 180px at 100% 0%, rgba(139,92,246,.22), transparent 70%), var(--paper) !important;
+  border-color: rgba(139,92,246,.40) !important;
+}
+.sm-wrap { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+.sm-l { color: var(--ink-3); font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.sm-n { font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 2rem; letter-spacing: -.03em; color: var(--brand-2); font-variant-numeric: tabular-nums; margin-top: 4px; }
+.sm-s { color: var(--ink-3); font-size: .8rem; }
+.sm-b { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-size: .78rem; color: var(--ink-3); }
+.sm-b b { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) {
+  [class*="st-key-somador_"] { top: 0; }
+  [class*="st-key-somador_"] [data-testid="stHorizontalBlock"] { flex-wrap: nowrap !important; gap: 8px !important; }
+  [class*="st-key-somador_"] [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] { min-width: 0 !important; flex: 1 1 0 !important; width: auto !important; }
+  .sm-n { font-size: 1.6rem; } .sm-b { align-items: flex-start; }
+}
+
 /* ---------- Saldo automático da conta ---------- */
 .sc-wrap { padding: .2rem .2rem .4rem; }
 .sc-l { color: var(--ink-3); font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; display: flex; align-items: center; gap: 8px; }
@@ -6413,11 +6432,38 @@ def parcelas_em_aberto():
         if not abertas:
             continue
         itens.append({
+            "uid": str(c.get("id") or f"{c.get('descricao', '')}-{c.get('data_compra', '')}-{p_tot}"),
             "descricao": c.get("descricao", ""), "cartao": c.get("cartao", ""), "categoria": c.get("categoria", ""),
             "valor_parcela": v_parc, "parcelas_total": p_tot, "abertas": abertas,
             "restantes": len(abertas), "proxima": abertas[0][1], "falta": len(abertas) * v_parc, "ate": ultima,
         })
     return itens
+
+def _chave_soma(ctx, uid):
+    return f"dp_soma_{ctx}_{uid}"
+
+def _marcar_soma(ctx, uids, valor):
+    for u in uids:
+        st.session_state[_chave_soma(ctx, u)] = valor
+
+def painel_somador(lista, ctx, mostra_falta):
+    """Painel que soma as parcelas marcadas em 'Somar' (a marcação fica em cada compra)."""
+    marcadas = [x for x in lista if st.session_state.get(_chave_soma(ctx, x["uid"]), False)]
+    soma_parc = sum(x["valor_parcela"] for x in marcadas)
+    soma_falta = sum(x["falta"] for x in marcadas)
+    uids = [x["uid"] for x in lista]
+    with st.container(border=True, key=f"somador_{ctx}"):
+        extra = (f"<div class='sm-b'><span>Total que falta dessas compras</span><b style='color:#FB7185'>{fmt_moeda(soma_falta)}</b></div>"
+                 if mostra_falta else "")
+        md(f"""<div class='sm-wrap'>
+          <div class='sm-a'><div class='sm-l'>🧮 Somar parcelas</div>
+            <div class='sm-n'>{fmt_moeda(soma_parc)}</div>
+            <div class='sm-s'>{len(marcadas)} de {len(lista)} compra(s) marcada(s) · marque “Somar” nas compras abaixo</div></div>
+          {extra}</div>""")
+        b1, b2 = st.columns(2)
+        b1.button("Marcar todas", key=f"sm_all_{ctx}", width="stretch", on_click=_marcar_soma, args=(ctx, uids, True))
+        b2.button("Limpar", key=f"sm_clr_{ctx}", width="stretch", on_click=_marcar_soma, args=(ctx, uids, False),
+                  disabled=not marcadas)
 
 def _txt_mes(chave):
     return f"{MESES_PT[int(chave[5:7]) - 1]}/{chave[:4]}"
@@ -6462,9 +6508,11 @@ def pagina_divida_parcelada() -> None:
         if not itens:
             vazio("Nenhuma compra parcelada com parcelas em aberto.", "🎉")
             return
+        painel_somador(itens, "todos", mostra_falta=True)
         for it in itens:
             with st.container(border=True):
-                c_nom, c_prox, c_val, c_rest, c_falta, c_ate = st.columns([2.0, 1.1, 1.0, 1.0, 1.2, 1.2], vertical_alignment="center")
+                c_chk, c_nom, c_prox, c_val, c_rest, c_falta, c_ate = st.columns([0.55, 2.0, 1.1, 1.0, 1.0, 1.2, 1.2], vertical_alignment="center")
+                c_chk.checkbox("Somar", key=_chave_soma("todos", it["uid"]))
                 c_nom.markdown(f"<div class='asset-tk'>{html.escape(it['descricao'])} <span class='chip chip-cartao'>{html.escape(it['cartao'])}</span></div><div class='asset-sub'>{html.escape(it['categoria'])}</div>", unsafe_allow_html=True)
                 c_prox.markdown(f"<div class='cell-l'>Próxima parcela</div><div class='cell-big'>{it['proxima']} de {it['parcelas_total']}</div>", unsafe_allow_html=True)
                 c_val.markdown(f"<div class='cell-l'>Valor da parcela</div><div class='cell-big'>{fmt_moeda(it['valor_parcela'])}</div>", unsafe_allow_html=True)
@@ -6508,9 +6556,11 @@ def pagina_divida_parcelada() -> None:
         vazio(f"Nenhuma compra termina em {nome_mes}." if modo == "Só última parcela"
               else f"Nenhuma parcela em {nome_mes}.", "🎉")
         return
+    painel_somador(lista, mes_sel, mostra_falta=False)
     for x in lista:
         with st.container(border=True):
-            c_nom, c_parc, c_val, c_dep, c_falta = st.columns([2.1, 1.2, 1.0, 1.1, 1.2], vertical_alignment="center")
+            c_chk, c_nom, c_parc, c_val, c_dep, c_falta = st.columns([0.55, 2.1, 1.2, 1.0, 1.1, 1.2], vertical_alignment="center")
+            c_chk.checkbox("Somar", key=_chave_soma(mes_sel, x["uid"]))
             selo = " <span class='badge-status status-alta'>Última parcela</span>" if x["eh_ultima"] else ""
             c_nom.markdown(f"<div class='asset-tk'>{html.escape(x['descricao'])} <span class='chip chip-cartao'>{html.escape(x['cartao'])}</span>{selo}</div><div class='asset-sub'>{html.escape(x['categoria'])}</div>", unsafe_allow_html=True)
             c_parc.markdown(f"<div class='cell-l'>Parcela em {MESES_PT[int(mes_sel[5:7]) - 1]}</div><div class='cell-big'>{x['parcela_mes']} de {x['parcelas_total']}</div>", unsafe_allow_html=True)
