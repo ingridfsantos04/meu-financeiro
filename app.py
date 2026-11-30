@@ -46,6 +46,10 @@ LINK_COMPRA = "https://pay.kiwify.com.br/z9ynIE5"
 # True  = volta a vender: o botão leva para o checkout acima.
 VENDAS_ATIVAS = False
 
+# Endereço oficial do site: o link de confirmação enviado por e-mail volta para cá
+# (precisa estar também em Supabase → Authentication → URL Configuration → Redirect URLs)
+APP_URL = os.environ.get("APP_URL", "https://organizagrana.streamlit.app")
+
 # Foto de apresentação do sistema (mostrada na tela de login).
 # Salve a imagem com UM destes nomes na mesma pasta do app.py (ou dentro de /assets).
 IMAGENS_APRESENTACAO = [
@@ -2577,6 +2581,16 @@ hr { border-color: var(--line) !important; }
   .ehc-tile-l { font-size: .62rem !important; }
 }
 
+/* ---------- Saldo automático da conta ---------- */
+.sc-wrap { padding: .2rem .2rem .4rem; }
+.sc-l { color: var(--ink-3); font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; display: flex; align-items: center; gap: 8px; }
+.sc-n { font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 2.1rem; letter-spacing: -.035em; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.sc-s { color: var(--ink-3); font-size: .82rem; margin-top: 2px; }
+.sc-rows { margin-top: .8rem; border-top: 1px solid var(--line); padding-top: .5rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); column-gap: 28px; }
+.sc-row { display: flex; justify-content: space-between; gap: 10px; padding: .32rem 0; font-size: .84rem; color: var(--ink-2); border-bottom: 1px dashed var(--line-2); }
+.sc-row b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 640px) { .sc-n { font-size: 1.7rem; } .sc-rows { grid-template-columns: 1fr; } }
+
 /* ---------- Painel de devedores ---------- */
 .dvp { display: grid; grid-template-columns: 1.35fr 1fr 1fr; gap: 16px; margin-bottom: 1.6rem; }
 .dvp-main, .dvp-side {
@@ -2907,7 +2921,7 @@ def _form_cadastro():
         st.error("As senhas não coincidem.")
     else:
         try:
-            res = supabase.auth.sign_up({"email": email_c, "password": senha_c, "options": {"data": {"nome": nome_c}}})
+            res = supabase.auth.sign_up({"email": email_c, "password": senha_c, "options": {"data": {"nome": nome_c}, "email_redirect_to": APP_URL}})
         except Exception as e:
             msg = str(e).lower()
             if "already" in msg or "registered" in msg or "exists" in msg:
@@ -3462,12 +3476,139 @@ def obter_caixinha_fluxo():
             return c
     return caixinhas[0]
 
-def saldo_conta_informado():
-    """Saldo real da conta corrente informado pelo usuário (None se nunca foi informado)."""
+# ------------------------------------------------------------------------------
+# SALDO DA CONTA AUTOMÁTICO (como um extrato de banco)
+# O cliente informa o saldo do banco UMA vez (ponto de partida). Daí em diante o saldo
+# é recalculado sozinho a cada tela, somando tudo o que aconteceu depois desse ponto:
+#   + entradas / - saídas em Movimentações (exceto dinheiro em nota)
+#   - dinheiro guardado em caixinha / + dinheiro retirado da caixinha (quando marcado)
+#   - contas fixas e faturas do cartão marcadas como pagas
+# Nada é "somado no saldo" na hora do lançamento: apagar ou editar um lançamento
+# corrige o saldo automaticamente.
+# ------------------------------------------------------------------------------
+def eh_dinheiro_em_nota(t):
+    return t.get("meio") == "Dinheiro em Nota" or t.get("categoria") == "Dinheiro em Nota"
+
+def eventos_conta():
+    """Tudo que mexe no saldo da conta: (data 'AAAA-MM-DD', momento do registro ou None, valor com sinal, grupo)."""
+    ev = []
+    for t in db.get("transacoes_debito", []):
+        if eh_dinheiro_em_nota(t):
+            continue
+        v = float(t.get("valor", 0.0))
+        ev.append((str(t.get("data", "")), t.get("criado_em"), v if t.get("tipo") == "Entrada (+)" else -v,
+                   "entradas" if t.get("tipo") == "Entrada (+)" else "saidas"))
+    for m in db.get("caixinhas_mov", []):
+        if not m.get("conta"):
+            continue  # rendimento, ajustes e movimentos antigos não passam pela conta
+        v = float(m.get("valor", 0.0))
+        if m.get("tipo") == "entrada":
+            ev.append((str(m.get("data", "")), m.get("criado_em"), -v, "caixinha_guardou"))
+        elif m.get("tipo") == "saida":
+            ev.append((str(m.get("data", "")), m.get("criado_em"), v, "caixinha_retirou"))
+    for c in db.get("contas_fixas", []):
+        if c.get("status") == "pago" and c.get("debitou_conta") and c.get("data_pagamento"):
+            ev.append((str(c["data_pagamento"]), c.get("pago_ts"), -float(c.get("valor", 0.0)), "contas_pagas"))
+    pagas = set(db.get("faturas_pagas", []))
+    for chave, info in (db.get("faturas_pagas_info") or {}).items():
+        if chave in pagas and info.get("data"):
+            ev.append((str(info["data"]), info.get("ts"), -float(info.get("valor", 0.0)), "faturas_pagas"))
+    return ev
+
+def saldo_conta_detalhe():
+    """Saldo calculado + de onde ele veio. None se o ponto de partida nunca foi informado."""
     s = db.get("saldo_conta") or {}
     if not s.get("data"):
         return None
-    return float(s.get("valor", 0.0))
+    base_data, base_ts = str(s["data"]), s.get("ts")
+    hoje_s = hoje_br().strftime("%Y-%m-%d")
+    grupos = {"entradas": 0.0, "saidas": 0.0, "caixinha_guardou": 0.0, "caixinha_retirou": 0.0,
+              "contas_pagas": 0.0, "faturas_pagas": 0.0}
+    for data_ev, ts_ev, valor, grupo in eventos_conta():
+        if not data_ev or data_ev > hoje_s:
+            continue  # lançamento agendado para o futuro ainda não saiu da conta
+        if data_ev < base_data:
+            continue  # já estava dentro do saldo informado
+        if data_ev == base_data:
+            # mesmo dia do ponto de partida: só conta o que foi registrado DEPOIS de informar o saldo
+            if ts_ev is None or base_ts is None or float(ts_ev) <= float(base_ts):
+                continue
+        grupos[grupo] += valor
+    total = float(s.get("valor", 0.0)) + sum(grupos.values())
+    return {"saldo": total, "base": float(s.get("valor", 0.0)), "data_base": base_data, **grupos}
+
+def saldo_conta_informado():
+    """Saldo atual da conta corrente (calculado). None se o ponto de partida nunca foi informado."""
+    d = saldo_conta_detalhe()
+    return None if d is None else d["saldo"]
+
+def definir_saldo_conta(valor):
+    """Novo ponto de partida: o saldo que aparece agora no app do banco."""
+    db["saldo_conta"] = {"valor": float(valor), "data": hoje_br().strftime("%Y-%m-%d"), "ts": time.time()}
+
+def definir_conta_paga(c, paga):
+    """Marca/desmarca conta fixa como paga. Paga = sai do saldo da conta na data de hoje."""
+    if paga:
+        c["status"] = "pago"
+        c["data_pagamento"] = hoje_br().strftime("%Y-%m-%d")
+        c["pago_ts"] = time.time()
+        c["debitou_conta"] = True
+    else:
+        c["status"] = "pendente"
+        for k in ("data_pagamento", "pago_ts", "debitou_conta"):
+            c.pop(k, None)
+
+def definir_fatura_paga(chave, paga):
+    """Marca/desmarca a fatura do mês como paga. Paga = o valor da fatura sai do saldo da conta hoje."""
+    info = db.setdefault("faturas_pagas_info", {})
+    if paga:
+        if chave not in db.setdefault("faturas_pagas", []):
+            db["faturas_pagas"].append(chave)
+        info[chave] = {"data": hoje_br().strftime("%Y-%m-%d"), "valor": float(calcular_fatura_cartao_mes(chave)), "ts": time.time()}
+    else:
+        db["faturas_pagas"] = [x for x in db.get("faturas_pagas", []) if x != chave]
+        info.pop(chave, None)
+
+def painel_saldo_conta(chave_ui):
+    """Cartão com o saldo automático da conta + opção de conferir/ajustar com o banco."""
+    det = saldo_conta_detalhe()
+    with st.container(border=True):
+        if det is None:
+            md("<div class='sc-wrap'><div class='sc-l'>Saldo da conta</div>"
+               "<div class='sc-n' style='color:#8B93A7'>Ainda não informado</div>"
+               "<div class='sc-s'>Informe uma única vez o saldo que aparece no app do seu banco. "
+               "Depois disso ele se atualiza sozinho com suas movimentações, caixinhas e contas pagas.</div></div>")
+        else:
+            cor = "#34D399" if det["saldo"] >= 0 else "#FB7185"
+            try:
+                desde = datetime.strptime(det["data_base"], "%Y-%m-%d").strftime("%d/%m/%Y")
+            except Exception:
+                desde = det["data_base"]
+            linhas = [("Saldo informado em " + desde, det["base"]), ("Entradas", det["entradas"]), ("Saídas (débito/PIX)", det["saidas"]),
+                      ("Guardado em caixinhas", det["caixinha_guardou"]), ("Retirado de caixinhas", det["caixinha_retirou"]),
+                      ("Contas fixas pagas", det["contas_pagas"]), ("Faturas do cartão pagas", det["faturas_pagas"])]
+            itens = "".join(
+                f"<div class='sc-row'><span>{n}</span><b style='color:{'#E8EBF4' if i == 0 else ('#34D399' if v > 0 else ('#FB7185' if v < 0 else '#8B93A7'))}'>"
+                f"{('' if i == 0 else ('+' if v > 0 else ''))}{fmt_moeda(v)}</b></div>"
+                for i, (n, v) in enumerate(linhas) if i == 0 or abs(v) > 0.004)
+            md(f"<div class='sc-wrap'><div class='sc-l'><span class='live-dot'></span> Saldo atual da conta · automático</div>"
+               f"<div class='sc-n' style='color:{cor}'>{fmt_moeda(det['saldo'])}</div>"
+               f"<div class='sc-s'>Calculado desde {desde} com tudo o que entrou e saiu da conta.</div>"
+               f"<div class='sc-rows'>{itens}</div></div>")
+        rotulo = "Informar saldo do banco" if det is None else "Conferir com o banco / ajustar saldo"
+        with st.expander(rotulo, expanded=det is None):
+            st.caption("Digite o saldo que aparece AGORA no app do seu banco. Ele vira o novo ponto de partida; "
+                       "lançamentos com data anterior a hoje já estão dentro desse valor.")
+            a1, a2 = st.columns([1.6, 1], vertical_alignment="bottom")
+            with a1:
+                v_in = st.number_input("Saldo no banco agora (R$)", value=float(det["saldo"]) if det else 0.0,
+                                       step=50.0, format="%.2f", key=f"saldo_base_{chave_ui}")
+            with a2:
+                if st.button("Salvar saldo", type="primary", width="stretch", key=f"btn_saldo_base_{chave_ui}"):
+                    definir_saldo_conta(v_in)
+                    salvar_dados(db)
+                    st.toast("Saldo da conta ajustado. A partir de agora ele se atualiza sozinho.", icon="✅")
+                    st.rerun()
 
 def compromissos_pendentes_mes(chave):
     """Contas fixas e fatura do cartão do mês que ainda não foram pagas."""
@@ -3507,14 +3648,17 @@ def saldo_caixinha_no_mes(cx, chave_mes=None):
             saldo -= _efeito(mv)
     return max(0.0, saldo)
 
-def registrar_mov_caixinha(caixinha_id, tipo, valor, data_mov, obs=""):
+def registrar_mov_caixinha(caixinha_id, tipo, valor, data_mov, obs="", conta=False):
+    """conta=True: o dinheiro passou pela conta corrente (guardar tira do saldo, retirar devolve)."""
     db.setdefault("caixinhas_mov", []).append({
         "id": novo_id(),
         "caixinha_id": caixinha_id,
         "tipo": tipo,
         "valor": float(valor),
         "data": data_mov,
-        "obs": obs
+        "obs": obs,
+        "conta": bool(conta),
+        "criado_em": time.time()
     })
 
 def _add_meses(d, n, dia=None):
@@ -4784,16 +4928,15 @@ def pagina_resumo_diagnostico() -> None:
     saldo_conta_val = saldo_conta_informado()
     if saldo_conta_val is not None:
         _ch_hoje = hoje.strftime("%Y-%m")
-        _despesas_mes_total = calcular_fatura_cartao_mes(_ch_hoje) + sum(float(c["valor"]) for c in db.get("contas_fixas", []) if c["mes_ano"] == _ch_hoje)
-        pode_gastar_seguro = max(0.0, saldo_conta_val + sal_flx - _despesas_mes_total)
-        desc_pode = "Saldo da conta + Fluxo do Mês, menos todas as contas fixas e a fatura do cartão do mês"
-        desc_saldo = f"Informado em {datetime.strptime(db['saldo_conta']['data'], '%Y-%m-%d').strftime('%d/%m/%Y')}"
+        pode_gastar_seguro = max(0.0, saldo_conta_val + sal_flx - compromissos_pendentes_mes(_ch_hoje))
+        desc_pode = "Saldo da conta + Fluxo do Mês, menos as contas e a fatura do mês que ainda não foram pagas"
+        desc_saldo = f"Automático desde {datetime.strptime(db['saldo_conta']['data'], '%Y-%m-%d').strftime('%d/%m/%Y')}"
         valor_saldo_txt = fmt_moeda(saldo_conta_val)
     else:
         recursos_totais = ent_m + sal_flx
         pode_gastar_seguro = max(0.0, recursos_totais - (nao_deve_gastar + sai_deb))
         desc_pode = "Sobra das entradas do mês, depois do que já está comprometido"
-        desc_saldo = "Informe em Movimentações para calcular com precisão"
+        desc_saldo = "Informe uma vez o saldo do banco; depois é automático"
         valor_saldo_txt = "Não informado"
 
     modo_real = saldo_conta_val is not None
@@ -4839,21 +4982,7 @@ def pagina_resumo_diagnostico() -> None:
     else:
         _frase_m = f"Você ainda tem <b>{fmt_moeda(_sobra)}</b> livres ({100 - _pct_comp:.0f}% da renda)."
 
-    _saldo_rapido = db.get("saldo_conta") or {}
-    with st.container(border=True):
-        q1, q2, q3 = st.columns([1.4, 1, 0.8], vertical_alignment="bottom")
-        with q1:
-            saldo_rapido_in = st.number_input(
-                "Saldo atual da conta corrente (R$)", value=float(_saldo_rapido.get("valor", 0.0)), step=50.0, format="%.2f",
-                key="resumo_saldo_in", help="Copie o saldo do app do seu banco. Ele atualiza o Resumo e o patrimônio.")
-        with q2:
-            data_saldo_rapido = st.date_input("Data do saldo", value=hoje, format="DD/MM/YYYY", key="resumo_saldo_dt")
-        with q3:
-            if st.button("Atualizar saldo", type="primary", width="stretch", key="btn_resumo_saldo"):
-                db["saldo_conta"] = {"valor": float(saldo_rapido_in), "data": data_saldo_rapido.strftime("%Y-%m-%d")}
-                salvar_dados(db)
-                st.toast("Saldo atualizado.", icon="✅")
-                st.rerun()
+    painel_saldo_conta("resumo")
 
     secao("Situação financeira do mês", "Os quatro números que definem o seu mês.")
     md(f"""
@@ -5067,13 +5196,13 @@ def pagina_contas_fixas() -> None:
             with c_ac:
                 if cartao_pago_neste_mes:
                     if st.button("Reabrir fatura", key="reab_fat_card", width="stretch"):
-                        db["faturas_pagas"] = [x for x in db["faturas_pagas"] if x != chave_mes_contas]
+                        definir_fatura_paga(chave_mes_contas, False)
                         salvar_dados(db)
                         st.toast("Fatura reaberta!")
                         st.rerun()
                 else:
                     if st.button("Marcar fatura como paga", key="pag_fat_card", type="primary", width="stretch"):
-                        db.setdefault("faturas_pagas", []).append(chave_mes_contas)
+                        definir_fatura_paga(chave_mes_contas, True)
                         salvar_dados(db)
                         st.toast("Fatura marcada como Paga!", icon="✅")
                         st.rerun()
@@ -5111,17 +5240,15 @@ def pagina_contas_fixas() -> None:
             with col_acao:
                 if pago:
                     if st.button("Reabrir", key=f"reab_{c['id']}", width="stretch"):
-                        c["status"] = "pendente"
-                        c["data_pagamento"] = None
+                        definir_conta_paga(c, False)
                         salvar_dados(db)
                         st.toast(f"{c['nome']} reaberta.")
                         st.rerun()
                 else:
                     if st.button("Marcar como paga", key=f"pag_{c['id']}", type="primary", width="stretch"):
-                        c["status"] = "pago"
-                        c["data_pagamento"] = hoje.strftime("%Y-%m-%d")
+                        definir_conta_paga(c, True)
                         salvar_dados(db)
-                        st.toast(f"{c['nome']} marcada como paga.", icon="✅")
+                        st.toast(f"{c['nome']} paga: {fmt_moeda(c['valor'])} saiu do saldo da conta.", icon="✅")
                         st.rerun()
 
             with col_edit:
@@ -5623,6 +5750,8 @@ def pagina_carteira() -> None:
                 saldo_inicial_cx = cx3.number_input("Valor guardado inicialmente (R$)", min_value=0.01, value=500.0, step=50.0)
                 rendimento_cx = cx4.number_input("Rendimento inicial acumulado (R$)", min_value=0.0, value=0.0, step=10.0)
                 pct_cdi_in = cx5.number_input("% do CDI contratado", min_value=1.0, max_value=500.0, value=100.0, step=5.0, help="Informe a porcentagem do CDI desta caixinha manualmente (ex: 100%, 110%, 120%, 150%).")
+                inicial_da_conta = st.checkbox("O valor inicial saiu do saldo da conta", value=True,
+                                               help="Desmarque se esse dinheiro já estava guardado em outro lugar.")
 
                 if st.form_submit_button("Criar caixinha", width="stretch", type="primary"):
                     if nome_cx:
@@ -5634,7 +5763,7 @@ def pagina_carteira() -> None:
                             "rendimento": float(rendimento_cx), "percentual_cdi": float(pct_cdi_in),
                             "data_criacao": hoje_s, "data_ultimo_rendimento": hoje_s
                         })
-                        registrar_mov_caixinha(novo_cx_id, "entrada", saldo_inicial_cx, hoje_s, "Valor inicial")
+                        registrar_mov_caixinha(novo_cx_id, "entrada", saldo_inicial_cx, hoje_s, "Valor inicial", conta=inicial_da_conta)
                         if rendimento_cx > 0:
                             registrar_mov_caixinha(novo_cx_id, "rendimento", rendimento_cx, hoje_s, "Rendimento acumulado inicial")
                         salvar_dados(db)
@@ -5708,6 +5837,8 @@ def pagina_carteira() -> None:
                                 val_guardar = st.number_input("Valor (R$)", min_value=0.01, value=100.0, step=50.0, key=f"g_cx_{cx['id']}")
                                 dt_g = st.date_input("Data", value=hoje_br(), format="DD/MM/YYYY", key=f"dt_g_{cx['id']}")
                                 obs_g = st.text_input("Observação (opcional)", key=f"obs_g_{cx['id']}")
+                                da_conta_g = st.checkbox("Saiu do saldo da conta", value=True, key=f"conta_g_{cx['id']}",
+                                                         help="Desmarque se o dinheiro veio de fora da conta (ex.: dinheiro em mãos).") if tipo_g == "Depósito" else False
                                 if st.button("Confirmar Entrada", key=f"btn_g_cx_{cx['id']}", type="primary", width="stretch"):
                                     # rende o saldo antigo até hoje ANTES do depósito (o dinheiro novo não rende retroativo)
                                     atualizar_rendimentos_caixinhas_cdi(salvar=False)
@@ -5715,7 +5846,7 @@ def pagina_carteira() -> None:
                                     cx["saldo"] = float(cx.get("saldo", 0.0)) + float(val_guardar)
                                     if tipo_g == "Rendimento":
                                         cx["rendimento"] = float(cx.get("rendimento", 0.0)) + float(val_guardar)
-                                    registrar_mov_caixinha(cx["id"], "rendimento" if tipo_g == "Rendimento" else "entrada", val_guardar, dt_g.strftime("%Y-%m-%d"), obs_g.strip())
+                                    registrar_mov_caixinha(cx["id"], "rendimento" if tipo_g == "Rendimento" else "entrada", val_guardar, dt_g.strftime("%Y-%m-%d"), obs_g.strip(), conta=bool(da_conta_g))
                                     salvar_dados(db)
                                     st.toast(f"{fmt_moeda(val_guardar)} guardados em {cx['nome']}!", icon="💰")
                                     st.rerun()
@@ -5726,11 +5857,13 @@ def pagina_carteira() -> None:
                                 val_retirar = st.number_input("Valor (R$)", min_value=0.01, max_value=max(0.01, saldo_cx), value=min(100.0, max(0.01, saldo_cx)), step=50.0, key=f"r_cx_{cx['id']}")
                                 dt_r = st.date_input("Data", value=hoje_br(), format="DD/MM/YYYY", key=f"dt_r_{cx['id']}")
                                 obs_r = st.text_input("Motivo (opcional)", key=f"obs_r_{cx['id']}")
+                                para_conta_r = st.checkbox("Voltou para o saldo da conta", value=True, key=f"conta_r_{cx['id']}",
+                                                           help="Desmarque se o dinheiro foi sacado ou usado direto da caixinha.")
                                 if st.button("Confirmar Saída", key=f"btn_r_cx_{cx['id']}", type="primary", width="stretch"):
                                     atualizar_rendimentos_caixinhas_cdi(salvar=False)
                                     cx["data_ultimo_rendimento"] = hoje_br().strftime("%Y-%m-%d")
                                     cx["saldo"] = max(0.0, float(cx.get("saldo", 0.0)) - float(val_retirar))
-                                    registrar_mov_caixinha(cx["id"], "saida", val_retirar, dt_r.strftime("%Y-%m-%d"), obs_r.strip())
+                                    registrar_mov_caixinha(cx["id"], "saida", val_retirar, dt_r.strftime("%Y-%m-%d"), obs_r.strip(), conta=bool(para_conta_r))
                                     salvar_dados(db)
                                     st.toast(f"{fmt_moeda(val_retirar)} retirados de {cx['nome']}!", icon="💸")
                                     st.rerun()
@@ -6006,12 +6139,12 @@ def pagina_cartao() -> None:
         with col_acao_paga:
             if status_paga:
                 if st.button("Marcar como Pendente", key=f"btn_alt_paga_{fatura_chave_sel}", width="stretch"):
-                    db["faturas_pagas"] = [x for x in db.get("faturas_pagas", []) if x != fatura_chave_sel]
+                    definir_fatura_paga(fatura_chave_sel, False)
                     salvar_dados(db)
                     st.rerun()
             else:
                 if st.button("Marcar como Paga", key=f"btn_alt_paga_{fatura_chave_sel}", type="primary", width="stretch"):
-                    db.setdefault("faturas_pagas", []).append(fatura_chave_sel)
+                    definir_fatura_paga(fatura_chave_sel, True)
                     salvar_dados(db)
                     st.toast(f"Fatura de {mes_fat_nome}/{ano_sel} marcada como paga!", icon="✅")
                     st.rerun()
@@ -6331,29 +6464,9 @@ def pagina_conta_debito() -> None:
     chave_deb_sel = f"{ano_deb:04d}-{mes_deb:02d}"
     nome_mes_deb = MESES_PT[mes_deb - 1]
 
-    _saldo_info = db.get("saldo_conta") or {}
-    with st.container(border=True):
-        s1, s2, s3 = st.columns([1.4, 1, 0.8], vertical_alignment="bottom")
-        with s1:
-            novo_saldo_conta = st.number_input(
-                "Saldo atual da conta corrente (R$)", value=float(_saldo_info.get("valor", 0.0)), step=50.0, format="%.2f",
-                key="saldo_conta_in", help="O valor que aparece no app do seu banco. Ele alimenta o patrimônio, o Resumo e os gráficos.")
-        with s2:
-            dt_saldo_conta = st.date_input("Data do saldo", value=hoje, format="DD/MM/YYYY", key="saldo_conta_dt")
-        with s3:
-            if st.button("Salvar saldo", type="primary", width="stretch", key="btn_saldo_conta"):
-                db["saldo_conta"] = {"valor": float(novo_saldo_conta), "data": dt_saldo_conta.strftime("%Y-%m-%d")}
-                salvar_dados(db)
-                st.toast("Saldo da conta atualizado.", icon="✅")
-                st.rerun()
-        if _saldo_info.get("data"):
-            try:
-                _dt_s_txt = datetime.strptime(_saldo_info["data"], "%Y-%m-%d").strftime("%d/%m/%Y")
-            except Exception:
-                _dt_s_txt = str(_saldo_info["data"])
-            st.caption(f"Último saldo informado: {fmt_moeda(float(_saldo_info.get('valor', 0.0)))} em {_dt_s_txt}.")
-        else:
-            st.caption("Você ainda não informou o saldo da conta. Informe para o Resumo calcular o que pode gastar.")
+    painel_saldo_conta("mov")
+    st.caption("Pagou uma conta fixa ou a fatura? Use \"Marcar como paga\" (em Contas ou Cartão): ela já sai do saldo. "
+               "Não lance o mesmo pagamento aqui também, senão ele será descontado duas vezes.")
 
     with st.expander("Lançar nova movimentação (entrada ou saída)"):
         with st.form("form_nova_transacao", clear_on_submit=True):
@@ -6378,7 +6491,8 @@ def pagina_conta_debito() -> None:
                         "id": novo_id_t, "tipo": tipo_transacao,
                         "descricao": desc_transacao, "categoria": cat_transacao, "valor": float(val_transacao),
                         "data": dt_transacao.strftime("%Y-%m-%d"),
-                        "meio": "Dinheiro em Nota" if eh_nota_f else "Conta / PIX"
+                        "meio": "Dinheiro em Nota" if eh_nota_f else "Conta / PIX",
+                        "criado_em": time.time()
                     })
                     if eh_reembolso_cartao:
                         mes_fat_sug = dt_transacao.month + (1 if dt_transacao.day >= DIA_FECHAMENTO_CARTAO else 0)
@@ -6413,7 +6527,7 @@ def pagina_conta_debito() -> None:
     <div class="stats" style="margin-top:1.2rem">
       <div class="stat"><div class="stat-n" style="color:#34D399">+{fmt_moeda(total_ent)}</div><div class="stat-l">Total de entradas em {nome_mes_deb}</div></div>
       <div class="stat"><div class="stat-n" style="color:#FB7185">-{fmt_moeda(total_sai)}</div><div class="stat-l">Total de saídas em {nome_mes_deb}</div></div>
-      <div class="stat"><div class="stat-n" style="color:{'#34D399' if saldo_conta_mes >= 0 else '#FB7185'}">{fmt_moeda(saldo_conta_mes)}</div><div class="stat-l">Saldo da conta em {nome_mes_deb}</div></div>
+      <div class="stat"><div class="stat-n" style="color:{'#34D399' if saldo_conta_mes >= 0 else '#FB7185'}">{fmt_moeda(saldo_conta_mes)}</div><div class="stat-l">Resultado de {nome_mes_deb} (entradas - saídas)</div></div>
       {stat_nota_html}
     </div>
     """)
