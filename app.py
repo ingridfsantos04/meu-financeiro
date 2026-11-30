@@ -6387,14 +6387,12 @@ def pagina_cartao() -> None:
 # ==============================================================================
 # TELA: CONTA & DÉBITO
 # ==============================================================================
-def pagina_divida_parcelada() -> None:
-    """Tela: compras parceladas do cartão que ainda têm parcelas em aberto."""
-    hero("Dívida Parcelada no Cartão", "Tudo que ainda falta pagar em compras parceladas: quantas parcelas restam e até quando.")
-
+def parcelas_em_aberto():
+    """Compras parceladas (2x ou mais) com parcelas ainda não pagas.
+    Para cada compra devolve a lista de parcelas em aberto: (chave 'AAAA-MM', número da parcela)."""
     hoje = hoje_br()
     chave_atual = f"{hoje.year:04d}-{hoje.month:02d}"
-    faturas_pagas = db.get("faturas_pagas", [])
-
+    faturas_pagas = set(db.get("faturas_pagas", []))
     itens = []
     for c in db.get("cartao_compras", []):
         p_tot = int(c.get("parcelas_total", 1))
@@ -6402,7 +6400,7 @@ def pagina_divida_parcelada() -> None:
             continue
         v_parc = float(c.get("valor_parcela", float(c.get("valor_total", 0.0)) / max(p_tot, 1)))
         ano_ini, mes_ini = inicio_fatura_compra(c)
-        restantes = 0
+        abertas = []
         ultima = (ano_ini, mes_ini)
         for p_idx in range(1, p_tot + 1):
             mes_num = mes_ini + (p_idx - 1)
@@ -6411,34 +6409,59 @@ def pagina_divida_parcelada() -> None:
             fat_chave = f"{ano_num:04d}-{mes_real:02d}"
             ultima = (ano_num, mes_real)
             if fat_chave >= chave_atual and fat_chave not in faturas_pagas:
-                restantes += 1
-        if restantes == 0:
+                abertas.append((fat_chave, p_idx))
+        if not abertas:
             continue
         itens.append({
             "descricao": c.get("descricao", ""), "cartao": c.get("cartao", ""), "categoria": c.get("categoria", ""),
-            "valor_parcela": v_parc, "parcelas_total": p_tot, "restantes": restantes,
-            "proxima": p_tot - restantes + 1, "falta": restantes * v_parc, "ate": ultima,
+            "valor_parcela": v_parc, "parcelas_total": p_tot, "abertas": abertas,
+            "restantes": len(abertas), "proxima": abertas[0][1], "falta": len(abertas) * v_parc, "ate": ultima,
         })
+    return itens
 
-    itens = sorted(itens, key=lambda it: (it["ate"], -it["falta"]))
-    total_falta = sum(it["falta"] for it in itens)
-    total_parcelas = sum(it["restantes"] for it in itens)
-    ultima_geral = max((it["ate"] for it in itens), default=None)
-    ate_geral_txt = f"{MESES_PT[ultima_geral[1] - 1]}/{ultima_geral[0]}" if ultima_geral else "-"
+def _txt_mes(chave):
+    return f"{MESES_PT[int(chave[5:7]) - 1]}/{chave[:4]}"
 
-    md(f"""
-    <div class="stats" style="margin-top:1.2rem">
-      <div class="stat"><div class="stat-n" style="color:#FB7185">{fmt_moeda(total_falta)}</div><div class="stat-l">Falta pagar no total</div></div>
-      <div class="stat"><div class="stat-n">{len(itens)}</div><div class="stat-l">Compras parceladas</div></div>
-      <div class="stat"><div class="stat-n">{total_parcelas}</div><div class="stat-l">Parcelas restantes</div></div>
-      <div class="stat"><div class="stat-n">{ate_geral_txt}</div><div class="stat-l">Última parcela</div></div>
-    </div>
-    """)
+def pagina_divida_parcelada() -> None:
+    """Tela: compras parceladas do cartão que ainda têm parcelas em aberto."""
+    hero("Dívida Parcelada no Cartão", "Tudo que ainda falta pagar em compras parceladas: quantas parcelas restam e até quando.")
 
-    secao("Compras parceladas em aberto", "Ordenadas pela data da última parcela.")
-    if not itens:
-        vazio("Nenhuma compra parcelada com parcelas em aberto.", "🎉")
-    else:
+    itens = parcelas_em_aberto()
+    meses_abertos = sorted({ch for it in itens for ch, _ in it["abertas"]})
+
+    # ---------------- Filtros ----------------
+    TODOS = "Todos os meses"
+    f1, f2 = st.columns([1, 1.4], vertical_alignment="bottom")
+    with f1:
+        mes_sel = st.selectbox("Mês da fatura", [TODOS] + meses_abertos, key="dp_mes",
+                               format_func=lambda k: k if k == TODOS else _txt_mes(k),
+                               help="Escolha um mês para ver exatamente o que você paga naquela fatura.")
+    with f2:
+        modo = st.segmented_control(
+            "Mostrar", ["Todas do mês", "Só última parcela"], key="dp_modo",
+            default="Todas do mês", disabled=(mes_sel == TODOS),
+            help="“Só última parcela” mostra as compras cuja ÚLTIMA parcela cai no mês escolhido.")
+        modo = modo or "Todas do mês"
+
+    # ---------------- Visão geral (todos os meses) ----------------
+    if mes_sel == TODOS:
+        itens = sorted(itens, key=lambda it: (it["ate"], -it["falta"]))
+        total_falta = sum(it["falta"] for it in itens)
+        total_parcelas = sum(it["restantes"] for it in itens)
+        ultima_geral = max((it["ate"] for it in itens), default=None)
+        ate_geral_txt = f"{MESES_PT[ultima_geral[1] - 1]}/{ultima_geral[0]}" if ultima_geral else "-"
+        md(f"""
+        <div class="stats" style="margin-top:1.2rem">
+          <div class="stat"><div class="stat-n" style="color:#FB7185">{fmt_moeda(total_falta)}</div><div class="stat-l">Falta pagar no total</div></div>
+          <div class="stat"><div class="stat-n">{len(itens)}</div><div class="stat-l">Compras parceladas</div></div>
+          <div class="stat"><div class="stat-n">{total_parcelas}</div><div class="stat-l">Parcelas restantes</div></div>
+          <div class="stat"><div class="stat-n">{ate_geral_txt}</div><div class="stat-l">Última parcela</div></div>
+        </div>
+        """)
+        secao("Compras parceladas em aberto", "Ordenadas pela data da última parcela.")
+        if not itens:
+            vazio("Nenhuma compra parcelada com parcelas em aberto.", "🎉")
+            return
         for it in itens:
             with st.container(border=True):
                 c_nom, c_prox, c_val, c_rest, c_falta, c_ate = st.columns([2.0, 1.1, 1.0, 1.0, 1.2, 1.2], vertical_alignment="center")
@@ -6448,6 +6471,56 @@ def pagina_divida_parcelada() -> None:
                 c_rest.markdown(f"<div class='cell-l'>Faltam</div><div class='cell-big'>{it['restantes']} parcelas</div>", unsafe_allow_html=True)
                 c_falta.markdown(f"<div class='cell-l'>Total que falta</div><div class='cell-big' style='color:#FB7185'>{fmt_moeda(it['falta'])}</div>", unsafe_allow_html=True)
                 c_ate.markdown(f"<div class='cell-l'>Até quando</div><div class='cell-big'>{MESES_PT[it['ate'][1] - 1]} de {it['ate'][0]}</div>", unsafe_allow_html=True)
+        return
+
+    # ---------------- Um mês escolhido ----------------
+    nome_mes = _txt_mes(mes_sel)
+    do_mes = []
+    for it in itens:
+        p_mes = next((p for ch, p in it["abertas"] if ch == mes_sel), None)
+        if p_mes is None:
+            continue
+        depois = sum(1 for ch, _ in it["abertas"] if ch > mes_sel)
+        do_mes.append({**it, "parcela_mes": p_mes, "eh_ultima": p_mes == it["parcelas_total"],
+                       "depois": depois, "falta_apos": depois * it["valor_parcela"]})
+    terminam = [x for x in do_mes if x["eh_ultima"]]
+    total_mes = sum(x["valor_parcela"] for x in do_mes)
+    total_terminam = sum(x["valor_parcela"] for x in terminam)
+    # quanto sai da fatura a partir do mês seguinte, graças às compras que terminam agora
+    alivio = total_terminam
+
+    md(f"""
+    <div class="stats" style="margin-top:1.2rem">
+      <div class="stat"><div class="stat-n" style="color:#FB7185">{fmt_moeda(total_mes)}</div><div class="stat-l">Parcelas em {nome_mes}</div></div>
+      <div class="stat"><div class="stat-n">{len(do_mes)}</div><div class="stat-l">Compras com parcela no mês</div></div>
+      <div class="stat"><div class="stat-n" style="color:#34D399">{len(terminam)}</div><div class="stat-l">Terminam em {nome_mes} (última parcela)</div></div>
+      <div class="stat"><div class="stat-n" style="color:#34D399">-{fmt_moeda(alivio)}</div><div class="stat-l">A fatura do mês seguinte fica mais leve em</div></div>
+    </div>
+    """)
+
+    lista = terminam if modo == "Só última parcela" else do_mes
+    lista = sorted(lista, key=lambda x: (not x["eh_ultima"], -x["valor_parcela"]))
+    if modo == "Só última parcela":
+        secao(f"Compras que terminam em {nome_mes}", f"Última parcela nesta fatura. Juntas somam {fmt_moeda(total_terminam)}.")
+    else:
+        secao(f"O que você paga em {nome_mes}", f"Parcelas de compras parceladas nesta fatura: {fmt_moeda(total_mes)}. As que terminam aparecem primeiro.")
+    if not lista:
+        vazio(f"Nenhuma compra termina em {nome_mes}." if modo == "Só última parcela"
+              else f"Nenhuma parcela em {nome_mes}.", "🎉")
+        return
+    for x in lista:
+        with st.container(border=True):
+            c_nom, c_parc, c_val, c_dep, c_falta = st.columns([2.1, 1.2, 1.0, 1.1, 1.2], vertical_alignment="center")
+            selo = " <span class='badge-status status-alta'>Última parcela</span>" if x["eh_ultima"] else ""
+            c_nom.markdown(f"<div class='asset-tk'>{html.escape(x['descricao'])} <span class='chip chip-cartao'>{html.escape(x['cartao'])}</span>{selo}</div><div class='asset-sub'>{html.escape(x['categoria'])}</div>", unsafe_allow_html=True)
+            c_parc.markdown(f"<div class='cell-l'>Parcela em {MESES_PT[int(mes_sel[5:7]) - 1]}</div><div class='cell-big'>{x['parcela_mes']} de {x['parcelas_total']}</div>", unsafe_allow_html=True)
+            c_val.markdown(f"<div class='cell-l'>Valor</div><div class='cell-big' style='color:#FB7185'>{fmt_moeda(x['valor_parcela'])}</div>", unsafe_allow_html=True)
+            if x["eh_ultima"]:
+                c_dep.markdown("<div class='cell-l'>Depois deste mês</div><div class='cell-big' style='color:#34D399'>Quitada ✓</div>", unsafe_allow_html=True)
+                c_falta.markdown(f"<div class='cell-l'>Termina em</div><div class='cell-big'>{nome_mes}</div>", unsafe_allow_html=True)
+            else:
+                c_dep.markdown(f"<div class='cell-l'>Depois deste mês</div><div class='cell-big'>faltam {x['depois']}</div>", unsafe_allow_html=True)
+                c_falta.markdown(f"<div class='cell-l'>Termina em</div><div class='cell-big'>{MESES_PT[x['ate'][1] - 1]}/{x['ate'][0]}</div>", unsafe_allow_html=True)
 
 def pagina_conta_debito() -> None:
     """Tela: Movimentações."""
